@@ -16,7 +16,7 @@ import time
 from typing import Any
 import unicodedata
 
-from .. import config, geracao
+from .. import config, geracao, privacidade
 from ..coleta import cardapio
 from ..grafo_curricular import carregar_grafo_f16, carregar_repositorio_grafos
 from ..turmas import carregar_oferta_turmas
@@ -226,6 +226,10 @@ def _validar_redacao_grafo(texto_limpo: str, res: ResultadoFerramenta) -> list[s
     return violacoes
 
 
+FERRAMENTAS_DADOS_PESSOAIS = frozenset({"minha_agenda"})
+BACKENDS_LLM_EXTERNOS = frozenset({"openai", "openrouter"})
+
+
 def redigir_com_ferramenta(
     pergunta: str,
     res: ResultadoFerramenta,
@@ -235,6 +239,11 @@ def redigir_com_ferramenta(
     """Redige resposta natural via LLM sobre a saída estruturada da ferramenta, quando aplicável."""
     alertas = list(res.alertas)
     backend_efetivo = config.BACKEND if backend == "auto" else backend
+    if res.ferramenta in FERRAMENTAS_DADOS_PESSOAIS and backend_efetivo in BACKENDS_LLM_EXTERNOS:
+        alertas.append(
+            "Dados do perfil do estudante não são enviados a LLM externo; resposta determinística preservada."
+        )
+        return res.texto_base, 0.0, alertas, False
     if res.recusado or not res.trechos_evidencia or backend_efetivo not in BACKENDS_LLM:
         return res.texto_base, 0.0, alertas, False
 
@@ -946,16 +955,32 @@ def oferta_turmas(
     )
 
 
+def _nome_disciplina_local(codigo: str) -> str:
+    """Resolve o nome oficial da disciplina localmente a partir do grafo curricular."""
+    cod = str(codigo or "").strip().upper()
+    if not cod:
+        return ""
+    try:
+        repo = carregar_repositorio_grafos()
+        for grafo in repo.curriculos.values():
+            disc = grafo.disciplinas.get(cod)
+            if disc is not None and disc.nome:
+                return disc.nome
+    except Exception:
+        pass
+    return cod
+
+
 def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -> ResultadoFerramenta:
-    """Retorna as aulas do dia com horário e sala a partir do perfil local e/ou oferta SIGAA."""
+    """Retorna as aulas do dia com horário e sala a partir do perfil local sanitizado e/ou oferta SIGAA."""
     dia_norm = _normalizar_dia_semana(dia)
-    tem_perfil = bool(
-        isinstance(perfil, dict)
-        and (perfil.get("aulas") or perfil.get("turmas") or perfil.get("disciplinas"))
-    )
-    args = {"dia": dia_norm, "perfil_informado": tem_perfil}
-    if not tem_perfil:
-        motivo = "Não há aulas ou turmas cadastradas no perfil do estudante para consultar a agenda."
+    perfil_limpo = privacidade.sanitizar_perfil_contexto(perfil)
+    aulas_brutas = (perfil_limpo or {}).get("aulas") or []
+    discs_brutas = (perfil_limpo or {}).get("disciplinas") or []
+    turmas_brutas = (perfil_limpo or {}).get("turmas") or []
+    args = {"dia": dia_norm, "perfil_informado": bool(aulas_brutas or discs_brutas or turmas_brutas)}
+    if not aulas_brutas and not discs_brutas and not turmas_brutas:
+        motivo = "Não há aulas cadastradas no perfil do estudante para consultar a agenda."
         return ResultadoFerramenta(
             ferramenta="minha_agenda",
             argumentos=args,
@@ -968,34 +993,61 @@ def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -
             alertas=[motivo],
         )
 
-    assert isinstance(perfil, dict)
+    dia_cmp = _norm(dia_norm)
+    dia_prefixo = dia_cmp.split("-")[0]
+    aulas_dia: list[dict[str, Any]] = []
     avisos: list[str] = []
     usou_sigaa = False
     oferta_ref = None
-    if perfil.get("turmas") or perfil.get("disciplinas"):
+    para_hidratar: list[dict[str, str]] = list(turmas_brutas)
+
+    for a in aulas_brutas:
+        if not _norm(str(a.get("dia") or "")).startswith(dia_prefixo):
+            continue
+        cod = str(a.get("codigo") or "").strip().upper()
+        nome = str(a.get("disciplina") or a.get("nome") or "").strip() or _nome_disciplina_local(cod)
+        aulas_dia.append({
+            "dia": str(a.get("dia") or dia_norm),
+            "horario": str(a.get("horario") or "").strip(),
+            "codigo": cod,
+            "turma": str(a.get("turma") or "").strip(),
+            "disciplina": nome,
+            "sala": str(a.get("sala") or "").strip(),
+            "origem": "PERFIL",
+        })
+
+    for d in discs_brutas:
+        cod = d["codigo"]
+        horario_raw = d.get("horario", "")
+        if horario_raw:
+            nome_disc = _nome_disciplina_local(cod)
+            for slot in privacidade.decodificar_horario_sigaa(horario_raw):
+                if not _norm(slot["dia"]).startswith(dia_prefixo):
+                    continue
+                aulas_dia.append({
+                    "dia": slot["dia"],
+                    "horario": slot["horario"],
+                    "codigo": cod,
+                    "turma": d.get("turma", ""),
+                    "disciplina": nome_disc,
+                    "sala": d.get("sala", ""),
+                    "origem": "PERFIL",
+                })
+        else:
+            para_hidratar.append({"codigo": cod, "turma": d.get("turma", "")})
+
+    if para_hidratar:
         try:
             oferta_ref = carregar_oferta_turmas()
-            aulas_dia, avisos, usou_sigaa = oferta_ref.hidratar_perfil(perfil, dia=dia_norm)
+            aulas_sigaa, avisos_sigaa, usou_sigaa = oferta_ref.hidratar_perfil(
+                {"turmas": para_hidratar}, dia=dia_norm
+            )
+            aulas_dia.extend(aulas_sigaa)
+            avisos.extend(avisos_sigaa)
         except FileNotFoundError as exc:
             avisos.append(str(exc))
-            aulas_dia = []
-    else:
-        dia_cmp = _norm(dia_norm)
-        aulas_brutas = perfil.get("aulas") or []
-        aulas_dia = [
-            {
-                "dia": str(a.get("dia") or dia_norm),
-                "horario": str(a.get("horario") or "").strip(),
-                "codigo": str(a.get("codigo") or "").strip(),
-                "turma": str(a.get("turma") or "").strip(),
-                "disciplina": str(a.get("disciplina") or a.get("nome") or "").strip(),
-                "sala": str(a.get("sala") or "").strip(),
-                "origem": "PERFIL",
-            }
-            for a in aulas_brutas
-            if isinstance(a, dict) and _norm(str(a.get("dia") or "")).startswith(dia_cmp.split("-")[0])
-        ]
-        aulas_dia.sort(key=lambda a: a["horario"])
+
+    aulas_dia.sort(key=lambda a: (a["horario"], a["codigo"], a.get("turma", "")))
 
     if not aulas_dia:
         motivo = f"Não há aulas cadastradas no perfil para {dia_norm}."
@@ -1011,20 +1063,19 @@ def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -
             alertas=[motivo, *avisos],
         )
 
-    dia_cmp = _norm(dia_norm)
     fontes: list[dict[str, Any]] = []
     trechos: list[dict[str, Any]] = []
     tem_manual = any(a.get("origem") != "SIGAA" for a in aulas_dia)
 
     def _fmt_aula(a: dict[str, Any]) -> str:
-        sala_txt = a.get("sala") or "não informada"
-        cod = a.get("codigo")
-        turma_cod = a.get("turma")
-        if cod and turma_cod:
-            return f"{a['horario']} · {a['disciplina']} ({cod}, Turma {turma_cod}) — Sala {sala_txt}"
-        if cod:
-            return f"{a['horario']} · {a['disciplina']} ({cod}) — Sala {sala_txt}"
-        return f"{a['horario']} · {a['disciplina']} — Sala {sala_txt}"
+        id_turma = f"{a['codigo']} · Turma {a['turma']}" if a.get("turma") and a["codigo"] else a["codigo"]
+        if a["disciplina"] and a["disciplina"] != a["codigo"] and id_turma:
+            rotulo = f"{a['disciplina']} ({id_turma})"
+        elif id_turma:
+            rotulo = id_turma
+        else:
+            rotulo = a["disciplina"]
+        return f"{a['horario']} · {rotulo} — Sala {a['sala'] or 'não informada'}"
 
     if tem_manual:
         fonte_perfil = {
@@ -1231,7 +1282,7 @@ def extrair_chamada_fluxo(pergunta: str, contexto: dict[str, Any] | None = None)
             dia_exp = _extrair_dia_semana_explicito(q)
             if dia_exp:
                 dia_arg = dia_exp
-        return ("minha_agenda", {"dia": dia_arg, "perfil": perfil})
+        return ("minha_agenda", {"dia": dia_arg, "perfil": privacidade.sanitizar_perfil_contexto(perfil)})
 
     if ctx.get("ferramenta") == "oferta_turmas" or _PERGUNTA_OFERTA_TURMAS.search(q):
         args_turmas: dict[str, Any] = {"consulta": pergunta}
