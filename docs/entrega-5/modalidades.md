@@ -10,7 +10,7 @@ A **Figura 1** resume como cada modalidade entra no sistema, qual componente rea
 
 ```mermaid
 flowchart TB
-    subgraph Oficiais["Fontes Públicas Oficiais (RN-01)"]
+    subgraph Oficiais["Fontes Públicas Oficiais (RN-01 — apenas documentos oficiais e públicos)"]
         Txt["Texto / Web / PPCs / Normas"] --> Ind["Índice Híbrido (ChromaDB + BM25)"]
         PdfRU["PDF do Cardápio Semanal (RU)"] --> Tab["Leitor de Tabelas (pdfplumber)"]
         PdfRU --> Ico["Visão de Ícones de Alergênicos (alergenos.py · Pillow 24x24 px)"]
@@ -42,7 +42,7 @@ A **Tabela 1** detalha cada modalidade disponível, o mecanismo utilizado, os ar
 
 | Modalidade | Uso no sistema | Extração e processamento | Destino / Persistência | Regras e garantias |
 |---|---|---|---|---|
-| **Texto** | Perguntas em linguagem natural, normas acadêmicas, resoluções, editais DDS e PPCs (`F01`–`F58`) | Limpeza textual (`extracao.py`), chunking por seção (`chunking.py`), BM25 + embeddings `BAAI/bge-m3` e grafo determinístico (`grafo_curricular.py`) | `chunks.jsonl`, ChromaDB e `grafo_curricular.json` | Citação obrigatória `[n]` (`RN-02`) e recusa sem invenção (`RN-03`) |
+| **Texto** | Perguntas em linguagem natural, normas acadêmicas, resoluções, editais DDS e PPCs (`F01`–`F58`) | Limpeza textual (`extracao.py`), chunking por seção (`chunking.py`), BM25 + embeddings `BAAI/bge-m3` e grafo determinístico (`grafo_curricular.py`) | `chunks.jsonl`, ChromaDB e `grafo_curricular.json` | Citação obrigatória `[n]` (`RN-02` — toda afirmação cita a fonte usada) e recusa sem invenção (`RN-03` — recusa quando a base não traz a resposta) |
 | **PDF institucional** | Cardápios semanais do RU Gama, calendários acadêmicos, regimentos e PPCs | `pypdf` e `pdfplumber` extraindo texto e células tabulares estruturadas (`coleta/cardapio.py`) | `chunks.jsonl` (`F01`–`F58`) e `cardapio_semanal.json` (`F56`) | Validação estrutural com `jsonschema`; calendários carregam `vigencia` |
 | **Imagem em PDF oficial** | Ícones visuais dos 10 alergênicos oficiais da ANVISA no cardápio semanal do RU Gama | `alergenos.py` renderiza a página em `300 dpi` (`Pillow`), recorta ícones da legenda no rodapé e compara cada ícone segmentado da tabela em `24×24 px` por distância quadrática média (`DISTANCIA_MAXIMA = 0,06`, `MARGEM_MINIMA = 1,25`), associando à opção de prato vizinha | Etiqueta `[Alergênicos: ...]` convertida em lista `alergenicos` por opção no `cardapio_semanal.json` | Erro `0` em 306 opções comparáveis auditadas; ambiguidade vira `"a conferir na distribuição"` (nunca estima) |
 | **Imagem de fluxograma / matriz** | Grades de Engenharia de Software (`F16`) e Engenharia de Energia (`F23`) publicadas apenas como figura | Transcrição manual curada em Markdown preservando setas cheias vs. tracejadas, convertida para `networkx.DiGraph` (`grafo_curricular.py`) | `dados/curados/*.md` e `grafo_curricular.json` | Arestas tracejadas mantêm aviso explícito *"confirme no SIGAA"*; consultas por grafo são 100% algorítmicas |
@@ -54,7 +54,7 @@ A **Tabela 1** detalha cada modalidade disponível, o mecanismo utilizado, os ar
 
 ## Modalidades não suportadas nesta fase
 
-Conforme a delimitação do escopo do projeto e as prioridades até a Semana 5, **Áudio**, **Vídeo** e **OCR genérico de fotos livres (ex.: foto de prato na bandeja via VLM)** não integram esta versão em produção (o antigo `RF07` — foto do prato/cardápio — permanece fora da implementação ativa em favor do processamento estruturado de PDFs e ícones do RU e da preparação LGPD do `#59`). Essas lacunas são registradas explicitamente em [Limitações e casos de falha](limitacoes-e-falhas.md).
+Conforme a delimitação do escopo do projeto e as prioridades até a Semana 5, **Áudio**, **Vídeo** e **OCR genérico de fotos livres (ex.: foto de prato na bandeja via VLM)** não integram esta versão em produção (o requisito `RF07` — receber foto de prato ou cardápio e identificar seus componentes — permanece fora da implementação ativa em favor do processamento estruturado de PDFs e ícones do RU e da preparação LGPD do `#59`). Essas lacunas são registradas explicitamente em [Limitações e casos de falha](limitacoes-e-falhas.md).
 
 ---
 

@@ -2,7 +2,7 @@
 
 Para habilitar a jornada **"Minha Semana"** (Épico `#59`), o estudante precisa informar suas disciplinas matriculadas para consultar horários e salas de aula sem redigitar grade por grade. Documentos acadêmicos do SIGAA carregam **dados pessoais e sensíveis** — nome completo, número de registro acadêmico, CPF, notas, menções, IRA e histórico de reprovações — enquanto o RUmo precisa exclusivamente de **quatro campos operacionais**.
 
-Esta página formaliza a **decisão arquitetural e regulatória bloqueante**: nenhum fluxo de upload de documento pessoal entra em produção sem cumprir integralmente os controles abaixo, em coerência com `RNF02`, `RNF06` e a regra de negócio [`RN-05`](../entrega-1/regras-de-negocio.md) (e alinhado à postura de privacidade adotada pelo grupo parceiro no app de coleta).
+Esta página formaliza a **decisão arquitetural e regulatória bloqueante**: nenhum fluxo de upload de documento pessoal entra em produção sem cumprir integralmente os controles abaixo, em coerência com o requisito `RNF06` (não coletar dados pessoais / LGPD) e a regra de negócio [`RN-05`](../entrega-1/regras-de-negocio.md) (não coletar dados pessoais, não exigir login e não associar perguntas a pessoas), além da execução local por padrão (alinhada à postura de privacidade adotada pelo grupo parceiro no app de coleta).
 
 ---
 
@@ -95,7 +95,7 @@ A **Tabela 2** vincula cada critério de aceite da issue `#59` ao componente de 
 | **Persistência e tráfego restritos a código, turma, horário e sala** | Allowlist estrita de saída + detector de PII (CPF, matrícula UnB `XX/XXXXXXX`, e-mail e rótulos sensíveis) na entrada do extrator e em `POST /perguntar` | `privacidade.sanitizar_registro_disciplina`, `privacidade.sanitizar_perfil_contexto`, `api.perguntar` | `test_sanitizacao_estrita_descarta_pii_e_mantem_quatro_campos`, `test_api_expoe_politica_e_sanitiza_perfil_em_perguntar` |
 | **Aviso aparece antes do seletor de arquivo** | Texto oficial e flags de postura publicados por rota dedicada da API antes de qualquer seleção de arquivo | `privacidade.AVISO_PRIVACIDADE_UPLOAD`, `GET /privacidade/documento` | `test_api_expoe_politica_e_sanitiza_perfil_em_perguntar` |
 | **Nenhuma chamada de LLM externo recebe trecho do documento** | Barreira explícita que impede `redigir_com_ferramenta()` de chamar `geracao.gerar_com_instrucoes()` quando `ferramenta == "minha_agenda"` e `backend` é `openai` / `openrouter` | `ferramentas.FERRAMENTAS_DADOS_PESSOAIS`, `ferramentas.BACKENDS_LLM_EXTERNOS`, `ferramentas.redigir_com_ferramenta` | `test_dados_pessoais_nunca_vao_para_llm_externo` |
-| **Decisão documentada na GitPage** | Especificação formal na Entrega 5 vinculada às regras `RN-04` e `RN-05` e ao risco `R08` | `docs/entrega-5/privacidade-documentos.md`, `docs/entrega-1/regras-de-negocio.md`, `docs/entrega-1/riscos.md` | Build estrito `mkdocs build --strict` sem alertas |
+| **Decisão documentada na GitPage** | Especificação formal na Entrega 5 vinculada à regra `RN-04` (execução local por padrão, sem envio a API externa), à política de não coleta de dados pessoais e ao risco `R08` (exposição de dados pessoais / LGPD) | `docs/entrega-5/privacidade-documentos.md`, `docs/entrega-1/regras-de-negocio.md`, `docs/entrega-1/riscos.md` | Build estrito `mkdocs build --strict` sem alertas |
 
 <p class="legenda">Tabela 2. Vínculo entre critérios de aceite, código-fonte, testes automáticos e documentação.</p>
 

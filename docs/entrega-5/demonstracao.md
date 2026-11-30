@@ -127,7 +127,7 @@ cd rag
 ```
 
 !!! info "Calibragem em exemplar real sem exposição no Git"
-    O extrator efêmero (`privacidade.py`) foi calibrado contra o layout real de **Comprovante de Solicitação de Matrícula** do SIGAA/UnB exclusivamente em memória durante o desenvolvimento. Em conformidade com a RN-05 e a LGPD, **nenhum documento real de estudante é salvo ou versionado no repositório**: a suíte automatizada verifica o mesmo layout usando um PDF sintético com dados fictícios.
+    O extrator efêmero (`privacidade.py`) foi calibrado contra o layout real de **Comprovante de Solicitação de Matrícula** do SIGAA/UnB exclusivamente em memória durante o desenvolvimento. Em conformidade com a política de não coleta de dados pessoais e a LGPD, **nenhum documento real de estudante é salvo ou versionado no repositório**: a suíte automatizada verifica o mesmo layout usando um PDF sintético com dados fictícios.
 
 ---
 

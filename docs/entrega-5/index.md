@@ -30,7 +30,7 @@ A Entrega 5 consolida a dimensão multimodal do **RUmo** sobre a base multiagent
 | **Modalidades integradas** | **Texto** (perguntas e base normativa/curricular), **PDF** (cardápios/normas oficiais + comprovante pessoal efêmero em RAM) e **Imagem** (ícones de alergênicos no PDF oficial + fluxogramas transcritos `F16`/`F23`) |
 | **Leitura visual de alergênicos (`#55`)** | Comparação pixel a pixel (`24×24 px`, `300 dpi`) dos 10 ícones da ANVISA contra a legenda da própria página; `0` erros em 306 opções comparáveis, etiqueta *"a conferir na distribuição"* em caso ambíguo |
 | **Privacidade de documento pessoal (`#59`)** | Processamento preferencial no navegador; fallback em RAM (`io.BytesIO`, máx. `5 MB`) sem disco nem banco; retenção estrita de `4` campos (`codigo`, `turma`, `horario`, `sala`) |
-| **Bloqueio de LLM externo (`RNF02` / `LGPD`)** | Ferramentas com dados do perfil (`minha_agenda`) ficam impedidas de acionar `openai`/`openrouter` em `redigir_com_ferramenta()`, respondendo deterministicamente |
+| **Bloqueio de LLM externo (`RNF02` — execução local sem envio de dados a serviços externos por padrão; LGPD)** | Ferramentas com dados do perfil (`minha_agenda`) ficam impedidas de acionar `openai`/`openrouter` em `redigir_com_ferramenta()`, respondendo deterministicamente |
 | **Contrato de transparência (`API`)** | `GET /privacidade/documento` expõe o texto oficial de aviso antes do seletor de arquivo e o schema permitido; `POST /perguntar` aplica allowlist automática em `contexto.perfil` |
 | **Limitação pendente** | Ausência de front-end próprio no repositório do Grupo 04 (consumo previsto no portal do [Grupo 09](../visao/escopo-grupos.md)) e dependência de camada de texto em PDFs do SIGAA |
 
