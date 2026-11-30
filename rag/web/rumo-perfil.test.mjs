@@ -132,3 +132,82 @@ test("detecção de pergunta de preço e de refeição", () => {
   assert.equal(perfil.refeicaoDaPergunta("preço do CAFÉ da manhã"), "cafe");
   assert.equal(perfil.refeicaoDaPergunta("e a janta?"), "jantar");
 });
+
+test("disciplinas do comprovante SIGAA mantêm só os 4 campos permitidos (#59)", () => {
+  const s = memoria();
+  perfil.salvar({
+    disciplinas: [
+      {
+        codigo: "fga0160",
+        turma: "01",
+        horario: "24M5 24T1",
+        sala: "FCTE - I9",
+        nome: "Estudante Ficticio",
+        cpf: "123.456.789-00",
+      },
+      { codigo: "invalido", turma: "01", horario: "35M12", sala: "I10" },
+    ],
+  }, s);
+  const salvo = perfil.carregar(s);
+  assert.deepEqual(salvo.disciplinas, [
+    { codigo: "FGA0160", turma: "01", horario: "24M5 24T1", sala: "FCTE - I9" },
+  ]);
+  assert.ok(!s.dump().includes("123.456.789-00"));
+  assert.ok(!s.dump().includes("Estudante Ficticio"));
+});
+
+test("corpoDaPergunta só inclui disciplinas (4 campos) quando explicitamente informado para agenda", () => {
+  assert.ok(perfil.ehPerguntaDeAgenda("Quais são minhas aulas de segunda-feira?"));
+  assert.ok(!perfil.ehPerguntaDeAgenda("quanto custa o almoço?"));
+
+  const corpo = perfil.corpoDaPergunta("Quais são minhas aulas de segunda-feira?", {
+    data: "2026-11-30",
+    grupo: "II",
+    curso: "Engenharia de Software",
+    disciplinas: [
+      { codigo: "FGA0160", turma: "01", horario: "24M5 24T1", sala: "FCTE - I9", cpf: "000.000.000-00" },
+    ],
+  });
+  assert.deepEqual(corpo, {
+    pergunta: "Quais são minhas aulas de segunda-feira?",
+    contexto: {
+      campus: "gama",
+      data: "2026-11-30",
+      perfil: {
+        disciplinas: [{ codigo: "FGA0160", turma: "01", horario: "24M5 24T1", sala: "FCTE - I9" }],
+      },
+    },
+  });
+});
+
+test("cliente desembrulha GET /cardapio da API multiagente e chama /privacidade/extrair", async () => {
+  const chamadas = [];
+  const fetchFalso = async (url, opcoes = {}) => {
+    chamadas.push({ url: String(url), method: opcoes.method || "GET", headers: opcoes.headers || {} });
+    if (String(url).includes("/cardapio")) {
+      return { ok: true, status: 200, json: async () => ({ sucesso: true, recusado: false, dados: { cardapios: [CARDAPIO] } }) };
+    }
+    if (String(url).includes("/privacidade/extrair")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          sucesso: true,
+          recusado: false,
+          disciplinas: [{ codigo: "FGA0314", turma: "01", horario: "35M12", sala: "FCTE - I10" }],
+          persistido_em_servidor: false,
+        }),
+      };
+    }
+    return { ok: true, status: 200, json: async () => ({ aviso_antes_upload: "Aviso LGPD" }) };
+  };
+  const api = perfil.criarCliente({ base: "https://rumo.exemplo", fetch: fetchFalso });
+  const card = await api.cardapio("2026-11-09", "almoco");
+  assert.equal(card.fonte.doc_id, "F09");
+  const pol = await api.politicaPrivacidade();
+  assert.equal(pol.aviso_antes_upload, "Aviso LGPD");
+  const ext = await api.extrairComprovante(new Uint8Array([37, 80, 68, 70]));
+  assert.equal(ext.disciplinas[0].codigo, "FGA0314");
+  assert.equal(chamadas[2].method, "POST");
+  assert.equal(chamadas[2].headers["Content-Type"], "application/pdf");
+});

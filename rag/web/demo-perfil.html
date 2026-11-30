@@ -31,6 +31,12 @@
   .comp { margin: 8px 0; }
   .comp b { font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: #5b6770; }
   .comp li.destaque { background: var(--destaque); font-weight: 600; }
+  .aviso-lgpd { font-size: 13px; background: #fff9e6; border: 1px solid #e6cf8b; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .upload-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .status-doc { font-size: 13px; margin-top: 8px; }
+  .status-doc.erro { color: #9b1c1c; }
+  .status-doc.ok { color: var(--acento); }
+  .lista-turmas { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
   #log { font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; max-height: 520px; overflow: auto; }
   @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -51,7 +57,21 @@
       <div class="atalhos">
         <button type="button" data-p="quanto custa o almoço?">quanto custa o almoço?</button>
         <button type="button" data-p="qual o preço do café da manhã?">preço do café</button>
+        <button type="button" data-p="quais são minhas aulas de segunda-feira?">minhas aulas (segunda)</button>
+        <button type="button" data-p="quais são minhas aulas de terça-feira?">minhas aulas (terça)</button>
       </div>
+    </section>
+
+    <section>
+      <h2>Comprovante de Matrícula (SIGAA · #59)</h2>
+      <div id="aviso-lgpd" class="aviso-lgpd">Carregando política de privacidade…</div>
+      <div class="upload-row">
+        <input type="file" id="arquivo-pdf" accept="application/pdf">
+        <button type="button" id="btn-extrair">Extrair turmas (em memória)</button>
+        <button type="button" id="btn-limpar-turmas">Limpar turmas</button>
+      </div>
+      <div id="status-doc" class="status-doc"></div>
+      <ul id="lista-turmas" class="lista-turmas"></ul>
     </section>
 
     <section>
@@ -75,9 +95,15 @@
   const $ = (s) => document.querySelector(s);
   const log = $("#log");
 
-  // fetch que registra tudo o que sai, para a demonstração do critério "nada vai para o servidor"
+  // fetch que registra tudo o que sai, para a demonstração de transparência (LGPD)
   const fetchRegistrado = (url, opcoes = {}) => {
-    log.textContent += `${opcoes.method || "GET"} ${url}\n${opcoes.body ? opcoes.body + "\n" : ""}\n`;
+    let corpoLog = "";
+    if (opcoes.body instanceof Blob) {
+      corpoLog = `[PDF em memória: ${opcoes.body.size} bytes — processado em RAM e descartado]\n`;
+    } else if (opcoes.body) {
+      corpoLog = opcoes.body + "\n";
+    }
+    log.textContent += `${opcoes.method || "GET"} ${url}\n${corpoLog}\n`;
     return fetch(url, opcoes);
   };
   const api = perfil.criarCliente({ base: "", fetch: fetchRegistrado });
@@ -105,7 +131,11 @@
       }
     }
     try {
-      const r = await api.perguntar(texto, { data: $("#data").value });
+      const ctx = { data: $("#data").value };
+      if (perfil.ehPerguntaDeAgenda(texto) && p.disciplinas && p.disciplinas.length) {
+        ctx.disciplinas = p.disciplinas;
+      }
+      const r = await api.perguntar(texto, ctx);
       const fontes = (r.fontes || []).map((f) => `[${f.n}] ${f.doc_id}, p. ${f.pagina}`).join("  ");
       msg("milton", r.resposta, fontes);
     } catch (e) {
@@ -145,8 +175,70 @@
     }
   }
 
+  function desenharTurmas() {
+    const lista = $("#lista-turmas");
+    const discs = perfil.carregar().disciplinas || [];
+    lista.replaceChildren();
+    if (!discs.length) {
+      const li = document.createElement("li");
+      li.textContent = "Nenhuma turma salva no navegador.";
+      lista.append(li);
+      return;
+    }
+    for (const d of discs) {
+      const li = document.createElement("li");
+      li.textContent = `${d.codigo}${d.turma ? ` · Turma ${d.turma}` : ""} — ${d.horario || "sem horário"} · ${d.sala || "sem sala"}`;
+      lista.append(li);
+    }
+  }
+
+  async function carregarAvisoPrivacidade() {
+    try {
+      const pol = await api.politicaPrivacidade();
+      $("#aviso-lgpd").textContent = pol.aviso_antes_upload;
+    } catch (_) {
+      $("#aviso-lgpd").textContent = "Envie apenas Comprovante/Atestado de Matrícula do SIGAA (não envie Histórico Escolar). Extraímos somente código, turma, horário e sala em memória.";
+    }
+  }
+
+  $("#btn-extrair").addEventListener("click", async () => {
+    const input = $("#arquivo-pdf");
+    const status = $("#status-doc");
+    const arquivo = input.files && input.files[0];
+    if (!arquivo) {
+      status.className = "status-doc erro";
+      status.textContent = "Selecione um PDF de Comprovante de Matrícula do SIGAA primeiro.";
+      return;
+    }
+    status.className = "status-doc";
+    status.textContent = "Processando PDF em memória (sem gravar em disco)…";
+    try {
+      const r = await api.extrairComprovante(arquivo);
+      if (r.recusado || !r.sucesso) {
+        status.className = "status-doc erro";
+        status.textContent = r.mensagem || "Não foi possível extrair turmas deste PDF.";
+        return;
+      }
+      perfil.salvar({ disciplinas: r.disciplinas });
+      status.className = "status-doc ok";
+      status.textContent = `${r.disciplinas.length} turma(s) salva(s) apenas no seu navegador (persistido no servidor: ${r.persistido_em_servidor}).`;
+      desenharTurmas();
+      painel.atualizar();
+    } catch (e) {
+      status.className = "status-doc erro";
+      status.textContent = "Erro ao processar o PDF (" + e.message + ").";
+    }
+  });
+
+  $("#btn-limpar-turmas").addEventListener("click", () => {
+    perfil.salvar({ disciplinas: null });
+    $("#status-doc").textContent = "Turmas removidas do navegador.";
+    desenharTurmas();
+    painel.atualizar();
+  });
+
   const painel = perfil.montarPainel($("#painel"));  // salvar/apagar disparam rumo:perfil
-  window.addEventListener(perfil.EVENTO, desenharCardapio);
+  window.addEventListener(perfil.EVENTO, () => { desenharCardapio(); desenharTurmas(); });
 
   $("#form").addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -156,6 +248,8 @@
   document.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => perguntar(b.dataset.p)));
   $("#data").addEventListener("change", desenharCardapio);
   $("#refeicao").addEventListener("change", desenharCardapio);
+  carregarAvisoPrivacidade();
+  desenharTurmas();
   desenharCardapio();
 </script>
 </body>

@@ -25,8 +25,20 @@ export const TRILHAS = {
   vegano: "Vegetariano estrito",
 };
 export const GRUPOS = { I: "Grupo I", II: "Grupo II", III: "Grupo III", IV: "Grupo IV" };
-export const CAMPOS = ["trilha", "grupo", "curso", "semestre"];
+export const CAMPOS_DISCIPLINA = ["codigo", "turma", "horario", "sala"];
+export const CAMPOS = ["trilha", "grupo", "curso", "semestre", "disciplinas"];
 const REFEICAO_NOME = { cafe: "Café da manhã", almoco: "Almoço", jantar: "Jantar" };
+
+/** Sanitiza um registro de disciplina para manter apenas os 4 campos permitidos (#59). */
+export function validarDisciplina(item) {
+  if (!item || typeof item !== "object") return null;
+  const codigo = String(item.codigo || "").trim().toUpperCase();
+  if (!/^[A-Z]{3,4}\d{4}$/.test(codigo)) return null;
+  const turma = String(item.turma || "").trim().slice(0, 10);
+  const horario = String(item.horario || "").trim().slice(0, 60);
+  const sala = String(item.sala || "").trim().slice(0, 80);
+  return { codigo, turma, horario, sala };
+}
 
 /* ------------------------------------------------------------------ armazenamento */
 
@@ -52,6 +64,21 @@ export function validar(campo, valor) {
   if (campo === "semestre") {
     const n = parseInt(v, 10);
     return n >= 1 && n <= 12 ? n : null;
+  }
+  if (campo === "disciplinas") {
+    if (!Array.isArray(valor)) return null;
+    const limpas = [];
+    const vistos = new Set();
+    for (const item of valor) {
+      const reg = validarDisciplina(item);
+      if (!reg) continue;
+      const chave = `${reg.codigo}|${reg.turma}|${reg.horario}|${reg.sala}`;
+      if (!vistos.has(chave)) {
+        vistos.add(chave);
+        limpas.push(reg);
+      }
+    }
+    return limpas.length ? limpas : null;
   }
   return null;
 }
@@ -119,6 +146,10 @@ export function ehPerguntaDePreco(texto) {
   return /\b(quanto (custa|e|eh|fica|pago)|preco|precos|valor(es)?|custa|pagar|pago|tarifa)\b/.test(sem_acento(texto));
 }
 
+export function ehPerguntaDeAgenda(texto) {
+  return /\b(minha agenda|minhas? aulas?|agenda de aulas?|quais (sao )?(as )?minhas aulas)\b/.test(sem_acento(texto));
+}
+
 export function refeicaoDaPergunta(texto) {
   const t = sem_acento(texto);
   if (/\bcafe\b/.test(t)) return "cafe";
@@ -182,12 +213,15 @@ export function ordenarCardapio(cardapio, trilha) {
 /* ------------------------------------------------------------------ cliente da API */
 
 /**
- * Corpo do POST /perguntar. Lista fechada de campos: o perfil nunca entra aqui,
- * nem o curso (que a API aceitaria). É o que garante o critério "nada vai para o servidor".
+ * Corpo do POST /perguntar. Lista fechada de campos: grupo, trilha, curso e semestre nunca
+ * entram aqui. Apenas quando ``disciplinas`` (4 campos permitidos da #59) é informado
+ * explicitamente para consulta de agenda, ele é enviado sanitizado em ``contexto.perfil``.
  */
-export function corpoDaPergunta(pergunta, { data, campus = "gama" } = {}) {
+export function corpoDaPergunta(pergunta, { data, campus = "gama", disciplinas } = {}) {
   const contexto = { campus };
   if (data) contexto.data = data;
+  const discsLimpas = validar("disciplinas", disciplinas);
+  if (discsLimpas) contexto.perfil = { disciplinas: discsLimpas };
   return { pergunta: String(pergunta), contexto };
 }
 
@@ -198,6 +232,7 @@ export function criarCliente({ base = "", token = "", fetch: f = globalThis.fetc
     return resp.json();
   }
   let precosCache = null;
+  let politicaCache = null;
   return {
     perguntar(pergunta, contexto) {
       const headers = { "Content-Type": "application/json" };
@@ -212,9 +247,27 @@ export function criarCliente({ base = "", token = "", fetch: f = globalThis.fetc
       if (!precosCache) precosCache = f(url("/precos")).then(json).catch((e) => { precosCache = null; throw e; });
       return precosCache;
     },
-    cardapio(data, refeicao) {
+    async cardapio(data, refeicao) {
       const q = new URLSearchParams({ data, refeicao });
-      return f(url("/cardapio?" + q)).then(json);
+      const bruto = await f(url("/cardapio?" + q)).then(json);
+      if (bruto && Array.isArray(bruto.compartimentos)) return bruto;
+      if (bruto && bruto.sucesso && bruto.dados && Array.isArray(bruto.dados.cardapios) && bruto.dados.cardapios.length) {
+        return bruto.dados.cardapios[0];
+      }
+      throw new Error((bruto && bruto.motivo_recusa) || "Sem cardápio para essa data na base.");
+    },
+    politicaPrivacidade() {
+      if (!politicaCache) {
+        politicaCache = f(url("/privacidade/documento")).then(json).catch((e) => { politicaCache = null; throw e; });
+      }
+      return politicaCache;
+    },
+    extrairComprovante(pdfBytesOuArquivo) {
+      return f(url("/privacidade/extrair"), {
+        method: "POST",
+        headers: { "Content-Type": "application/pdf" },
+        body: pdfBytesOuArquivo,
+      }).then(json);
     },
   };
 }
@@ -238,6 +291,9 @@ function resumo(perfil) {
   if (perfil.trilha) partes.push(TRILHAS[perfil.trilha]);
   if (perfil.curso) partes.push(perfil.curso);
   if (perfil.semestre) partes.push(perfil.semestre + "º semestre");
+  if (Array.isArray(perfil.disciplinas) && perfil.disciplinas.length) {
+    partes.push(`${perfil.disciplinas.length} turma(s) do SIGAA`);
+  }
   return partes.join(" · ");
 }
 

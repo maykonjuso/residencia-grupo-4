@@ -1,21 +1,24 @@
 # Perfil leve no navegador
 
 Perguntado o preço, o RUmo devolvia a tabela dos quatro grupos e deixava a conta para a
-pessoa. Com um perfil de quatro campos, guardado no próprio navegador, ele devolve o número
-dela e diz de qual grupo veio (issue #66, RF01, RF02).
+pessoa. Com um perfil leve guardado no próprio navegador, ele devolve o número dela, destaca
+sua trilha no cardápio e também guarda apenas os 4 campos operacionais das turmas extraídas
+do Comprovante de Matrícula do SIGAA (issue `#66`, alinhada aos requisitos `RF01` — responder
+em português sobre o RU e o fluxo — e `RF02` — recuperar trechos relevantes de fontes oficiais).
 
 | Campo | Exemplo | Muda o quê |
 |---|---|---|
 | Trilha alimentar | vegetariano estrito | o cardápio mostra a sua opção primeiro, em destaque |
 | Grupo de subsídio | Grupo II | "quanto custa o almoço?" responde R$ 4,50 e diz o grupo |
-| Curso | Engenharia de Software | guardado para o fluxo (#61, #65) |
-| Semestre | 5º | guardado para o grafo (#61) |
+| Curso | Engenharia de Software | guardado localmente para consultas de fluxo |
+| Semestre | 5º | guardado localmente para o grafo curricular |
+| Disciplinas (`#59`) | `[{codigo, turma, horario, sala}]` | extraídas em RAM do Comprovante de Matrícula SIGAA (`POST /privacidade/extrair`) para responder `minha_agenda` sem salvar PII |
 
 ## Onde o perfil fica, e por que ele não sai de lá
 
 O perfil fica no `localStorage`, na chave `rumo.perfil.v1`. Não existe conta de usuário no
-mapa público, nenhum dado pessoal precisa trafegar (RNF06) e a pessoa apaga tudo com um
-botão.
+mapa público, nenhum dado pessoal é coletado (em conformidade com o requisito `RNF06` — não
+coletar dados pessoais / LGPD) e a pessoa apaga tudo com um botão.
 
 A personalização acontece **no navegador**. O servidor só entrega dados iguais para todo
 mundo, e o módulo escolhe o que é da pessoa:
@@ -58,7 +61,7 @@ Sem perfil, tudo funciona como antes.
 | `rag/web/rumo-perfil.js` | módulo ES sem dependências: guardar/apagar o perfil, resposta de preço, ordenação do cardápio, cliente da API que nunca envia o perfil, faixa do perfil e oferta do grupo |
 | `rag/web/demo-perfil.html` | demonstração no estilo do chat do Milton, com o registro de tudo o que foi enviado ao servidor |
 | `rag/rumo_rag/coleta/precos.py` | tabela de preços por grupo extraída dos chunks do F04, com doc_id, página e chunk de cada valor |
-| `rag/rumo_rag/api.py` | rotas `GET /precos`, `GET /cardapio` e `/web/` (arquivos estáticos) |
+| `rag/rumo_rag/api.py` | rotas `GET /precos`, `GET /cardapio`, `GET /privacidade/documento`, `POST /privacidade/extrair` (PDF em RAM sem disco) e `/web/` (arquivos estáticos) |
 
 `GET /precos` e `GET /cardapio` não usam LLM nem recebem nada da pessoa, por isso não pedem o
 token de `/perguntar`.
@@ -108,3 +111,4 @@ python -m unittest testes.test_perfil_api -v       # tabela de preços e rotas
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 18/11/2026 | 1.0 | Perfil leve no navegador: armazenamento local, preço por grupo, destaque da trilha e rotas de dados (#66) | Kyara Esteves |
+    | 30/11/2026 | 1.1 | Integração com extração efêmera de turmas do Comprovante de Matrícula SIGAA (`POST /privacidade/extrair`, `#59`) e conciliação com `GET /cardapio` multiagente | Gabriel Maciel |

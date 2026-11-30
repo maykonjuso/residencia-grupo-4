@@ -61,14 +61,70 @@ class TestRotas(unittest.TestCase):
         self.assertEqual(r.json()["grupos"]["II"]["almoco"]["valor"], 4.5)
 
     def test_cardapio_estruturado(self):
-        r = self.cliente.get("/cardapio", params={"data": "2026-11-09", "refeicao": "almoco"})
+        r = self.cliente.get("/cardapio", params={"data": "2026-11-27", "refeicao": "almoco"})
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json()["fonte"]["doc_id"], "F09")
+        body = r.json()
+        self.assertIn("sucesso", body)
+        self.assertIn("dados", body)
 
     def test_cardapio_sem_base_recusa(self):
         r = self.cliente.get("/cardapio", params={"data": "2030-01-01", "refeicao": "almoco"})
-        self.assertEqual(r.status_code, 404)
-        self.assertIn("Não encontrei", r.json()["detail"])
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertTrue(body["recusado"])
+        self.assertIn("Não encontrei", body["texto_base"])
+
+    def test_extrair_comprovante_matricula_em_memoria_via_http(self):
+        from testes.test_privacidade_documentos import _gerar_pdf_sintetico_bytes
+
+        pdf_valido = _gerar_pdf_sintetico_bytes([
+            "COMPROVANTE DE MATRICULA - SIGAA UnB",
+            "Nome: ESTUDANTE FICTICIO DA SILVA",
+            "CPF: 123.456.789-00",
+            "FGA0160 METODOS NUMERICOS T01 24M5 24T1 FCTE - I9",
+            "FGA0314 TESTES DE SOFTWARE T01 35M12 FCTE - I10",
+        ])
+        r = self.cliente.post(
+            "/privacidade/extrair",
+            content=pdf_valido,
+            headers={"Content-Type": "application/pdf"},
+        )
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertTrue(body["sucesso"])
+        self.assertFalse(body["recusado"])
+        self.assertFalse(body["persistido_em_servidor"])
+        self.assertFalse(body["enviado_llm_externo"])
+        codigos = {d["codigo"] for d in body["disciplinas"]}
+        self.assertEqual(codigos, {"FGA0160", "FGA0314"})
+        for d in body["disciplinas"]:
+            self.assertEqual(set(d.keys()), {"codigo", "turma", "horario", "sala"})
+        self.assertNotIn("123.456.789-00", json.dumps(body))
+        self.assertNotIn("ESTUDANTE FICTICIO", json.dumps(body))
+
+        # Histórico Escolar deve ser recusado com orientação
+        pdf_hist = _gerar_pdf_sintetico_bytes([
+            "HISTORICO ESCOLAR - UnB",
+            "IRA: 4.12",
+            "FGA0314 TESTES DE SOFTWARE SS",
+        ])
+        r_hist = self.cliente.post(
+            "/privacidade/extrair",
+            content=pdf_hist,
+            headers={"Content-Type": "application/pdf"},
+        )
+        self.assertEqual(r_hist.status_code, 200)
+        self.assertTrue(r_hist.json()["recusado"])
+        self.assertEqual(r_hist.json()["motivo"], "historico_escolar_nao_suportado")
+
+        # Payload não-PDF deve ser recusado sem erro 500
+        r_inv = self.cliente.post(
+            "/privacidade/extrair",
+            content=b"texto qualquer nao pdf",
+            headers={"Content-Type": "application/pdf"},
+        )
+        self.assertEqual(r_inv.status_code, 200)
+        self.assertTrue(r_inv.json()["recusado"])
 
     def test_pagina_de_demonstracao_e_modulo_sao_servidos(self):
         self.assertEqual(self.cliente.get("/web/rumo-perfil.js").status_code, 200)

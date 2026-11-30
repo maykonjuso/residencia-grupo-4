@@ -22,12 +22,14 @@ def caminho_local(doc: dict) -> Path:
     return config.DADOS / doc["arquivo"]
 
 
-def baixar(docs: list[dict]) -> None:
-    """Baixa os originais que ainda não existem em dados/originais/."""
+def baixar(docs: list[dict], rebaixar: bool = False) -> None:
+    """Baixa os originais que ainda não existem em dados/originais/ (ou dados/texto/)."""
     config.ORIGINAIS.mkdir(parents=True, exist_ok=True)
     for d in docs:
         destino = caminho_local(d)
-        if destino.exists() or not d["arquivo"].startswith("originais/"):
+        if not d["arquivo"].startswith("originais/"):
+            continue
+        if not rebaixar and (destino.exists() or (config.TEXTO / f"{d['id']}.txt").exists()):
             continue
         print(f"baixando {d['id']} {d['url']}")
         req = urllib.request.Request(d["url"], headers={"User-Agent": "Mozilla/5.0 (RUmo/UnB)"})
@@ -47,11 +49,25 @@ DIAS = {"2ª": "segunda-feira", "3ª": "terça-feira", "4ª": "quarta-feira", "5
         "6ª": "sexta-feira", "SÁB": "sábado", "DOM": "domingo"}
 
 
+# Datas do cabeçalho do cardápio: "09/11/2026", "9/11/2026" e "1º/9/2026" aparecem no mesmo PDF.
+# O chunking e a API (com_data) esperam sempre dd/mm/aaaa, então tudo é normalizado aqui (#50).
+DATA_CARDAPIO = re.compile(r"(\d{1,2})\s*[ºo°]?\s*/\s*(\d{1,2})\s*/\s*(\d{4})")
+
+
+def data_cardapio(texto: str) -> str:
+    """Primeira data do texto em dd/mm/aaaa, ou "" se não houver."""
+    m = DATA_CARDAPIO.search(texto or "")
+    return f"{int(m.group(1)):02d}/{int(m.group(2)):02d}/{m.group(3)}" if m else ""
+
+
 def _ler_cardapio(p: Path) -> str:
     """Cardápio do RU é uma tabela (linhas = componentes, colunas = dias).
     Extrair como texto corrido mistura as colunas; aqui cada célula é lida
-    e a semana vira um registro por refeição e por dia."""
+    e a semana vira um registro por refeição e por dia.
+    Os ícones de alergênicos viram a etiqueta "[Alergênicos: ...]" logo depois de cada
+    opção de prato da célula (alergenos.py, Issue #55)."""
     import pdfplumber
+    from . import alergenos
     saida = []
     paginas_texto = [pg.extract_text() or "" for pg in PdfReader(str(p)).pages]  # o rótulo da refeição é vertical
     eh_dia = re.compile(r"^([2-6]ª\s*FEIRA|SÁBADO|DOMINGO)", re.I)
@@ -60,7 +76,9 @@ def _ler_cardapio(p: Path) -> str:
             texto = paginas_texto[n - 1]
             refeicao = next((r for r in ("Café da manhã", "Almoço", "Jantar") if r.lower() in texto.lower()), "Refeição")
             rodape = re.findall(r"(Mesa de apoio:[^\n]*)", texto)
-            for tabela in pg.extract_tables():
+            for tab in pg.find_tables():
+                tabela = tab.extract()
+                notas = alergenos.alergenos_por_celula(pg, tab)
                 linhas = [[(c or "").replace("\n", " ").strip() for c in l] for l in tabela]
                 i_dias = next((i for i, l in enumerate(linhas) if any(eh_dia.match(c) for c in l)), None)
                 if i_dias is None:
@@ -69,20 +87,28 @@ def _ler_cardapio(p: Path) -> str:
                 if not cols:
                     continue
                 prox = linhas[i_dias + 1] if i_dias + 1 < len(linhas) else []
-                linha_de_datas = any(re.search(r"\d{2}/\d{2}/\d{4}", c) for c in prox)
+                linha_de_datas = any(data_cardapio(c) for c in prox)
                 dias = []
                 for j in cols:
                     rotulo = linhas[i_dias][j]
                     nome = next((v for k, v in DIAS.items() if rotulo.upper().startswith(k)), rotulo.lower())
-                    m = re.search(r"\d{2}/\d{2}/\d{4}", rotulo) or (linha_de_datas and j < len(prox)
-                                                                     and re.search(r"\d{2}/\d{2}/\d{4}", prox[j]))
-                    dias.append((j, nome, m.group(0) if m else ""))
+                    data = data_cardapio(rotulo) or (linha_de_datas and j < len(prox) and data_cardapio(prox[j])) or ""
+                    dias.append((j, nome, data))
+                inicio_itens = i_dias + (2 if linha_de_datas else 1)
                 componentes = []
-                for l in linhas[i_dias + (2 if linha_de_datas else 1):]:
+                for offset, l in enumerate(linhas[inicio_itens:]):
+                    r_idx = inicio_itens + offset
                     nome = next((c for c in l[:cols[0]] if c), "")
                     valores = [l[j] if j < len(l) else "" for j in cols]
                     if not nome or not any(valores):
                         continue
+                    row_cells = tab.rows[r_idx].cells if r_idx < len(tab.rows) else []
+                    for pos, j in enumerate(cols):
+                        if not valores[pos]:
+                            continue
+                        bbox = tuple(row_cells[j]) if j < len(row_cells) and row_cells[j] else None
+                        if bbox in notas:
+                            valores[pos] = notas[bbox]["texto"]
                     if valores[0] and not any(valores[1:]):   # célula mesclada: vale para a semana toda
                         valores = [valores[0]] * len(valores)
                     componentes.append((nome.capitalize(), valores))
@@ -149,12 +175,21 @@ def extrair(doc: dict) -> str:
     return limpar(bruto)
 
 
-def extrair_todos(docs: list[dict]) -> dict[str, str]:
+def extrair_todos(docs: list[dict], rebaixar: bool = False) -> dict[str, str]:
     config.TEXTO.mkdir(parents=True, exist_ok=True)
     textos = {}
     for d in docs:
-        t = extrair(d)
-        (config.TEXTO / f"{d['id']}.txt").write_text(t, encoding="utf-8")
+        texto_salvo = config.TEXTO / f"{d['id']}.txt"
+        if (
+            not rebaixar
+            and d["arquivo"].startswith("originais/")
+            and not caminho_local(d).exists()
+            and texto_salvo.exists()
+        ):
+            t = texto_salvo.read_text(encoding="utf-8")
+        else:
+            t = extrair(d)
+            texto_salvo.write_text(t, encoding="utf-8")
         textos[d["id"]] = t
         print(f"{d['id']}: {len(t):>7} caracteres · {d['titulo'][:70]}")
     return textos
