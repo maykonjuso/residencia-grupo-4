@@ -119,15 +119,8 @@ Suas aulas em segunda-feira [1]:
 
 ---
 
-## 3. Verificação automatizada e privacidade de repositório
-
-```bash
-cd rag
-../.venv/bin/python -m pytest testes/test_privacidade_documentos.py testes/test_alergenos.py -v
-```
-
-!!! info "Calibragem em exemplar real sem exposição no Git"
-    O extrator efêmero (`privacidade.py`) foi calibrado contra o layout real de **Comprovante de Solicitação de Matrícula** do SIGAA/UnB exclusivamente em memória durante o desenvolvimento. Em conformidade com a política de não coleta de dados pessoais e a LGPD, **nenhum documento real de estudante é salvo ou versionado no repositório**: a suíte automatizada verifica o mesmo layout usando um PDF sintético com dados fictícios.
+!!! info "Uso de PDF sintético na demonstração"
+    O extrator efêmero (`privacidade.py`) foi calibrado no layout real de **Comprovante de Solicitação de Matrícula** do SIGAA/UnB apenas em memória durante o desenvolvimento. Em conformidade com a política de não coleta de dados pessoais e a LGPD, **nenhum documento real de estudante é salvo ou versionado no repositório** — a verificação usa um PDF sintético com dados fictícios.
 
 ---
 
