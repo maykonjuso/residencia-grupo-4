@@ -76,7 +76,7 @@
 
     <section>
       <h2>Cardápio</h2>
-      <label>Data <input type="date" id="data" value="2026-11-09"></label>
+      <label>Data <input type="date" id="data"></label>
       <label>Refeição <select id="refeicao"><option value="almoco">Almoço</option><option value="jantar">Jantar</option><option value="cafe">Café da manhã</option></select></label>
       <div id="cardapio"></div>
     </section>
@@ -248,6 +248,15 @@
   document.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => perguntar(b.dataset.p)));
   $("#data").addEventListener("change", desenharCardapio);
   $("#refeicao").addEventListener("change", desenharCardapio);
+  const hojeLocal = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  if (!$("#data").value) $("#data").value = hojeLocal();
+
   carregarAvisoPrivacidade();
   desenharTurmas();
   desenharCardapio();
