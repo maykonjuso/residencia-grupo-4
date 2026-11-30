@@ -80,21 +80,39 @@ if (minha) mostrar(minha.texto);                       // resposta da pessoa
 else mostrar((await api.perguntar(pergunta)).resposta); // resposta genérica, como hoje
 ```
 
-## Como verificar
+## Como executar e verificar
+
+### 1. Modo leve local (sem LLM / sem GPU)
 
 ```bash
+source .venv/bin/activate
 cd rag
-uvicorn rumo_rag.api:app --port 8001
-# abra http://localhost:8001/web/demo-perfil.html
+RUMO_LLM_BACKEND=extrativo RUMO_BUSCA=bm25 RUMO_USAR_D1=0 uvicorn rumo_rag.api:app --port 8001
 ```
 
-1. Pergunte "quanto custa o almoço?": vem a tabela e a oferta. Escolha **Grupo II** e pergunte
-   de novo: "Almoço: R$ 4,50 — valor do Grupo II…"
-2. Em **Editar**, escolha a trilha **Vegetariano estrito**: no cardápio, a opção vegana sobe e
-   fica destacada
-3. **Apagar perfil**: a resposta volta a ser a tabela, e o cardápio volta à ordem original
-4. O quadro "O que foi enviado ao servidor" mostra cada requisição. O perfil não aparece em
-   nenhuma
+### 2. Com redação via LLM (OpenRouter / API compatível)
+
+```bash
+source .venv/bin/activate
+cd rag
+RUMO_LLM_BACKEND=openai RUMO_OPENAI_URL=https://openrouter.ai/api/v1 \
+RUMO_OPENAI_MODEL=openrouter/free OPENROUTER_API_KEY='<sua-chave>' \
+RUMO_BUSCA=bm25 RUMO_USAR_D1=0 uvicorn rumo_rag.api:app --port 8001
+```
+
+Depois, abra no navegador:
+
+```text
+http://localhost:8001/web/demo-perfil.html
+```
+
+### Roteiro de validação na interface
+
+1. **Preço por grupo:** pergunte `"quanto custa o almoço?"` (vem a tabela e a oferta). Escolha **Grupo II** e pergunte de novo: `"Almoço: R$ 4,50 — valor do Grupo II…"`.
+2. **Cardápio por trilha:** em **Editar**, escolha **Vegetariano estrito** — no cardápio da semana, a opção vegana sobe e fica destacada.
+3. **Comprovante de Matrícula (SIGAA · `#59`):** leia o aviso LGPD exibido acima do seletor, selecione o PDF do Comprovante/Atestado de Matrícula e clique em **Extrair turmas (em memória)**. Apenas `codigo`, `turma`, `horario` e `sala` ficam salvos no `localStorage`; clique em **"minhas aulas (segunda)"** para consultar a agenda sem enviar dados pessoais (e note que Histórico Escolar é recusado).
+4. **Apagar perfil:** a resposta volta ao comportamento genérico e remove também as turmas salvas no navegador.
+5. **Transparência:** o quadro **"O que foi enviado ao servidor"** mostra cada requisição; `grupo`, `trilha`, `curso`, `semestre` e dados pessoais nunca aparecem.
 
 Testes automáticos dos quatro critérios:
 

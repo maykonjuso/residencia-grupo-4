@@ -33,6 +33,16 @@ RUMO_OPENAI_MODEL='<modelo>:free' RUMO_OPENAI_KEY='<chave>' \
 - Se o LLM falhar (cota ou rede), a resposta cai para o modo extrativo, com as frases das fontes.
 - `RUMO_API_TOKEN` definido: `/perguntar` exige `Authorization: Bearer <token>`. Use sempre que a API estiver na internet, senão qualquer um gasta a cota do LLM.
 
+### Interface web local (perfil no navegador e comprovante SIGAA)
+
+Com a API rodando na porta `8001` (inclusive no modo leve sem LLM: `RUMO_LLM_BACKEND=extrativo RUMO_BUSCA=bm25 RUMO_USAR_D1=0 ../.venv/bin/uvicorn rumo_rag.api:app --port 8001`), abra:
+
+```text
+http://localhost:8001/web/demo-perfil.html
+```
+
+A página demonstra o perfil salvo só no navegador (`localStorage`), preço por grupo (`GET /precos`), destaque de trilha no cardápio (`GET /cardapio`) e extração efêmera em memória de Comprovante de Matrícula do SIGAA (`POST /privacidade/extrair`), com log em tempo real do que é enviado ao servidor.
+
 **Publicar no Render (gratuito):** `render.yaml` cria o serviço `rumo-api`. No painel: **New → Blueprint**, escolha este repositório e a branch, preencha `RUMO_OPENAI_KEY` (chave do OpenRouter). O `RUMO_API_TOKEN` é gerado sozinho: copie o valor para o serviço do FcteMapping, junto com `RUMO_API_URL` (endereço do `rumo-api`). Conferir: `https://<rumo-api>.onrender.com/saude`. No plano gratuito o serviço dorme depois de ~15 min sem uso e leva cerca de 1 min para acordar.
 
 Integração com o Grupo 09 (mapeamento da FCTE): veja `docs/visao/escopo-grupos.md`.
