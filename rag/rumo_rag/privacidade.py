@@ -240,6 +240,34 @@ def sanitizar_perfil_contexto(perfil: Any) -> dict[str, Any] | None:
         if disciplinas:
             limpo["disciplinas"] = disciplinas
 
+    raw_turmas = perfil.get("turmas")
+    if isinstance(raw_turmas, list):
+        turmas_limpas: list[dict[str, str]] = []
+        vistos_t: set[tuple[str, str]] = set()
+        for item in raw_turmas:
+            if isinstance(item, dict):
+                reg = sanitizar_registro_disciplina(item)
+                if reg is None:
+                    continue
+                chave_t = (reg["codigo"], reg["turma"])
+                if chave_t not in vistos_t:
+                    vistos_t.add(chave_t)
+                    turmas_limpas.append({"codigo": reg["codigo"], "turma": reg["turma"]})
+            elif isinstance(item, str):
+                bruto = _limpar_espacos(item, 40)
+                if not bruto or contem_pii_proibido(bruto):
+                    continue
+                m_ct = re.match(r"^([A-Z]{3,4}\d{4})(?:[\s\-/]+(?:T|TURMA\s*)?(\d{1,2}))?$", bruto, re.I)
+                if m_ct:
+                    cod_t = m_ct.group(1).upper()
+                    num_t = m_ct.group(2).zfill(2) if m_ct.group(2) else ""
+                    chave_t = (cod_t, num_t)
+                    if chave_t not in vistos_t:
+                        vistos_t.add(chave_t)
+                        turmas_limpas.append({"codigo": cod_t, "turma": num_t})
+        if turmas_limpas:
+            limpo["turmas"] = turmas_limpas
+
     raw_aulas = perfil.get("aulas")
     if isinstance(raw_aulas, list):
         aulas: list[dict[str, str]] = []
