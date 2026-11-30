@@ -45,18 +45,18 @@ sequenceDiagram
     participant Ext as LLM Externo (OpenRouter)
 
     F->>API: GET /privacidade/documento
-    API-->>F: Aviso pré-upload + schema permitido (4 campos)
+    API-->>F: Aviso pré-upload e schema permitido (4 campos)
     E->>F: Lê aviso ANTES do seletor e escolhe PDF do Atestado
     alt Caminho preferencial (Navegador)
-        Note over F: Extrai em JS no navegador, descarta PDF e PII<br/>Grava só [codigo, turma, horario, sala] em localStorage
+        Note over F: Extrai em JS no navegador, descarta PDF e PII<br/>Grava só codigo, turma, horario e sala em localStorage
     else Fallback no servidor (stateless)
         F->>API: Envia bytes (somente RAM, máx. 5 MB)
-        Note over API: io.BytesIO sem disco/temp;<br/>recusa Histórico Escolar;<br/>sanitiza para 4 campos e descarta buffer
-        API-->>F: Retorna apenas [{codigo, turma, horario, sala}]
+        Note over API: io.BytesIO sem disco/temp<br/>Recusa Histórico Escolar<br/>Sanitiza para 4 campos e descarta buffer
+        API-->>F: Retorna apenas codigo, turma, horario e sala
     end
     E->>F: "Quais minhas aulas hoje?"
     F->>API: POST /perguntar (contexto.perfil sanitizado)
-    API->>Ag: sanitizar_perfil_contexto() -> minha_agenda()
+    API->>Ag: sanitizar_perfil_contexto() e minha_agenda()
     Ag--xExt: Bloqueado em redigir_com_ferramenta() se backend for openai/openrouter
     Ag-->>E: Resposta determinística com horário decodificado e sala [1]
 ```
