@@ -5,6 +5,11 @@
   GET  /            saudação e status da API multiagente
   GET  /saude       backend de geração, modo de busca, chunks e status multiagente
   POST /perguntar   {"pergunta": "...", "contexto": {"campus": "gama", "data": "2026-11-20"}, "max_trechos": 5}
+  GET  /precos      tabela de preços por grupo, com fonte (o perfil escolhe o valor no navegador, #66)
+  GET  /cardapio    cardápio estruturado da semana atual (#54)
+  GET  /privacidade/documento   política e aviso pré-upload para documentos pessoais (#59)
+  POST /privacidade/extrair     extração efêmera em RAM de Comprovante de Matrícula SIGAA (#59)
+  GET  /web/...     módulo do perfil (rumo-perfil.js) e página de demonstração
 
 O orquestrador do portal (FcteMapping) e o OpenClaw chamam esta rota. A base, o índice e os
 prompts dos agentes continuam exclusivos do Grupo 04.
@@ -18,13 +23,17 @@ import time
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import FastAPI, Header, HTTPException
+from pathlib import Path
+
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import config, indice, privacidade
 from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas
 from .coleta import cardapio
+from .coleta import precos as tabela_precos
 
 log = logging.getLogger("rumo.api")
 DIAS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
@@ -71,6 +80,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
+WEB = Path(__file__).resolve().parent.parent / "web"
+if WEB.is_dir():
+    app.mount("/web", StaticFiles(directory=WEB, html=True), name="web")
 
 
 class Contexto(BaseModel):
@@ -313,3 +325,36 @@ def perguntar(
             "avisos": resultado.get("avisos", []),
         }
     return corpo
+
+
+@app.get("/precos")
+def precos():
+    """Tabela de preços do RU por grupo com procedência (perfil escolhe o valor no navegador, #66)."""
+    return tabela_precos.carregar()
+
+
+@app.post("/privacidade/extrair")
+async def extrair_comprovante_matricula(request: Request):
+    """Extrai em memória (sem disco nem banco) apenas 4 campos de Comprovante de Matrícula SIGAA (#59)."""
+    limite = privacidade.MAX_BYTES_PDF
+    buffer = bytearray()
+    try:
+        async for pedaco in request.stream():
+            buffer.extend(pedaco)
+            if len(buffer) > limite:
+                break
+        return privacidade.processar_comprovante_em_memoria(bytes(buffer))
+    except ValueError as exc:
+        return {
+            "sucesso": False,
+            "recusado": True,
+            "motivo": "pdf_invalido",
+            "mensagem": str(exc),
+            "tipo_documento": "desconhecido",
+            "disciplinas": [],
+            "campos_mantidos": list(privacidade.CAMPOS_PERMITIDOS_DOCUMENTO),
+            "persistido_em_servidor": False,
+            "enviado_llm_externo": False,
+        }
+    finally:
+        buffer.clear()
