@@ -36,29 +36,14 @@ Esta página formaliza a **decisão arquitetural e regulatória bloqueante**: ne
 A **Figura 1** ilustra o caminho preferencial (100% no navegador) e o caminho alternativo (efêmero em memória no servidor), destacando onde os dados sensíveis são descartados e onde a chamada a LLM externo é interceptada.
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor E as Estudante
-    participant F as Front-end (Portal / FcteMapping)
-    participant API as API RUmo (api.py / privacidade.py)
-    participant Ag as Agente Fluxo (minha_agenda)
-    participant Ext as LLM Externo (OpenRouter)
-
-    F->>API: GET /privacidade/documento
-    API-->>F: Aviso pré-upload e schema permitido (4 campos)
-    E->>F: Lê aviso ANTES do seletor e escolhe PDF do Atestado
-    alt Caminho preferencial (Navegador)
-        Note over F: Extrai em JS no navegador, descarta PDF e PII<br/>Grava só codigo, turma, horario e sala em localStorage
-    else Fallback no servidor (stateless)
-        F->>API: Envia bytes (somente RAM, máx. 5 MB)
-        Note over API: io.BytesIO sem disco/temp<br/>Recusa Histórico Escolar<br/>Sanitiza para 4 campos e descarta buffer
-        API-->>F: Retorna apenas codigo, turma, horario e sala
-    end
-    E->>F: "Quais minhas aulas hoje?"
-    F->>API: POST /perguntar (contexto.perfil sanitizado)
-    API->>Ag: sanitizar_perfil_contexto() e minha_agenda()
-    Ag--xExt: Bloqueado em redigir_com_ferramenta() se backend for openai/openrouter
-    Ag-->>E: Resposta determinística com horário decodificado e sala [1]
+flowchart TD
+    A["Estudante lê aviso pré-upload e seleciona PDF do SIGAA"] --> B{"Tipo de documento"}
+    B -->|"Histórico Escolar"| R["Recusado na entrada (nada é salvo)"]
+    B -->|"Comprovante ou Atestado de Matrícula"| C["Extração efêmera (navegador ou RAM até 5 MB, sem disco)"]
+    C -->|"Descarta nome, CPF, matrícula e notas"| D["Perfil no navegador: codigo, turma, horario e sala"]
+    D -->|"POST /perguntar (perfil sanitizado)"| E["Agente Fluxo (minha_agenda)"]
+    E -.->|"Bloqueado (LGPD)"| X["LLM externo (OpenRouter)"]
+    E --> F["Resposta determinística com horário e sala"]
 ```
 
 <p class="legenda">Figura 1. Fluxo de privacidade ponta a ponta para documentos pessoais na issue #59.</p>
