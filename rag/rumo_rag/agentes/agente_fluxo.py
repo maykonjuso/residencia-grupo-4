@@ -30,7 +30,7 @@ class AgenteFluxo(Agente):
     )
     eixo = "fluxo"
     instrucoes = INSTRUCOES_FLUXO
-    ferramentas = ("grafo_fluxo", "minha_agenda")
+    ferramentas = ("grafo_fluxo", "oferta_turmas", "minha_agenda")
 
     def __init__(self, k: int = config.TOP_K, modo: str = "hibrido"):
         if not isinstance(k, int) or isinstance(k, bool) or k <= 0:
@@ -102,7 +102,7 @@ class AgenteFluxo(Agente):
             t0 = time.monotonic()
             res = getattr(ferramentas, nome_ferr)(**args)
             tempo_busca = round(time.monotonic() - t0, 3)
-            if res.ferramenta == "grafo_fluxo" and res.recusado and res.dados.get("fallback_rag", True):
+            if res.ferramenta in ("grafo_fluxo", "oferta_turmas") and res.recusado and res.dados.get("fallback_rag", True):
                 return None
 
             backend = contexto.get("backend", config.BACKEND)
