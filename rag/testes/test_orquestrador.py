@@ -221,6 +221,33 @@ class TestRoteamentoELimiar(unittest.TestCase):
 
 
 class TestParalelismoEComposicao(unittest.TestCase):
+    def test_pergunta_composta_despacha_variacao_de_prerequisito_para_grafo(self):
+        agente_ru = _AgenteStub(
+            "ru", "Agente RU", resposta_fixa="Cardápio de hoje [1].", trechos_fixos=[TRECHO_RU]
+        )
+        agente_fluxo = agentes.AgenteFluxo(modo="bm25")
+        orq = agentes.Orquestrador(agente_ru=agente_ru, agente_fluxo=agente_fluxo)
+        pergunta = "O que tem no almoço de hoje e o que preciso cursar antes de Testes de Software?"
+
+        with mock.patch.object(agentes.reescrita, "classificar_composta", return_value=(True, 0.90)), \
+             mock.patch.object(
+                 agentes.reescrita,
+                 "decompor_com_roteamento",
+                 return_value=[
+                     {"pergunta": "O que tem no almoço de hoje?", "eixo": "ru"},
+                     {"pergunta": "O que preciso cursar antes de Testes de Software?", "eixo": "fluxo"},
+                 ],
+             ):
+            res = orq.executar(pergunta, backend="extrativo")
+
+        chamada_fluxo = next(f for f in res["ferramentas_usadas"] if f["agente"] == "fluxo")
+        parte_fluxo = next(p for p in res["partes"] if p["agente"] == "fluxo")
+        self.assertEqual(chamada_fluxo["nome"], "grafo_fluxo")
+        self.assertIn("FGA0312", parte_fluxo["resposta"])
+        self.assertIn("FGA0313", parte_fluxo["resposta"])
+        self.assertNotIn("FGA0317", parte_fluxo["resposta"])
+        self.assertNotIn("FGA0316", parte_fluxo["resposta"])
+
     def test_execucao_paralela_menor_que_soma_individual(self):
         agente_ru = _AgenteStub("ru", "Agente RU", atraso_s=0.25, resposta_fixa="Frango grelhado [1].", trechos_fixos=[TRECHO_RU])
         agente_fluxo = _AgenteStub("fluxo", "Agente Fluxo", atraso_s=0.25, resposta_fixa="Requisito: MDS [1].", trechos_fixos=[TRECHO_FLUXO])
@@ -274,6 +301,24 @@ class TestParalelismoEComposicao(unittest.TestCase):
 
         # Nenhuma parte teve o [1] renumerado para [2]
         self.assertNotIn("[2]", res["resposta"])
+
+        # Para a API (contrato v1.0, lista única de fontes), cada fonte tem n único (#91)
+        self.assertEqual([f["n"] for f in res["fontes_contrato"]], [1, 2])
+        self.assertEqual([f["doc_id"] for f in res["fontes_contrato"]], ["F09", "F20"])
+        self.assertIn("frango grelhado [1]", res["resposta_contrato"])
+        self.assertIn("Desenvolvimento [2]", res["resposta_contrato"])
+
+    def test_numeracao_unica_reaproveita_fonte_repetida(self):
+        from rumo_rag.agentes.orquestrador import numeracao_unica
+
+        fonte = {"n": 1, "doc_id": "F99", "pagina": 2, "url": "u", "chunk_id": "F99-0009"}
+        outra = {"n": 2, "doc_id": "F56", "pagina": 1, "url": "v", "chunk_id": "F56-0001"}
+        textos, fontes = numeracao_unica([("Almoço [1]", [fonte]), ("Jantar [1] e café [2]", [fonte, outra])])
+        self.assertEqual(textos, ["Almoço [1]", "Jantar [1] e café [2]"])
+        self.assertEqual([(f["n"], f["doc_id"]) for f in fontes], [(1, "F99"), (2, "F56")])
+
+        textos, _ = numeracao_unica([("A [1]", [outra | {"n": 1}]), ("B [1]", [fonte])])
+        self.assertEqual(textos, ["A [1]", "B [2]"])
 
 
 class TestValidadorEDegradacao(unittest.TestCase):
