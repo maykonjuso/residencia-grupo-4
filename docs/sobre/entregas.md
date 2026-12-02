@@ -8,7 +8,7 @@ A **Tabela 1** apresenta o histórico de versões e entregas publicadas nesta Gi
 | 2.0 | 09/11/2026 | [Entrega 2 · Base de conhecimento + protótipo de RAG](../entrega-2/index.md) | 36 fontes, chunking, embeddings, ChromaDB, busca híbrida, LLM local, demonstração com fontes, avaliação e diagrama animado de integração |
 | 3.0 | 13/11/2026 | [Entrega 3 · Respostas baseadas em evidências](../entrega-3/index.md) | Comparação empírica com e sem RAG nas 32 perguntas-ouro, fidelidade, alucinação, análise de falha e reescrita de consulta |
 | 4.0 | 20/11/2026 | [Entrega 4 · Primeiro Protótipo Multiagente](../entrega-4/index.md) | Orquestrador, Agente RU, Agente Fluxo, Agente Validador, Sintetizador, paralelismo, estudo comparativo de roteamento, integração do cardápio semanal com alergênicos e API v1.0 multiagente |
-| 5.0 | Em preparação | [Entrega 5 · Assistente de IA Multimodal](../entrega-5/index.md) | Modalidades (Texto, PDF e ícones de alergênicos), política bloqueante LGPD para documentos pessoais (`#59`), limitações, casos de falha e demonstração |
+| 5.0 | 30/11/2026 | [Entrega 5 · Assistente de IA Multimodal](../entrega-5/index.md) | Modalidades (Texto, PDF e ícones de alergênicos), política bloqueante LGPD para documentos pessoais (`#59`), oferta pública SIGAA (`F59` / `oferta_turmas`), limitações, casos de falha e demonstração |
 
 <p class="legenda">Tabela 1. Histórico de versões desta GitPage.</p>
 
@@ -40,6 +40,9 @@ Ao clicar no botão, o script [`rumo.js`](../javascripts/rumo.js) lê automatica
 
 !!! info "Exportação consolidada da Entrega 4 para o Teams (Issue #48)"
     Para o envio no canal **`4_Second Challenge`** (Segundo Desafio) do Microsoft Teams, o botão na página [`/entrega-4/`](../entrega-4/index.md) compila automaticamente as cinco páginas da Entrega 4 ([`index.md`](../entrega-4/index.md), [`arquitetura-agentes.md`](../entrega-4/arquitetura-agentes.md), [`responsabilidades.md`](../entrega-4/responsabilidades.md), [`fluxo-de-interacao.md`](../entrega-4/fluxo-de-interacao.md) e [`demonstracao.md`](../entrega-4/demonstracao.md)) em um documento A4 contínuo com capa, sumário, diagramas Mermaid dimensionados e blocos recolhidos abertos.
+
+!!! info "Exportação consolidada da Entrega 5 para o Teams"
+    Para o envio no canal **`4_Second Challenge`** (Segundo Desafio) do Microsoft Teams, o botão na página [`/entrega-5/`](../entrega-5/index.md) compila automaticamente as cinco páginas da Entrega 5 ([`index.md`](../entrega-5/index.md), [`modalidades.md`](../entrega-5/modalidades.md), [`privacidade-documentos.md`](../entrega-5/privacidade-documentos.md), [`limitacoes-e-falhas.md`](../entrega-5/limitacoes-e-falhas.md) e [`demonstracao.md`](../entrega-5/demonstracao.md)) em um documento A4 contínuo pronto para entrega.
 
 !!! warning "Regra de fonte única"
     O PDF enviado ao Teams é sempre **derivado** do Markdown desta GitPage. Nunca edite o PDF ou um arquivo Word separadamente: qualquer correção deve ser feita nos arquivos `.md` da entrega e reexportada pelo botão da página inicial da entrega.
@@ -106,3 +109,4 @@ A **Tabela 4** consolida as decisões arquiteturais tomadas na implantação do 
     | 16/11/2026 | 4.0 | Inclusão da versão 4.0 (Entrega 4 · Primeiro Protótipo Multiagente) e registro de decisões arquiteturais | Grupo 04 |
     | 20/11/2026 | 4.0 | Fechamento da Entrega 4 (guia de exportação PDF A4 da Issue #48 e consolidação das mudanças finais) | Grupo 04 |
     | 25/11/2026 | 5.0 | Inclusão da Entrega 5 (Multimodalidade e política LGPD de documentos pessoais da Issue #59) | Grupo 04 |
+    | 30/11/2026 | 5.1 | Fechamento da Entrega 5 (30/11/2026) e guia de exportação consolidada em PDF A4 | Grupo 04 |
