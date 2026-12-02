@@ -115,19 +115,22 @@ class TestTurmas(unittest.TestCase):
             catalogo.write_text("documentos:\n  - id: F58\n    arquivo: originais/F58.pdf\n", encoding="utf-8")
             oferta = sigaa.montar_oferta(self.turmas, 2026, 2, "2026-11-26")
             with mock.patch.object(config, "DADOS", dados), mock.patch.object(config, "CATALOGO", catalogo), \
-                    mock.patch.object(sigaa, "TURMAS", dados / "turmas"), \
-                    mock.patch.object(sigaa, "BRUTOS", dados / "brutos"):
-                g1 = sigaa.gravar_oferta(oferta, TURMAS_HTML)
-                g2 = sigaa.gravar_oferta(oferta, None)
+                    mock.patch.object(sigaa, "TURMAS", dados / "turmas"):
+                g1 = sigaa.gravar_oferta(oferta)
+                oferta["fonte"]["coletado_em"] = "2026-11-27"
+                g2 = sigaa.gravar_oferta(oferta)
             self.assertEqual((g1["doc_id"], g1["novo"]), ("F59", True))
             self.assertEqual((g2["doc_id"], g2["novo"]), ("F59", False))
             self.assertEqual(g2["avisos"], [])
             texto = catalogo.read_text(encoding="utf-8")
             self.assertEqual(texto.count("id: F59"), 1)
             self.assertIn("arquivo: curados/oferta_turmas_fcte_2026-2.md", texto)
-            self.assertIn('coletado_em: "2026-11-26"', texto)
+            self.assertIn('data: "2026-11-27"', texto)
+            self.assertIn('coletado_em: "2026-11-27"', texto)
             self.assertTrue((dados / "turmas" / "fcte_2026-2.json").exists())
             self.assertTrue((dados / "curados" / "oferta_turmas_fcte_2026-2.md").exists())
+            self.assertFalse((dados / "brutos").exists())
+            self.assertFalse(any(arq.suffix == ".html" for arq in g1["arquivos"]))
 
     def test_avisa_quando_fica_oferta_de_outro_semestre(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -139,7 +142,7 @@ class TestTurmas(unittest.TestCase):
             oferta["ano_periodo"] = "2027.1"
             with mock.patch.object(config, "DADOS", dados), mock.patch.object(config, "CATALOGO", catalogo), \
                     mock.patch.object(sigaa, "TURMAS", dados / "turmas"):
-                g = sigaa.gravar_oferta(oferta, None)
+                g = sigaa.gravar_oferta(oferta)
         self.assertEqual(g["doc_id"], "F60")
         self.assertEqual(len(g["avisos"]), 1)
         self.assertIn("oferta_turmas_fcte_2026-2.md", g["avisos"][0])

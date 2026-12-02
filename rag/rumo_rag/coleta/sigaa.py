@@ -54,8 +54,6 @@ USER_AGENT = ("RUmo/1.0 (Residência em IA UnB/FCTE, Grupo 04; consulta pública
               "+https://github.com/maykonjuso/residencia-grupo-4)")
 TIMEOUT = 60
 PAUSA = 1.0
-BRUTOS = config.DADOS / "brutos" / "sigaa"
-
 _CODIGO = re.compile(r"\b([A-Z]{3,4}\d{4})\b")
 _DIAS = {
     "segunda": "segunda", "terca": "terça", "quarta": "quarta",
@@ -600,9 +598,27 @@ def entrada_catalogo_oferta(catalogo_texto: str, ap: str, arquivo: str, coletado
     return novo, bloco
 
 
-def gravar_oferta(oferta: dict, bruto: str | None) -> dict:
-    """Grava o JSON, o texto curado e, se for semestre novo, a entrada no catálogo."""
-    from datetime import datetime
+def _atualizar_catalogo_oferta(catalogo: str, doc_id: str, arquivo: str, data: str) -> str:
+    """Atualiza a data da oferta já catalogada, preservando comentários e demais campos."""
+    item = re.search(
+        rf"(?ms)^\s*-\s*id:\s*{re.escape(doc_id)}\s*\n(?P<bloco>.*?)(?=^\s*-\s*id:|\Z)",
+        catalogo,
+    )
+    if not item or not re.search(r"(?m)^\s*arquivo:\s*\"?" + re.escape(arquivo) + r"\"?\s*$",
+                                item.group("bloco")):
+        raise ValueError(f"Entrada {doc_id} do catálogo não corresponde ao arquivo {arquivo}.")
+
+    bloco = item.group(0)
+    for campo in ("data", "coletado_em"):
+        padrao = re.compile(rf'(?m)^(\s*{campo}:\s*)["\'][^"\']*["\'](.*)$')
+        bloco, quantidade = padrao.subn(rf'\g<1>"{data}"\g<2>', bloco, count=1)
+        if not quantidade:
+            raise ValueError(f"Entrada {doc_id} do catálogo não tem o campo {campo}.")
+    return catalogo[:item.start()] + bloco + catalogo[item.end():]
+
+
+def gravar_oferta(oferta: dict) -> dict:
+    """Grava JSON e texto curado, sem persistir HTML bruto que contém docente e vagas."""
     import json
 
     from .scraper import gravar_atomico
@@ -610,10 +626,6 @@ def gravar_oferta(oferta: dict, bruto: str | None) -> dict:
     validar_oferta(oferta)
     ap = oferta["ano_periodo"].replace(".", "-")
     gravados = []
-    if bruto is not None:
-        destino = BRUTOS / f"turmas-{ap}-{datetime.now():%Y-%m-%dT%H%M%S}.html"
-        gravar_atomico(destino, bruto)
-        gravados.append(destino)
     json_destino = TURMAS / f"fcte_{ap}.json"
     gravar_atomico(json_destino, json.dumps(oferta, ensure_ascii=False, indent=2) + "\n")
     arquivo = f"curados/oferta_turmas_fcte_{ap}.md"
@@ -625,6 +637,13 @@ def gravar_oferta(oferta: dict, bruto: str | None) -> dict:
     if bloco:
         gravar_atomico(config.CATALOGO, catalogo + ("" if catalogo.endswith("\n") else "\n") + bloco)
         gravados.append(config.CATALOGO)
+    else:
+        atualizado = _atualizar_catalogo_oferta(
+            catalogo, doc_id, arquivo, oferta["fonte"]["coletado_em"]
+        )
+        if atualizado != catalogo:
+            gravar_atomico(config.CATALOGO, atualizado)
+            gravados.append(config.CATALOGO)
     # Política (#53): só a oferta do semestre corrente fica no índice. Semestres antigos
     # competiriam na busca com horários que não valem mais.
     antigos = sorted(set(re.findall(r"arquivo:\s*(curados/oferta_turmas_fcte_[\d-]+\.md)", catalogo)) - {arquivo})

@@ -26,12 +26,12 @@ def cmd_turmas(args) -> int:
     """Oferta de turmas de graduação da FCTE na consulta pública do SIGAA (#56)."""
     try:
         if args.pagina_local:
-            bruto = Path(args.pagina_local).read_text(encoding="utf-8", errors="replace")
-            turmas = sigaa.ler_turmas(bruto)
+            pagina = Path(args.pagina_local).read_text(encoding="utf-8", errors="replace")
+            turmas = sigaa.ler_turmas(pagina)
             if not turmas:
                 raise sigaa.ErroSigaa(f"Nenhuma turma em {args.pagina_local}.")
         else:
-            turmas, bruto = sigaa.coletar_turmas(args.ano, args.periodo)
+            turmas, _ = sigaa.coletar_turmas(args.ano, args.periodo)
     except sigaa.ErroSigaa as e:
         print(f"erro: {e}\nNada foi gravado.", file=sys.stderr)
         return 3
@@ -46,7 +46,7 @@ def cmd_turmas(args) -> int:
         print(sigaa.gerar_markdown(oferta)[:3000])
         print("(dry-run: nada foi gravado)", file=sys.stderr)
         return 0
-    g = sigaa.gravar_oferta(oferta, None if args.pagina_local else bruto)
+    g = sigaa.gravar_oferta(oferta)
     for arq in g["arquivos"]:
         print(f"gravado: {arq}", file=sys.stderr)
     for aviso in g["avisos"]:
