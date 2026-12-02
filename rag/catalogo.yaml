@@ -325,7 +325,7 @@ documentos:
     eixo: fluxo
     tipo: norma
     data: "2024-05"
-    url: "http://fcte.unb.br/wp-content/uploads/2024/05/Regimento_Interno_FGA_-_aprovado.pdf"
+    url: "https://fcte.unb.br/wp-content/uploads/2024/05/Regimento_Interno_FGA_-_aprovado.pdf"
     arquivo: originais/F36.pdf
   # --------------------------------------------- RU · alergênicos (Issue #55, coletado em 18/11/2026)
   - id: F37
@@ -536,10 +536,10 @@ documentos:
     orgao: "UnB · SIGAA (consulta pública)"
     eixo: fluxo
     tipo: pagina
-    data: "2026-11-26"
+    data: "2026-12-02"
     url: "https://sigaa.unb.br/sigaa/public/turmas/listar.jsf"
     arquivo: curados/oferta_turmas_fcte_2026-2.md
-    coletado_em: "2026-11-26"  # python -m rumo_rag.coleta turmas (#56)
+    coletado_em: "2026-12-02"  # python -m rumo_rag.coleta turmas (#56)
   - id: F60
     titulo: "Estruturas curriculares e fichas de componentes da FCTE — SIGAA (consulta pública)"
     orgao: "UnB · SIGAA (consulta pública)"

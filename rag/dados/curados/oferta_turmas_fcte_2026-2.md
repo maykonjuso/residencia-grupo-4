@@ -1,6 +1,6 @@
 # Horários e salas das turmas do campus Gama — semestre 2026.2
 
-Fonte: consulta pública de turmas do SIGAA da UnB (https://sigaa.unb.br/sigaa/public/turmas/listar.jsf), unidade "Faculdade de Ciências e Tecnologias em Engenharia" (FCTE, campus Gama), nível graduação, semestre 2026.2. Coletado em 2026-11-26. O horário e o local são os que o SIGAA publicava na data da coleta e podem mudar durante o semestre; confira no SIGAA antes da aula.
+Fonte: consulta pública de turmas do SIGAA da UnB (https://sigaa.unb.br/sigaa/public/turmas/listar.jsf), unidade "Faculdade de Ciências e Tecnologias em Engenharia" (FCTE, campus Gama), nível graduação, semestre 2026.2. Coletado em 2026-12-02. O horário e o local são os que o SIGAA publicava na data da coleta e podem mudar durante o semestre; confira no SIGAA antes da aula.
 Período letivo das turmas: 10/08/2026 a 14/12/2026.
 
 ## Horários e salas por disciplina em 2026.2

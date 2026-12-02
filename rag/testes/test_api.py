@@ -23,7 +23,7 @@ CHAVES_V1 = {
     "backend",
     "tempo_ms",
 }
-CHAVES_FONTE_V1 = {"n", "doc_id", "titulo", "orgao", "pagina", "url"}
+CHAVES_FONTE_V1 = {"n", "doc_id", "titulo", "orgao", "pagina", "coleta", "url"}
 
 
 @pytest.fixture
@@ -243,6 +243,7 @@ def test_contrato_v1_validacao_pydantic_estrita(client):
         titulo: str
         orgao: str
         pagina: int
+        coleta: str
         url: str
 
     class RespostaV1Estrita(BaseModel):

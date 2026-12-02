@@ -20,7 +20,7 @@ def deduplicar_fontes(trechos: list[dict]) -> list[dict]:
     """Agrupa metadados das fontes dos trechos mantendo a ordem e sem repetir página."""
     fontes = []
     fontes_vistas = set()
-    campos = ("doc_id", "titulo", "orgao", "pagina", "secao", "url", "chunk_id")
+    campos = ("doc_id", "titulo", "orgao", "pagina", "secao", "url", "chunk_id", "coleta")
     for trecho in trechos:
         chave = (trecho.get("doc_id"), trecho.get("pagina"), trecho.get("url"))
         if chave not in fontes_vistas:

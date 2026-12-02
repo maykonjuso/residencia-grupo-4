@@ -56,7 +56,7 @@ def _resposta_de_ferramenta(pergunta: str, resposta, mensagem, rotulo: str) -> d
             {
                 chave: trecho.get(chave)
                 for chave in (
-                    "chunk_id", "doc_id", "titulo", "pagina", "secao",
+                    "chunk_id", "doc_id", "titulo", "pagina", "secao", "coleta",
                     "similaridade", "url", "texto",
                 )
             }
@@ -163,7 +163,7 @@ def responder(
                 "valores_sem_fonte": geracao.valores_sem_fonte(resposta_cal, trechos_cal),
                 "sem_citacao": geracao.resposta_sem_citacao(resposta_cal, trechos_cal),
                 "trechos_recuperados": [
-                    {k2: t.get(k2) for k2 in ("chunk_id", "doc_id", "titulo", "pagina", "secao", "similaridade", "nota_rrf", "url", "texto")}
+                    {k2: t.get(k2) for k2 in ("chunk_id", "doc_id", "titulo", "pagina", "secao", "coleta", "similaridade", "nota_rrf", "url", "texto")}
                     for t in trechos_cal
                 ],
                 "tempo_decomposicao_s": 0.0,
@@ -188,7 +188,7 @@ def responder(
         "valores_sem_fonte": geracao.valores_sem_fonte(resposta, trechos),
         "sem_citacao": geracao.resposta_sem_citacao(resposta, trechos),   # RN-02
         "trechos_recuperados": [
-            {k2: t.get(k2) for k2 in ("chunk_id", "doc_id", "titulo", "pagina", "secao", "similaridade", "nota_rrf", "url", "texto")}
+            {k2: t.get(k2) for k2 in ("chunk_id", "doc_id", "titulo", "pagina", "secao", "coleta", "similaridade", "nota_rrf", "url", "texto")}
             for t in trechos],
         "tempo_decomposicao_s": round(t1 - t0, 3),
         "tempo_busca_s": round(t2 - t1, 2),
@@ -216,7 +216,8 @@ def imprimir(r: dict, sem_rag: bool = False):
     print(f"\nResposta ({r['backend']}):\n{r['resposta']}\n")
     print("Fontes citadas:")
     for f in r["fontes_citadas"]:
-        print(f"  [{f['n']}] {f['doc_id']} · {f['titulo']} · p.{f['pagina']} · {f['url']}")
+        coleta = f" · coletado em {f['coleta']}" if f.get("coleta") else ""
+        print(f"  [{f['n']}] {f['doc_id']} · {f['titulo']} · p.{f['pagina']}{coleta} · {f['url']}")
     for alerta in r.get("alertas") or []:
         print(f"\nℹ {alerta}")
     if r.get("sem_citacao"):
@@ -335,7 +336,8 @@ def imprimir_agentes(r: dict, mostrar_trace: bool = False):
         print(f"\nResposta ({r['backend']}):\n{parte['resposta']}\n")
         print("Fontes citadas:")
         for f in parte.get("fontes_citadas", []):
-            print(f"  [{f['n']}] {f['doc_id']} · {f['titulo']} · p.{f['pagina']} · {f['url']}")
+            coleta = f" · coletado em {f['coleta']}" if f.get("coleta") else ""
+            print(f"  [{f['n']}] {f['doc_id']} · {f['titulo']} · p.{f['pagina']}{coleta} · {f['url']}")
         if parte.get("dado_estruturado") is not None and parte.get("ferramenta_chamada"):
             nome_f = parte["ferramenta_chamada"]["nome"]
             print(f"\nDado estruturado ({nome_f}):")

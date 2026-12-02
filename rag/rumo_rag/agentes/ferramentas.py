@@ -14,7 +14,7 @@ import re
 import time
 from typing import Any
 
-from .. import config, geracao, privacidade
+from .. import calendario, config, geracao, minha_semana, privacidade
 from ..coleta import cardapio
 from ..grafo_curricular import carregar_repositorio_grafos
 from ..texto import DIAS_SEMANA as _DIAS_SEMANA, normalizar_texto as _norm
@@ -968,15 +968,46 @@ def _nome_disciplina_local(codigo: str) -> str:
     return cod
 
 
-def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -> ResultadoFerramenta:
-    """Retorna as aulas do dia com horário e sala a partir do perfil local sanitizado e/ou oferta SIGAA."""
-    dia_norm = _normalizar_dia_semana(dia)
+def minha_agenda(
+    dia: str | None = None,
+    perfil: dict[str, Any] | None = None,
+    data: str | date | None = None,
+) -> ResultadoFerramenta:
+    """Retorna as aulas do dia com horário, sala e alertas AI-first a partir do perfil local e SIGAA."""
     perfil_limpo = privacidade.sanitizar_perfil_contexto(perfil)
     aulas_brutas = (perfil_limpo or {}).get("aulas") or []
     discs_brutas = (perfil_limpo or {}).get("disciplinas") or []
     turmas_brutas = (perfil_limpo or {}).get("turmas") or []
-    args = {"dia": dia_norm, "perfil_informado": bool(aulas_brutas or discs_brutas or turmas_brutas)}
-    if not aulas_brutas and not discs_brutas and not turmas_brutas:
+    tem_perfil = bool(aulas_brutas or discs_brutas or turmas_brutas)
+
+    consulta_cal: dict[str, Any] | None = None
+    data_iso: str | None = None
+    dia_bruto_norm = _norm(str(dia or ""))
+    if data is not None and str(data).strip():
+        try:
+            data_base = data if isinstance(data, date) else date.fromisoformat(_normalizar_data(data))
+            data_alvo = data_base
+            if dia_bruto_norm and dia_bruto_norm not in ("hoje", "amanha"):
+                for chave_d, idx_d in _MAPA_SEMANA_IDX.items():
+                    if dia_bruto_norm.startswith(chave_d):
+                        inicio_sem = data_base - timedelta(days=data_base.weekday())
+                        data_alvo = inicio_sem + timedelta(days=idx_d)
+                        break
+            data_iso = data_alvo.isoformat()
+            consulta_cal = calendario.carregar_calendario().consultar_data(data_alvo)
+        except Exception:
+            consulta_cal = None
+
+    if consulta_cal is not None and (not dia_bruto_norm or dia_bruto_norm in ("hoje", "amanha")):
+        dia_norm = consulta_cal["dia_semana"]
+    else:
+        dia_norm = _normalizar_dia_semana(dia)
+
+    args: dict[str, Any] = {"dia": dia_norm, "perfil_informado": tem_perfil}
+    if data_iso:
+        args["data"] = data_iso
+
+    if not tem_perfil:
         motivo = "Não há aulas cadastradas no perfil do estudante para consultar a agenda."
         return ResultadoFerramenta(
             ferramenta="minha_agenda",
@@ -985,84 +1016,25 @@ def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -
             sucesso=False,
             recusado=True,
             motivo_recusa=motivo,
-            dados={"dia": dia_norm, "aulas": []},
+            dados={"dia": dia_norm, "data": data_iso, "dia_sem_aula": False, "aulas": []},
             texto_base=geracao.RECUSA,
             alertas=[motivo],
         )
 
+    aulas_dia, avisos, usou_sigaa, oferta_ref = minha_semana.coletar_aulas_dia(
+        perfil_limpo, dia_norm
+    )
+    analise = minha_semana.gerar_insights_dia(
+        dia_norm,
+        aulas_dia,
+        consulta_calendario=consulta_cal,
+    )
+    insights = analise["insights"]
+    bloqueado_cal = analise["bloqueado_por_calendario"]
+
     dia_cmp = _norm(dia_norm)
-    dia_prefixo = dia_cmp.split("-")[0]
-    aulas_dia: list[dict[str, Any]] = []
-    avisos: list[str] = []
-    usou_sigaa = False
-    oferta_ref = None
-    para_hidratar: list[dict[str, str]] = list(turmas_brutas)
-
-    for a in aulas_brutas:
-        if not _norm(str(a.get("dia") or "")).startswith(dia_prefixo):
-            continue
-        cod = str(a.get("codigo") or "").strip().upper()
-        nome = str(a.get("disciplina") or a.get("nome") or "").strip() or _nome_disciplina_local(cod)
-        aulas_dia.append({
-            "dia": str(a.get("dia") or dia_norm),
-            "horario": str(a.get("horario") or "").strip(),
-            "codigo": cod,
-            "turma": str(a.get("turma") or "").strip(),
-            "disciplina": nome,
-            "sala": str(a.get("sala") or "").strip(),
-            "origem": "PERFIL",
-        })
-
-    for d in discs_brutas:
-        cod = d["codigo"]
-        horario_raw = d.get("horario", "")
-        if horario_raw:
-            nome_disc = _nome_disciplina_local(cod)
-            for slot in privacidade.decodificar_horario_sigaa(horario_raw):
-                if not _norm(slot["dia"]).startswith(dia_prefixo):
-                    continue
-                aulas_dia.append({
-                    "dia": slot["dia"],
-                    "horario": slot["horario"],
-                    "codigo": cod,
-                    "turma": d.get("turma", ""),
-                    "disciplina": nome_disc,
-                    "sala": d.get("sala", ""),
-                    "origem": "PERFIL",
-                })
-        else:
-            para_hidratar.append({"codigo": cod, "turma": d.get("turma", "")})
-
-    if para_hidratar:
-        try:
-            oferta_ref = carregar_oferta_turmas()
-            aulas_sigaa, avisos_sigaa, usou_sigaa = oferta_ref.hidratar_perfil(
-                {"turmas": para_hidratar}, dia=dia_norm
-            )
-            aulas_dia.extend(aulas_sigaa)
-            avisos.extend(avisos_sigaa)
-        except FileNotFoundError as exc:
-            avisos.append(str(exc))
-
-    aulas_dia.sort(key=lambda a: (a["horario"], a["codigo"], a.get("turma", "")))
-
-    if not aulas_dia:
-        motivo = f"Não há aulas cadastradas no perfil para {dia_norm}."
-        return ResultadoFerramenta(
-            ferramenta="minha_agenda",
-            argumentos=args,
-            dono="Agente Fluxo",
-            sucesso=False,
-            recusado=True,
-            motivo_recusa=motivo,
-            dados={"dia": dia_norm, "aulas": []},
-            texto_base=geracao.RECUSA,
-            alertas=[motivo, *avisos],
-        )
-
     fontes: list[dict[str, Any]] = []
     trechos: list[dict[str, Any]] = []
-    tem_manual = any(a.get("origem") != "SIGAA" for a in aulas_dia)
 
     def _fmt_aula(a: dict[str, Any]) -> str:
         id_turma = f"{a['codigo']} · Turma {a['turma']}" if a.get("turma") and a["codigo"] else a["codigo"]
@@ -1074,37 +1046,122 @@ def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -
             rotulo = a["disciplina"]
         return f"{a['horario']} · {rotulo} — Sala {a['sala'] or 'não informada'}"
 
-    if tem_manual:
-        fonte_perfil = {
-            "n": len(fontes) + 1,
-            "doc_id": "PERFIL",
-            "titulo": "Agenda informada no perfil local do estudante",
-            "orgao": "Perfil local",
-            "pagina": 1,
-            "secao": dia_norm,
-            "url": "",
-            "chunk_id": f"PERFIL-{dia_cmp}",
-        }
-        linhas_manual = [_fmt_aula(a) for a in aulas_dia if a.get("origem") != "SIGAA"]
-        fontes.append(fonte_perfil)
-        trechos.append({
-            **fonte_perfil,
-            "texto": f"Agenda de {dia_norm}:\n" + "\n".join(f"- {l}" for l in linhas_manual),
-            "similaridade": 1.0,
-        })
+    def _adicionar_fonte(meta: dict[str, Any], texto_trecho: str) -> int:
+        n = len(fontes) + 1
+        entrada = {"n": n, **meta}
+        fontes.append(entrada)
+        trechos.append({**entrada, "texto": texto_trecho, "similaridade": 1.0})
+        return n
 
-    if usou_sigaa and oferta_ref is not None:
-        fonte_sigaa = {"n": len(fontes) + 1, **oferta_ref.fonte_dict()}
+    notas_calculadas = [
+        ins["mensagem"]
+        for ins in insights
+        if ins.get("tipo") in ("intervalo_apertado", "janela_ru")
+    ]
+    sufixo_notas = ("\nObservações calculadas:\n" + "\n".join(f"- {m}" for m in notas_calculadas)) if notas_calculadas else ""
+
+    tem_manual = any(a.get("origem") != "SIGAA" for a in aulas_dia)
+    if tem_manual:
+        linhas_manual = [_fmt_aula(a) for a in aulas_dia if a.get("origem") != "SIGAA"]
+        _adicionar_fonte(
+            {
+                "doc_id": "PERFIL",
+                "titulo": "Agenda informada no perfil local do estudante",
+                "orgao": "Perfil local",
+                "pagina": 1,
+                "secao": dia_norm,
+                "url": "",
+                "chunk_id": f"PERFIL-{dia_cmp}",
+            },
+            f"Agenda de {dia_norm}:\n" + "\n".join(f"- {l}" for l in linhas_manual) + sufixo_notas,
+        )
+        sufixo_notas = ""
+
+    if usou_sigaa and oferta_ref is not None and (
+        any(a.get("origem") == "SIGAA" for a in aulas_dia) or not aulas_dia
+    ):
         linhas_sigaa = [_fmt_aula(a) for a in aulas_dia if a.get("origem") == "SIGAA"]
-        fontes.append(fonte_sigaa)
-        trechos.append({
-            **fonte_sigaa,
-            "texto": (
+        texto_sigaa = (
+            (
                 f"Agenda de {dia_norm} (hidratada pela oferta {oferta_ref.ano_periodo} do SIGAA):\n"
                 + "\n".join(f"- {l}" for l in linhas_sigaa)
-            ),
-            "similaridade": 1.0,
-        })
+            )
+            if linhas_sigaa
+            else f"Agenda de {dia_norm} (verificada na oferta {oferta_ref.ano_periodo} do SIGAA): nenhuma aula cadastrada (dia sem aula)."
+        )
+        _adicionar_fonte(oferta_ref.fonte_dict(), texto_sigaa + sufixo_notas)
+        sufixo_notas = ""
+
+    if not aulas_dia and not fontes:
+        _adicionar_fonte(
+            {
+                "doc_id": "PERFIL",
+                "titulo": "Agenda informada no perfil local do estudante",
+                "orgao": "Perfil local",
+                "pagina": 1,
+                "secao": dia_norm,
+                "url": "",
+                "chunk_id": f"PERFIL-{dia_cmp}",
+            },
+            f"Agenda de {dia_norm}: nenhuma aula cadastrada no perfil local (dia sem aula).",
+        )
+
+    idx_cal = 1
+    if consulta_cal is not None and (consulta_cal.get("fontes") or []):
+        f_cal = consulta_cal["fontes"][0]
+        idx_cal = _adicionar_fonte(
+            {
+                "doc_id": f_cal["doc_id"],
+                "titulo": f_cal["titulo"],
+                "orgao": f_cal["orgao"],
+                "pagina": f_cal.get("pagina", 1),
+                "secao": f"Calendário {f_cal.get('semestre', '')}".strip(),
+                "url": f_cal.get("url", ""),
+                "chunk_id": f"calendario-{f_cal['doc_id']}-{data_iso or dia_cmp}",
+            },
+            consulta_cal.get("resumo") or "",
+        )
+
+    idx_ru = 1
+    if analise["janelas_ru"] and not bloqueado_cal:
+        idx_ru = _adicionar_fonte(
+            {
+                **minha_semana.FONTE_HORARIOS_RU,
+                "chunk_id": f"F03-ru-gama-{dia_cmp}",
+            },
+            minha_semana.TEXTO_EVIDENCIA_RU_GAMA,
+        )
+
+    if bloqueado_cal or not aulas_dia:
+        if bloqueado_cal and insights:
+            resp = f"{insights[0]['mensagem']} [{idx_cal}]"
+        else:
+            resp = f"Não há aulas cadastradas para {dia_norm} (dia sem aula). [1]"
+        return ResultadoFerramenta(
+            ferramenta="minha_agenda",
+            argumentos=args,
+            dono="Agente Fluxo",
+            sucesso=True,
+            recusado=False,
+            dados={
+                "dia": dia_norm,
+                "data": data_iso,
+                "dia_sem_aula": True,
+                "aulas": [],
+                "aulas_cadastradas_no_dia": aulas_dia,
+                "hidratado_sigaa": usou_sigaa,
+                "calendario": consulta_cal,
+                "insights": insights,
+                "janelas_ru": [],
+                "intervalos_apertados": [],
+                "saida_recomendada": None,
+                "contrato_mapa": dict(minha_semana.CONTRATO_MAPA_GRUPO09),
+            },
+            fontes=fontes,
+            trechos_evidencia=trechos,
+            texto_base=resp,
+            alertas=avisos,
+        )
 
     idx_por_origem = {
         "PERFIL": next((f["n"] for f in fontes if f["doc_id"] == "PERFIL"), 1),
@@ -1114,7 +1171,19 @@ def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -
         f"- {_fmt_aula(a)} [{idx_por_origem.get(a.get('origem', 'PERFIL'), 1)}]"
         for a in aulas_dia
     ]
+    alertas_linhas: list[str] = []
+    for ins in insights:
+        tipo_ins = ins.get("tipo")
+        if tipo_ins == "janela_ru":
+            alertas_linhas.append(f"- {ins['mensagem']} [{idx_ru}]")
+        elif tipo_ins == "ponto_facultativo":
+            alertas_linhas.append(f"- {ins['mensagem']} [{idx_cal}]")
+        elif tipo_ins == "intervalo_apertado":
+            alertas_linhas.append(f"- {ins['mensagem']} [1]")
+
     resp = f"Suas aulas em {dia_norm} [1]:\n" + "\n".join(linhas_resp)
+    if alertas_linhas:
+        resp += "\n\nAlertas e observações:\n" + "\n".join(alertas_linhas)
     return ResultadoFerramenta(
         ferramenta="minha_agenda",
         argumentos=args,
@@ -1123,8 +1192,16 @@ def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -
         recusado=False,
         dados={
             "dia": dia_norm,
+            "data": data_iso,
+            "dia_sem_aula": False,
             "aulas": aulas_dia,
             "hidratado_sigaa": usou_sigaa,
+            "calendario": consulta_cal,
+            "insights": insights,
+            "janelas_ru": analise["janelas_ru"],
+            "intervalos_apertados": analise["intervalos_apertados"],
+            "saida_recomendada": analise["saida_recomendada"],
+            "contrato_mapa": dict(minha_semana.CONTRATO_MAPA_GRUPO09),
         },
         fontes=fontes,
         trechos_evidencia=trechos,
@@ -1275,17 +1352,29 @@ def extrair_chamada_fluxo(pergunta: str, contexto: dict[str, Any] | None = None)
     )
 
     if ctx.get("ferramenta") == "minha_agenda" or re.search(
-        r"\b(?:minha\s+agenda|minhas?\s+aulas?|agenda\s+de\s+aulas?)\b",
+        r"\b(?:minha\s+(?:agenda|semana)|minhas?\s+aulas?|agenda\s+de\s+aulas?)\b",
         q,
     ) or (tem_perfil and re.search(r"\bqual\s+(?:e\s+)?a\s+sala\s+d[ae]\b", q)):
         dia_arg = "hoje"
+        data_arg = str(ctx["data"]) if ctx.get("data") else None
         if re.search(r"\bamanha\b", q):
             dia_arg = "amanha"
+            if data_arg:
+                try:
+                    data_arg = (date.fromisoformat(_normalizar_data(data_arg)) + timedelta(days=1)).isoformat()
+                except Exception:
+                    pass
         else:
             dia_exp = _extrair_dia_semana_explicito(q)
             if dia_exp:
                 dia_arg = dia_exp
-        return ("minha_agenda", {"dia": dia_arg, "perfil": privacidade.sanitizar_perfil_contexto(perfil)})
+        args_agenda: dict[str, Any] = {
+            "dia": dia_arg,
+            "perfil": privacidade.sanitizar_perfil_contexto(perfil),
+        }
+        if data_arg:
+            args_agenda["data"] = data_arg
+        return ("minha_agenda", args_agenda)
 
     if ctx.get("ferramenta") == "oferta_turmas" or _PERGUNTA_OFERTA_TURMAS.search(q):
         args_turmas: dict[str, Any] = {"consulta": pergunta}

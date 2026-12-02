@@ -42,8 +42,10 @@ A Entrega 5 consolida a dimensão multimodal do **RUmo** sobre a base multiagent
 
 1. [Modalidades suportadas](modalidades.md): Como Texto, PDF e Imagem (ícones de alergênicos e fluxogramas) entram no pipeline multiagente sem misturar fontes oficiais e dados locais.
 2. [Privacidade e documentos pessoais (LGPD)](privacidade-documentos.md): Política bloqueante da issue `#59`, os quatro campos permitidos, aviso pré-upload, bloqueio de OpenRouter e critérios de aceite verificáveis.
-3. [Limitações e casos de falha](limitacoes-e-falhas.md): Limitações conhecidas de cada modalidade, matriz de falhas previstas e estratégias de mitigação.
-4. [Demonstração multimodal](demonstracao.md): Evidências reproduzíveis de Texto + PDF/Imagem oficial (alergênicos no cardápio) e de processamento efêmero de PDF sintético em memória.
+3. [Perfil no navegador](perfil-no-navegador.md): Personalização local de grupo de subsídio, trilha alimentar e turmas sem enviar perfil para o servidor por padrão.
+4. [Minha Semana (#59)](minha-semana.md): Grade semanal com dia sem aula explícito, cruzamento com calendário (`#57`) e RU Gama (`F03`), cálculo conservador de saída e adaptador plugável para o mapa do Grupo 09.
+5. [Limitações e casos de falha](limitacoes-e-falhas.md): Limitações conhecidas de cada modalidade, matriz de falhas previstas e estratégias de mitigação.
+6. [Demonstração multimodal](demonstracao.md): Evidências reproduzíveis de Texto + PDF/Imagem oficial (alergênicos no cardápio) e de processamento efêmero de PDF sintético em memória.
 
 ---
 

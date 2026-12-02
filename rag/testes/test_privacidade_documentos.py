@@ -17,7 +17,9 @@ if str(_RAG) not in sys.path:
     sys.path.insert(0, str(_RAG))
 
 from rumo_rag import api, config, geracao, privacidade  # noqa: E402
-from rumo_rag.agentes import AgenteFluxo, Mensagem, ferramentas  # noqa: E402
+from rumo_rag.agentes import AgenteFluxo, Mensagem, Sintetizador, ferramentas  # noqa: E402
+from rumo_rag.agentes.orquestrador import RespostaAgente  # noqa: E402
+from rumo_rag.agentes.validador import ResultadoValidacao  # noqa: E402
 
 
 def _gerar_pdf_sintetico_bytes(linhas: list[str]) -> bytes:
@@ -431,6 +433,58 @@ def test_decodificar_horario_mescla_faixas_contiguas_entre_turnos():
     assert "Sala FCTE - I9" in res.texto_base
 
 
+def test_sintetizador_nao_envia_trecho_de_perfil_para_llm_externo():
+    sintetizador = Sintetizador()
+    validacao = ResultadoValidacao(
+        aprovado=False,
+        valores_sem_fonte=[],
+        sem_citacao=True,
+        eh_recusa=False,
+        motivos=["Sem citação obrigatória"],
+        acao_recomendada="devolver_ao_sintetizador",
+    )
+
+    for backend in ("openai", "openrouter"):
+        # Caso 1: trecho explicitamente marcado como PERFIL
+        item_perfil = RespostaAgente(
+            agente="fluxo",
+            nome_agente="Agente Fluxo",
+            subpergunta="Quais minhas aulas de terça-feira?",
+            resposta="Sua aula é 14:00-15:50.",
+            trechos_recuperados=[
+                {"doc_id": "PERFIL", "titulo": "Agenda local", "texto": "FGA0314 14:00-15:50"}
+            ],
+        )
+        with mock.patch.object(geracao, "gerar_com_instrucoes") as mock_llm:
+            corrigida, evento = sintetizador.processar_devolucao(
+                item_perfil, validacao, backend=backend
+            )
+            mock_llm.assert_not_called()
+        assert corrigida.resposta == geracao.RECUSA
+        assert corrigida.fontes_citadas == []
+        assert evento["acao"] == "bloqueado_llm_externo_perfil"
+        assert any("LLM externo" in m for m in evento["motivos_reprovacao"])
+
+        # Caso 2: resposta originada de ferramenta com dados pessoais (minha_agenda)
+        item_ferr = RespostaAgente(
+            agente="fluxo",
+            nome_agente="Agente Fluxo",
+            subpergunta="Quais minhas aulas de terça-feira?",
+            resposta="Sua aula é 14:00-15:50.",
+            trechos_recuperados=[
+                {"doc_id": "F59", "titulo": "SIGAA", "texto": "FGA0314 14:00-15:50"}
+            ],
+            ferramenta_chamada={"nome": "minha_agenda"},
+        )
+        with mock.patch.object(geracao, "gerar_com_instrucoes") as mock_llm_ferr:
+            corrigida_ferr, evento_ferr = sintetizador.processar_devolucao(
+                item_ferr, validacao, backend=backend
+            )
+            mock_llm_ferr.assert_not_called()
+        assert corrigida_ferr.resposta == geracao.RECUSA
+        assert evento_ferr["acao"] == "bloqueado_llm_externo_perfil"
+
+
 def test_api_raiz_lista_rotas_completas_e_extrair_trata_import_error(monkeypatch):
     from rumo_rag.coleta import precos
 
@@ -466,5 +520,4 @@ def test_api_raiz_lista_rotas_completas_e_extrair_trata_import_error(monkeypatch
     assert d1 == d2
     d1["grupos"]["II"]["almoco"]["valor"] = 999.0
     assert precos.carregar()["grupos"]["II"]["almoco"]["valor"] == 4.5
-
 

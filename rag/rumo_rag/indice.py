@@ -117,7 +117,10 @@ def indexar(chunks: list[dict]) -> None:
     salvar_chunks(chunks)
     vetores = embed_passagens([c["texto_indexado"] for c in chunks])
     col = colecao(recriar=True)
-    campos = ("doc_id", "titulo", "orgao", "eixo", "curso", "tipo", "url", "data", "pagina", "secao")
+    campos = (
+        "doc_id", "titulo", "orgao", "eixo", "curso", "tipo",
+        "url", "data", "coleta", "pagina", "secao",
+    )
     for i in range(0, len(chunks), 500):
         lote = chunks[i:i + 500]
         col.add(ids=[c["chunk_id"] for c in lote],

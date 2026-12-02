@@ -528,8 +528,9 @@
         if (d.fontes_citadas.length) {
           var fs = el("div", "rm-est__fontes");
           d.fontes_citadas.forEach(function (f, i) {
+            var coleta = f.coleta ? " · coletado em " + esc(f.coleta) : "";
             var a = el("a", "rm-est__fonte rm-eixo--" + eixoDe(f.doc_id),
-              "<b>[" + f.n + "] " + esc(f.doc_id) + " · p. " + f.pagina + "</b><span>" + esc(f.titulo) + "</span><small>" + esc(f.orgao) + " ↗</small>");
+              "<b>[" + f.n + "] " + esc(f.doc_id) + " · p. " + f.pagina + coleta + "</b><span>" + esc(f.titulo) + "</span><small>" + esc(f.orgao) + " ↗</small>");
             a.href = f.url; a.target = "_blank"; a.rel = "noopener";
             fs.appendChild(a);
             ctx.depois(1200 + i * 300, function () { a.classList.add("rm-on"); });

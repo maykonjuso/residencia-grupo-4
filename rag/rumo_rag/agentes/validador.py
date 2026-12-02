@@ -32,6 +32,7 @@ def normalizar_trecho_validacao(t: dict) -> dict:
         "pagina": t.get("pagina") if t.get("pagina") is not None else "",
         "secao": t.get("secao") or "",
         "url": t.get("url") or "",
+        "coleta": t.get("coleta") or "",
         "texto": t.get("texto") or t.get("conteudo") or "",
     }
 

@@ -215,3 +215,122 @@ test("cliente desembrulha GET /cardapio da API multiagente e chama /privacidade/
   assert.equal(chamadas[2].method, "POST");
   assert.equal(chamadas[2].headers["Content-Type"], "application/pdf");
 });
+
+test("decodificarHorarioSigaa e calcularHorarioSaida preservam regra conservadora (#59)", () => {
+  const slots = perfil.decodificarHorarioSigaa("24M5 24T1");
+  assert.deepEqual(
+    slots.map((s) => ({ dia: s.dia, horario: s.horario })),
+    [
+      { dia: "segunda-feira", horario: "12:00-13:50" },
+      { dia: "quarta-feira", horario: "12:00-13:50" },
+    ],
+  );
+  assert.equal(perfil.calcularHorarioSaida(600, null), null);
+  assert.equal(perfil.calcularHorarioSaida(600, -1), null);
+  const saida = perfil.calcularHorarioSaida(600, 5.2, { margemMin: 4 });
+  assert.equal(saida.tempoCaminhadaMin, 6);
+  assert.equal(saida.horarioSaida, "09:50");
+  assert.equal(saida.horarioSaidaBr, "9h50");
+  assert.equal(saida.origem, "portaria");
+  assert.ok(saida.arredondadoAFavor);
+});
+
+test("analisarDia e montarSemanaLocal tratam dia sem aula, feriado, RU Gama e contrato Grupo 09", () => {
+  const semana = perfil.montarSemanaLocal(
+    [
+      { codigo: "FGA0158", turma: "01", horario: "4M12 4M5 4T1", sala: "I9" },
+      { codigo: "FGA0160", turma: "01", horario: "5M12", sala: "I10" },
+      { codigo: "MAT0025", turma: "01", horario: "5M34", sala: "S1" },
+    ],
+    {
+      resolverSala: (sala) => (
+        sala === "I10"
+          ? { predio: "UAC", hashMapa: "uac/I10" }
+          : (sala === "S1" ? { predio: "UED", urlMapa: "/#ued/S1" } : null)
+      ),
+      calcularRota: () => 6,
+    },
+  );
+  assert.equal(semana.temPerfil, true);
+  const porDia = Object.fromEntries(semana.dias.map((d) => [d.dia, d]));
+  assert.equal(porDia["quarta-feira"].janelasRu[0].refeicao, "almoco");
+  assert.equal(porDia["quinta-feira"].intervalosApertados[0].prediosDistintos, true);
+  assert.equal(porDia["quinta-feira"].saidaRecomendada.horarioSaida, "07:50");
+  assert.equal(porDia["quinta-feira"].aulas[1].mapa.urlMapa, "/#ued/S1");
+  assert.equal(porDia["sexta-feira"].diaSemAula, true);
+  assert.match(porDia["sexta-feira"].mensagemDiaSemAula, /sem aulas/i);
+
+  const feriado = perfil.analisarDia(
+    "sexta-feira",
+    [{ codigo: "FGA0158", horario: "08:00-09:50", sala: "I9" }],
+    { calendario: { status: "feriado", data_br: "20/11/2026", dia_semana: "sexta-feira", bloqueia_agenda: true, feriado: { nome: "Consciência Negra" } } },
+  );
+  assert.equal(feriado.bloqueadoPorCalendario, true);
+  assert.equal(feriado.insights[0].tipo, "feriado_sem_aula");
+});
+
+test("cliente envia POST /minha-semana apenas com disciplinas sanitizadas e consulta /calendario", async () => {
+  const chamadas = [];
+  const api = perfil.criarCliente({
+    base: "https://rumo.exemplo",
+    fetch: async (url, opcoes = {}) => {
+      chamadas.push({ url: String(url), method: opcoes.method || "GET", body: opcoes.body ? JSON.parse(opcoes.body) : null });
+      return { ok: true, status: 200, json: async () => ({ dias: [], persistido_em_servidor: false }) };
+    },
+  });
+  await api.calendario("2026-11-20");
+  await api.minhaSemana([{ codigo: "MAT0025", turma: "01", horario: "24M12", sala: "I1", cpf: "000" }], { data: "2026-11-20" });
+  assert.equal(chamadas[0].url, "https://rumo.exemplo/calendario?data=2026-11-20");
+  assert.equal(chamadas[1].method, "POST");
+  assert.deepEqual(chamadas[1].body.perfil.disciplinas, [{ codigo: "MAT0025", turma: "01", horario: "24M12", sala: "I1" }]);
+});
+
+test("extrator client-side SIGAA detecta PII, filtra deferidas e recusa histórico (#60)", () => {
+  assert.equal(perfil.contemPiiProibido("123.456.789-00"), true);
+  assert.equal(perfil.contemPiiProibido("99/9999999"), true);
+  assert.equal(perfil.contemPiiProibido("FCTE - I9"), false);
+
+  const textoComprovante = [
+    "Portal Discente",
+    "U NIVERSIDADE DE B RASÍLIA",
+    "C OMPROVANTE DE S OLICITAÇÃO DE M ATRÍCULA N° 999999",
+    "Matrícula: 99/9999999",
+    "Discente: ESTUDANTE FICTICIO",
+    "T URMAS SELECIONADAS",
+    "Componente Curricular Turma Local Situação",
+    "FGA0211 - REDES - 60h Turma 01 FCTE - MOCAP INDEFERIDA",
+    "FGA0210 - PARADIGMAS - 60h Turma 01 FCTE - S4 DEFERIDA",
+    "FGA0160 - MÉTODOS - 60h Turma 01 FCTE - I9 DEFERIDA",
+    "Horários Seg Ter Qua Qui Sex Sáb",
+    "12:00 - 12:55 FGA0160 --- FGA0160 --- --- ---",
+    "12:55 - 13:50 FGA0160 --- FGA0160 --- --- ---",
+    "16:00 - 16:55 --- FGA0210 --- FGA0210 --- ---",
+    "16:55 - 17:50 --- FGA0210 --- FGA0210 --- ---",
+    "Código de Verificação: abcdef1234",
+  ].join("\n");
+
+  assert.equal(perfil.detectarTipoDocumento(textoComprovante), "comprovante_matricula");
+  const resComp = perfil.processarTextoComprovante(textoComprovante);
+  assert.equal(resComp.sucesso, true);
+  assert.equal(resComp.recusado, false);
+  assert.equal(resComp.processado_no_navegador, true);
+  assert.equal(resComp.persistido_em_servidor, false);
+  assert.equal(resComp.enviado_llm_externo, false);
+  assert.deepEqual(resComp.disciplinas, [
+    { codigo: "FGA0210", turma: "01", horario: "35T45", sala: "FCTE - S4" },
+    { codigo: "FGA0160", turma: "01", horario: "24M5 24T1", sala: "FCTE - I9" },
+  ]);
+
+  const textoHistorico = [
+    "HISTÓRICO ESCOLAR - GRADUAÇÃO",
+    "Índice de Rendimento Acadêmico (IRA): 4.25",
+    "Componente Curricular Menção Situação",
+    "FGA0158 APROVADO SS",
+  ].join("\n");
+  assert.equal(perfil.detectarTipoDocumento(textoHistorico), "historico_escolar");
+  const resHist = perfil.processarTextoComprovante(textoHistorico);
+  assert.equal(resHist.sucesso, false);
+  assert.equal(resHist.recusado, true);
+  assert.equal(resHist.motivo, "historico_escolar_nao_suportado");
+  assert.deepEqual(resHist.disciplinas, []);
+});

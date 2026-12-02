@@ -127,16 +127,6 @@ def _gerar_extrativo(pergunta, trechos):
     return "\n".join(f"- {f} [{i}]" for _, i, f in candidatas[:4])
 
 
-def gerar_com_instrucoes(
-    pergunta: str,
-    trechos: list[dict],
-    instrucoes: str = INSTRUCOES,
-    backend: str = config.BACKEND,
-) -> str:
-    """Gera resposta usando um prompt de sistema específico (mantendo RN-02 e RN-03)."""
-    if not trechos:                     # RN-03: sem trecho recuperado, nem chama o LLM
-        return RECUSA
-    msgs = montar_mensagens(pergunta, trechos, instrucoes=instrucoes)
 def _despachar_llm(msgs: list[dict], backend: str) -> str | None:
     """Despacha mensagens para o backend generativo configurado ou retorna None em modo extrativo."""
     if backend == "auto":
@@ -187,7 +177,9 @@ def _numeros_citados(resposta: str, n_trechos: int) -> list[int]:
 def citacoes_usadas(resposta: str, trechos: list[dict]) -> list[dict]:
     """Lista as fontes efetivamente citadas na resposta (rastreabilidade)."""
     nums = _numeros_citados(resposta, len(trechos))
-    return [{"n": n, **{k: trechos[n - 1][k] for k in ("doc_id", "titulo", "orgao", "pagina", "url", "chunk_id")}}
+    return [{"n": n, **{k: trechos[n - 1].get(k, "") for k in (
+                "doc_id", "titulo", "orgao", "pagina", "url", "chunk_id", "coleta",
+            )}}
             for n in nums]
 
 
