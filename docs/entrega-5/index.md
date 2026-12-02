@@ -44,8 +44,9 @@ A Entrega 5 consolida a dimensão multimodal do **RUmo** sobre a base multiagent
 2. [Privacidade e documentos pessoais (LGPD)](privacidade-documentos.md): Política bloqueante da issue `#59`, os quatro campos permitidos, aviso pré-upload, bloqueio de OpenRouter e critérios de aceite verificáveis.
 3. [Perfil no navegador](perfil-no-navegador.md): Personalização local de grupo de subsídio, trilha alimentar e turmas sem enviar perfil para o servidor por padrão.
 4. [Minha Semana (#59)](minha-semana.md): Grade semanal com dia sem aula explícito, cruzamento com calendário (`#57`) e RU Gama (`F03`), cálculo conservador de saída e adaptador plugável para o mapa do Grupo 09.
-5. [Limitações e casos de falha](limitacoes-e-falhas.md): Limitações conhecidas de cada modalidade, matriz de falhas previstas e estratégias de mitigação.
-6. [Demonstração multimodal](demonstracao.md): Evidências reproduzíveis de Texto + PDF/Imagem oficial (alergênicos no cardápio) e de processamento efêmero de PDF sintético em memória.
+5. [API do backend](api-backend.md): Referência completa dos endpoints HTTP (`FastAPI`), schemas de requisição/resposta, autenticação Bearer, CORS, variáveis de ambiente e garantias de privacidade.
+6. [Limitações e casos de falha](limitacoes-e-falhas.md): Limitações conhecidas de cada modalidade, matriz de falhas previstas e estratégias de mitigação.
+7. [Demonstração multimodal](demonstracao.md): Evidências reproduzíveis de Texto + PDF/Imagem oficial (alergênicos no cardápio) e de processamento efêmero de PDF sintético em memória.
 
 ---
 
@@ -54,3 +55,4 @@ A Entrega 5 consolida a dimensão multimodal do **RUmo** sobre a base multiagent
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 25/11/2026 | 1.0 | Estrutura inicial da Entrega 5 (Multimodalidade e política bloqueante de privacidade LGPD de #59) | Grupo 04 |
+    | 02/12/2026 | 1.1 | Inclusão da documentação de referência da API HTTP do backend (`api-backend.md`) | Grupo 04 |
