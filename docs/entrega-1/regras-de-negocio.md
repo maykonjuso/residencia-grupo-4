@@ -67,17 +67,18 @@ com citação e uma recusa (D7, a pergunta sobre o wifi), nenhuma resposta sem f
 ## Lacunas encontradas na conferência
 
 Conferir regra contra código serve justamente para achar onde a garantia é mais fraca do que
-parece. Estas são as lacunas encontradas; só a última foi resolvida nesta mudança, porque as
-outras estão em componentes de outras pessoas.
+parece. A tabela registra as lacunas históricas e como foram tratadas: a RN-03 foi corrigida na
+#93 e as quatro lacunas de RN-01/RN-04 nesta implementação da #101. O PR correspondente deve ser
+vinculado antes do merge.
 
-| Regra | O que falta | Proposta | Componente |
-|---|---|---|---|
-| RN-03 | A busca sempre devolve *k* trechos, porque não há limiar mínimo de relevância. O atalho "sem trechos, recusa" só dispara com índice vazio; na prática a recusa depende de o LLM obedecer à regra 3 do prompt, como aconteceu em D7 | Limiar de relevância calibrado com perguntas sem resposta na base, antes de chamar o LLM | Recuperação, com a Avaliação (#18) |
-| RN-01 | A data de coleta só existe no catálogo (campo `coleta`). Não chega ao chunk nem à citação: o campo `data` do chunk é a data do documento. Para cardápio isso importa (risco R02) | Levar a data de coleta para o metadado do chunk e mostrá-la na citação | Base de conhecimento |
-| RN-01 | F36 (Regimento Interno da FCTE) está com URL `http://` | Trocar por `https://` e rodar a ingestão de novo | Base de conhecimento |
-| RN-04 | O cliente do Chroma era criado sem desligar a telemetria, dependendo da variável de ambiente do shell | **Resolvido:** `Settings(anonymized_telemetry=False)` explícito em `indice.colecao` | Recuperação |
-| RN-04 | A primeira execução baixa os pesos dos modelos do Hugging Face. Nenhuma pergunta sai, mas a máquina acessa a internet | Registrar em [Como executar](../entrega-2/como-executar.md) que, depois do primeiro download, `HF_HUB_OFFLINE=1` deixa tudo local | GitPage |
-| RN-02 | Nada acusava uma resposta sem citação | **Resolvido aqui:** `resposta_sem_citacao` e o alerta na linha de comando | Geração |
+| Regra | Lacuna identificada | Correção | Situação | Componente |
+|---|---|---|---|---|
+| RN-03 | A busca não tinha limiar mínimo de relevância | Recusa determinística para consultas fora da base | **Resolvida na #93** | Recuperação, com a Avaliação (#18) |
+| RN-01 | A data de coleta só existia no catálogo; não chegava ao chunk nem à citação. O campo `data` é a data do documento | Propagar `coleta` para chunk, Chroma e citações | **Implementada na branch da #101; PR pendente** | Base de conhecimento |
+| RN-01 | F36 (Regimento Interno da FCTE) estava com URL `http://` | Trocar para `https://` e reingerir os chunks | **Implementada na branch da #101; PR pendente** | Base de conhecimento |
+| RN-04 | O cliente do Chroma não desligava a telemetria explicitamente | Criar o cliente com `Settings(anonymized_telemetry=False)` em `indice.colecao` | **Resolvida (confirmada na #101)** | Recuperação |
+| RN-04 | A documentação não explicava como impedir acesso ao Hugging Face depois do download dos modelos | Documentar `HF_HUB_OFFLINE=1` e seus limites | **Implementada na branch da #101; PR pendente** | GitPage |
+| RN-02 | Nada acusava uma resposta sem citação | `resposta_sem_citacao` e alerta na linha de comando | **Resolvida anteriormente** | Geração |
 
 <p class="legenda">Tabela 3. Lacunas entre as regras e o código, com proposta e componente responsável.</p>
 
@@ -114,3 +115,4 @@ no mesmo PR. Regra que muda só no código volta a ser regra não escrita.
     | 25/11/2026 | 1.1 | Vincula RN-05 à política bloqueante de tratamento efêmero de documentos pessoais (#59 / Entrega 5) | Grupo 04 |
     | 26/11/2026 | 1.2 | RN-05 passa a permitir só as consultas públicas do SIGAA (turmas e componentes), sem nome de docente (#52, #56) | Maykon Soares |
     | 02/12/2026 | 1.3 | Marca como resolvida a lacuna da telemetria do ChromaDB (RN-04) via `Settings(anonymized_telemetry=False)` em `indice.colecao` | Grupo 04 |
+    | 02/12/2026 | 1.4 | Implementa as correções de RN-01 e RN-04: coleta nas citações, URL HTTPS de F36, telemetria do Chroma e modo offline (#101; PR pendente) | Grupo 04 |

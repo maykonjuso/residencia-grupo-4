@@ -311,7 +311,7 @@ documentos:
     eixo: fluxo
     tipo: norma
     data: "2024-05"
-    url: "http://fcte.unb.br/wp-content/uploads/2024/05/Regimento_Interno_FGA_-_aprovado.pdf"
+    url: "https://fcte.unb.br/wp-content/uploads/2024/05/Regimento_Interno_FGA_-_aprovado.pdf"
     arquivo: originais/F36.pdf
   # --------------------------------------------- RU · alergênicos (Issue #55, coletado em 18/11/2026)
   - id: F37

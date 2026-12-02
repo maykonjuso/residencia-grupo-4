@@ -39,6 +39,7 @@ _CAMPOS_TRECHO_RESUMO = (
     "similaridade",
     "nota_rrf",
     "url",
+    "coleta",
     "texto",
 )
 
