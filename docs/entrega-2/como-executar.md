@@ -19,6 +19,8 @@ python -m rumo_rag ingerir
 
 # 3. pergunta
 python -m rumo_rag perguntar "Quanto um estudante de graduação paga no almoço do RU?"
+python -m rumo_rag perguntar "O que tem no almoço de hoje?"
+python -m rumo_rag perguntar "O que tem no almoço de hoje?" --data 2026-11-18
 
 # 4. avaliação e demonstração
 python -m rumo_rag avaliar
@@ -35,6 +37,9 @@ Os parâmetros de linha de comando e as variáveis de ambiente disponíveis para
 | `--eixo` | `--eixo ru` | Busca só no eixo RU, fluxo ou apoio |
 | `-k` | `-k 8` | Número de trechos entregues ao LLM |
 | `--backend` | `--backend extrativo` | `hf` (padrão, local), `ollama`, `openai` ou `extrativo` (sem LLM) |
+| `--data` | `--data 2026-11-18` | Data de referência das perguntas de cardápio ("hoje" passa a ser essa data) |
+| `--agentes` | `--agentes --trace` | Usa o orquestrador multiagentes e mostra o rastreamento |
+| `RUMO_CARDAPIO_AUTO_FETCH` | `RUMO_CARDAPIO_AUTO_FETCH=0` | Não consulta o site do RU quando a semana pedida não está em `cardapio_semanal.json` |
 | `RUMO_EMBEDDING` | `RUMO_EMBEDDING=intfloat/multilingual-e5-base` | Troca o modelo de embedding (refaça `ingerir`) |
 | `RUMO_HF_MODEL` | `RUMO_HF_MODEL=Qwen/Qwen2.5-3B-Instruct` | Troca o LLM local |
 | `RUMO_HF_4BIT` | `RUMO_HF_4BIT=0` | Desliga a quantização |
@@ -43,9 +48,25 @@ Os parâmetros de linha de comando e as variáveis de ambiente disponíveis para
 
 <p class="legenda">Tabela 1. Opções da linha de comando e variáveis de ambiente.</p>
 
+## Perguntas de cardápio
+
+O cardápio não fica no índice: ele vem de `rag/dados/cardapio_semanal.json`, atualizado
+pelo robô de coleta. Por isso, uma pergunta de cardápio ("O que tem no almoço de hoje?") não
+passa pela busca, nem sem `--agentes`: a CLI chama a mesma ferramenta do Agente RU
+(`cardapio_do_dia`, ou `montar_prato` quando a pergunta pede um prato com restrição) e cita o
+PDF oficial da semana. Se a semana pedida não estiver no arquivo, a CLI consulta o site do RU;
+se a UnB ainda não publicou o cardápio, a resposta é a recusa, com o motivo logo abaixo
+(Issue #94).
+
 ## Rodar esta GitPage
 
 ```bash
 mkdocs serve        # http://127.0.0.1:8000
 mkdocs build        # gera site/
 ```
+
+??? abstract "Histórico de revisão"
+
+    | Data | Versão | Descrição | Autor |
+    | :---: | :---: | --- | --- |
+    | 02/12/2026 | 1.1 | Perguntas de cardápio na CLI sem `--agentes`; opções `--data`, `--agentes` e `RUMO_CARDAPIO_AUTO_FETCH` na Tabela 1 (Issue #94) | Gabriella Oliveira |
