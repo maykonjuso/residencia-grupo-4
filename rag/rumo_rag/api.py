@@ -30,10 +30,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import config, indice, privacidade
+from . import config, indice, minha_semana, privacidade
 from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas
 from .coleta import cardapio
 from .coleta import precos as tabela_precos
+from .turmas import carregar_oferta_turmas
 
 log = logging.getLogger("rumo.api")
 DIAS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
@@ -102,6 +103,14 @@ class Pergunta(BaseModel):
     max_trechos: int = Field(default=config.TOP_K, ge=1, le=config.MAX_TRECHOS)
     trace: bool = False
     incluir_trace: bool = False
+
+
+class EntradaMinhaSemana(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    perfil: dict = Field(default_factory=dict)
+    data: date | None = None
+    origem: str = Field(default="portaria", max_length=60)
+    margem_seguranca_min: int = Field(default=4, ge=0, le=60)
 
 
 from .calendario import carregar_calendario, verificar_vigencia_catalogo
@@ -191,6 +200,8 @@ def raiz():
             "/cardapio",
             "/cardapio/atualizar",
             "/privacidade/documento",
+            "/privacidade/extrair",
+            "/minha-semana",
         ],
     }
 
@@ -358,3 +369,22 @@ async def extrair_comprovante_matricula(request: Request):
         }
     finally:
         buffer.clear()
+
+
+@app.post("/minha-semana")
+def obter_minha_semana(entrada: EntradaMinhaSemana):
+    """Monta a grade semanal e alertas proativos sem persistir nem enviar o perfil a LLM externo (#59)."""
+    perfil_limpo = privacidade.sanitizar_perfil_contexto(entrada.perfil)
+    cal = carregar_calendario() if entrada.data is not None else None
+    try:
+        oferta = carregar_oferta_turmas()
+    except FileNotFoundError:
+        oferta = None
+    return minha_semana.montar_semana(
+        perfil_limpo,
+        data_referencia=entrada.data,
+        oferta=oferta,
+        calendario_acad=cal,
+        origem_deslocamento=entrada.origem,
+        margem_seguranca_min=entrada.margem_seguranca_min,
+    )
