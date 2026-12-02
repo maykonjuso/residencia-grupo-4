@@ -50,7 +50,7 @@ flowchart TD
 
 ## 2. Mapa de capacidades do back-end (base para o design da UX)
 
-A **Tabela 1** lista todas as rotas reais disponíveis em `rag/rumo_rag/api.py`, servindo de contrato direto para projetar cada tela e fluxo de navegação da interface.
+A **Tabela 1** resume todas as rotas reais disponíveis em `rag/rumo_rag/api.py`, servindo de mapa direto para projetar cada tela e fluxo de navegação da interface. Os schemas completos de requisição/resposta, parâmetros, autenticação, CORS e exemplos estão em [Referência da API do back-end](api-backend.md).
 
 | Rota HTTP | Método | Propósito na aplicação | Uso previsto na interface |
 |---|---|---|---|
@@ -178,3 +178,4 @@ A **Tabela 5** consolida todas as tecnologias empregadas na aplicação end-to-e
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Arquitetura de alto nível, mapa de endpoints, template de fluxo de navegação/UX e stack tecnológica da Entrega 6 | Grupo 04 |
     | 02/12/2026 | 1.1 | Especificação completa do fluxo de navegação mobile-first (React + Vite, startup pulável, Now Bar/Now Brief, 5 abas, aprimoramento progressivo do Fluxograma/Semana e Issue #125) | Grupo 04 |
+    | 02/12/2026 | 1.2 | Referência cruzada para a documentação detalhada da API HTTP do back-end (`api-backend.md`) | Grupo 04 |

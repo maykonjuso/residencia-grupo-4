@@ -76,7 +76,7 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
 | **Tentativa de enviar perfil a LLM externo** | `ferramentas.redigir_com_ferramenta()` e `Sintetizador.processar_devolucao()` | Bloqueia `openai`/`openrouter` para `minha_agenda` e trechos `PERFIL` | Resposta determinística (ou recusa segura em devolução), `enviado_llm_externo: false` |
 | **PDF inválido, vazio, corrompido ou > `5 MB`** | `api.extrair_comprovante_matricula()` + `privacidade.py` | Valida cabeçalho `%PDF-` e tamanho em RAM; limpa `bytearray` em `finally` | `HTTP 200` com `sucesso: false`, `recusado: true`, `motivo: "pdf_invalido"` |
 | **Upload de Histórico Escolar em vez de Comprovante** | `privacidade.detectar_tipo_documento()` | Recusa na entrada sem persistir nada | `HTTP 200` com `recusado: true`, `motivo: "historico_escolar_nao_suportado"` |
-| **Dependência PDF ausente no deploy leve (`ImportError`)** | `api.extrair_comprovante_matricula()` | Captura `ImportError` sem derrubar o servidor | `HTTP 200` com `recusado: true`, `motivo: "dependencia_pdf_indisponivel"` |
+| **Dependência PDF ausente no deploy leve (`ImportError`)** | `api.extrair_comprovante_matricula()` | Captura `ImportError` sem derrubar o servidor | `HTTP 503` com `recusado: true`, `motivo: "leitor_pdf_indisponivel"` (ver [API do back-end](api-backend.md)) |
 | **Site do RU fora do ar ou cardápio da semana não publicado** | `coleta/cardapio.py` (`sincronizar_semana_atual`) | Aplica lock + cooldown (`3600 s`), registra `ultimo_erro` em `/saude` e nunca inventa pratos | Recusa segura informando ausência de cardápio publicado para a data |
 
 <p class="legenda">Tabela 2. Mecanismos de tratamento de erros implementados no back-end do RUmo.</p>
@@ -103,3 +103,4 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Documentação dos logs atuais, matriz de tratamento de erros do back-end e templates de monitoramento/UI da Entrega 6 | Grupo 04 |
+    | 02/12/2026 | 1.1 | Alinhamento do retorno de `ImportError` em `/privacidade/extrair` (`HTTP 503` / `leitor_pdf_indisponivel`) com `api.py` e link para `api-backend.md` | Grupo 04 |

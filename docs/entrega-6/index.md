@@ -22,6 +22,7 @@
 ### Documentação técnica
 
 - [x] **Arquitetura de alto nível da solução:** visão ponta a ponta conectando interface, API HTTP, orquestrador multiagente multimodal, ferramentas determinísticas, banco vetorial e LLM. ([Ver arquitetura e stack](arquitetura-e-stack.md))
+- [x] **Referência da API do back-end:** contrato completo de todas as 11 rotas HTTP em `rag/rumo_rag/api.py`, autenticação Bearer, CORS, variáveis de ambiente, payloads de requisição/resposta e extensões planejadas da Entrega 6. ([Ver API do back-end](api-backend.md))
 - [x] **Stack tecnológica utilizada:** inventário consolidado de bibliotecas, modelos, persistência, testes e hospedagem. ([Ver stack tecnológica](arquitetura-e-stack.md#stack-tecnologica-utilizada))
 - [x] **Instruções para execução e implantação:** passo a passo reproduzível para ambiente local (leve e completo), testes automatizados e deploy no Render e na Vercel, com seção template para URLs e smoke tests do ambiente final. ([Ver execução e implantação](execucao-e-implantacao.md))
 
@@ -50,10 +51,11 @@
 
 ## 3. Navegação da Entrega 6
 
-1. [Arquitetura e stack tecnológica](arquitetura-e-stack.md): Arquitetura de alto nível end-to-end, mapa de endpoints do back-end, template do fluxo de navegação/UX e stack tecnológica completa.
-2. [Monitoramento e tratamento de erros](monitoramento-e-erros.md): Telemetria, traces, template de logs estruturados e matriz de tratamento de falhas no back-end e na interface.
-3. [Execução e implantação](execucao-e-implantacao.md): Guias de execução local (modo leve e completo), testes automatizados, deploy no Render e na Vercel e template de validação em produção.
-4. [Demonstração end-to-end](demonstracao.md): Template da jornada completa do usuário, vídeo demonstrativo e matriz de evidências integrando as Entregas 1 a 6.
+1. [Arquitetura e stack tecnológica](arquitetura-e-stack.md): Arquitetura de alto nível end-to-end, mapa de endpoints do back-end, fluxo de navegação/UX e stack tecnológica completa.
+2. [Referência da API do back-end](api-backend.md): Especificação completa dos 11 endpoints HTTP atuais (`FastAPI`), schemas de entrada/saída, autenticação, CORS, variáveis de ambiente e extensões planejadas.
+3. [Monitoramento e tratamento de erros](monitoramento-e-erros.md): Telemetria, traces, template de logs estruturados e matriz de tratamento de falhas no back-end e na interface.
+4. [Execução e implantação](execucao-e-implantacao.md): Guias de execução local (modo leve e completo), testes automatizados, deploy no Render e na Vercel e template de validação em produção.
+5. [Demonstração end-to-end](demonstracao.md): Template da jornada completa do usuário, vídeo demonstrativo e matriz de evidências integrando as Entregas 1 a 6.
 
 ---
 
@@ -62,3 +64,4 @@
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Estrutura inicial da Entrega 6 (Aplicação Funcional End-to-End), consolidando componentes prontos e templates para UX, logs e demonstração | Grupo 04 |
+    | 02/12/2026 | 1.1 | Adição da página de referência completa da API HTTP do back-end (`api-backend.md`) na Entrega 6 | Grupo 04 |

@@ -166,6 +166,7 @@ nav:
   - Entrega 6:
       - entrega-6/index.md
       - Arquitetura e stack: entrega-6/arquitetura-e-stack.md
+      - API do back-end: entrega-6/api-backend.md
       - Monitoramento e erros: entrega-6/monitoramento-e-erros.md
       - Execução e implantação: entrega-6/execucao-e-implantacao.md
       - Demonstração end-to-end: entrega-6/demonstracao.md
