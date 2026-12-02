@@ -58,6 +58,35 @@ PDF oficial da semana. Se a semana pedida não estiver no arquivo, a CLI consult
 se a UnB ainda não publicou o cardápio, a resposta é a recusa, com o motivo logo abaixo
 (Issue #94).
 
+### Histórico do cardápio
+
+O `cardapio_semanal.json` guarda só a semana corrente e é sobrescrito a cada coleta. Para que
+semanas anteriores não se percam, cada coleta grava também a mesma semana em
+`rag/dados/cardapios/AAAA-MM-DD.json`, com o nome da segunda-feira da semana (Issue #98):
+
+- **Nada é apagado.** O arquivo de uma semana só muda se o RU republicar o PDF dela.
+- **Cada semana cita o próprio PDF oficial** (`fonte.url`) e o ID que teve no catálogo. As
+  semanas de 02/11 (F08) e 09/11/2026 (F09), que saíram do catálogo e do índice, foram
+  recompostas a partir dos PDFs oficiais; a de 09/11 bate item a item com o antigo chunk F09.
+- **Só responde a data pedida.** Uma pergunta sobre 03/11 usa o histórico; uma pergunta sobre
+  "hoje" nunca recebe o cardápio de outra semana: sem a semana corrente, a resposta é a recusa.
+- O histórico não entra no índice de busca: é lido pelas mesmas ferramentas do Agente RU.
+- **Onde ele cresce.** Toda coleta grava o histórico, seja a da linha de comando
+  (`python -m rumo_rag.coleta cardapio`), seja a sincronização automática da API. Mas só entra
+  no repositório o que alguém commitar por PR: o workflow de coleta está desabilitado (#102), e
+  o que a API grava fica no disco do servidor. As semanas de 23/11 e 30/11/2026 ainda não estão
+  no histórico versionado.
+
+```bash
+cd rag
+python -m rumo_rag.coleta cardapio --estruturado --data 2026-11-09 --refeicao almoco   # JSON validado
+python -m rumo_rag perguntar "O que teve no almoço?" --data 2026-11-09
+# recompor uma semana passada a partir do PDF oficial, sem mexer no catálogo nem na semana corrente
+python -m rumo_rag.coleta cardapio --historico --doc F09 \
+  --url-pdf https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf \
+  --pdf-local dados/originais/F09.pdf
+```
+
 ## Rodar esta GitPage
 
 ```bash
@@ -70,3 +99,4 @@ mkdocs build        # gera site/
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.1 | Perguntas de cardápio na CLI sem `--agentes`; opções `--data`, `--agentes` e `RUMO_CARDAPIO_AUTO_FETCH` na Tabela 1 (Issue #94) | Gabriella Oliveira |
+    | 02/12/2026 | 1.2 | Histórico do cardápio em `dados/cardapios/`: política, semanas de 02/11 a 16/11/2026 e comando `--historico` (Issue #98) | Gabriella Oliveira |

@@ -392,6 +392,19 @@ def _carregar_cardapios(
                     "ultima_semana_publicada": semana_local,
                 }
 
+    if data_iso != "semana":
+        # semana anterior: vem do histórico em dados/cardapios/, nunca da RAG (#98)
+        dados_hist = cardapio.ler_semana_historico(date.fromisoformat(data_iso), caminho_alvo)
+        if dados_hist:
+            encontrados = _extrair(dados_hist)
+            if encontrados:
+                return encontrados, {
+                    "status": "historico",
+                    "semana_local": semana_local,
+                    "motivo": None,
+                    "ultima_semana_publicada": None,
+                }
+
     deve_atualizar = getattr(config, "CARDAPIO_AUTO_FETCH", True) if atualizar_se_ausente is None else atualizar_se_ausente
     info_sync: dict | None = None
     alvo_sync = hoje if data_iso == "semana" else date.fromisoformat(data_iso)
