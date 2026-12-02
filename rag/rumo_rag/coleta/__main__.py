@@ -13,6 +13,8 @@
   python -m rumo_rag.coleta componente --nome "Testes de Software"            # lista erro se o nome for ambíguo
   python -m rumo_rag.coleta componente --nome "Testes de Software" --codigo FGA0314
   python -m rumo_rag.coleta componente --codigo MAT0025                       # componente de outro departamento
+  python -m rumo_rag.coleta estrutura --curso energia                         # lista matrizes públicas no SIGAA (#82)
+  python -m rumo_rag.coleta estrutura --curso energia --matriz 6289/2         # baixa Relatório da Estrutura Curricular
   python -m rumo_rag.coleta prerequisitos --curriculo software-2024-2          # fichas do SIGAA × grafo (#52)
   python -m rumo_rag.coleta prerequisitos --local dados/sigaa/prerequisitos_software-2024-2.json  # recompara sem rede
 """
@@ -114,6 +116,31 @@ def cmd_componente(args) -> int:
         print(f"erro: {e}", file=sys.stderr)
         return 3
     print(json.dumps(ficha, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_estrutura(args) -> int:
+    """Lista ou baixa uma Estrutura Curricular pública do SIGAA (#82)."""
+    try:
+        if args.pagina_local:
+            html_local = Path(args.pagina_local).read_text(encoding="utf-8", errors="replace")
+            dados = sigaa.ler_estrutura_curricular(html_local)
+        else:
+            id_curso = sigaa.CURSOS_FCTE.get(args.curso, args.curso)
+            sessao = sigaa.Sessao()
+            if args.matriz:
+                dados, _ = sigaa.coletar_estrutura_curricular(id_curso, args.matriz, sessao)
+            else:
+                dados, _ = sigaa.coletar_lista_curriculos(id_curso, sessao)
+    except sigaa.ErroSigaa as e:
+        print(f"erro: {e}", file=sys.stderr)
+        return 3
+    texto = json.dumps(dados, ensure_ascii=False, indent=2)
+    if args.saida:
+        scraper.gravar_atomico(Path(args.saida), texto + "\n")
+        print(f"gravado: {args.saida}", file=sys.stderr)
+    else:
+        print(texto)
     return 0
 
 
@@ -228,6 +255,13 @@ def main(argv=None) -> int:
     comp.add_argument("--nome", help="nome exato da disciplina (busca restrita à FCTE)")
     comp.add_argument("--codigo", help="código SIGAA; direto ou para resolver nome ambíguo")
     comp.set_defaults(func=cmd_componente)
+
+    est = sub.add_parser("estrutura", help="estruturas curriculares públicas de um curso no SIGAA (#82)")
+    est.add_argument("--curso", help="slug do curso na FCTE (ex.: energia, software) ou id SIGAA")
+    est.add_argument("--matriz", help="código da matriz (ex.: 6289/2); omitido lista todas as matrizes")
+    est.add_argument("--pagina-local", help="lê um HTML salvo do Relatório da Estrutura Curricular")
+    est.add_argument("--saida", help="grava o JSON em arquivo em vez de imprimir")
+    est.set_defaults(func=cmd_estrutura)
 
     pr = sub.add_parser("prerequisitos", help="fichas públicas do SIGAA comparadas com o grafo curricular (#52)")
     pr.add_argument("--curriculo", default="software-2024-2", help="curriculo_id do grafo_curricular.json")

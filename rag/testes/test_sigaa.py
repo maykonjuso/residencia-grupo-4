@@ -339,5 +339,117 @@ class TestComparacao(unittest.TestCase):
         self.assertIn("software-2024-2: 1 fichas de 47 disciplinas", out)
 
 
+LISTA_CURRICULOS_HTML = """
+<form id="formCurriculosCurso" method="post">
+  <input type="hidden" name="javax.faces.ViewState" value="j_id9"/>
+  <table>
+    <tr>
+      <td>Detalhes da Estrutura Curricular 6360/2, Criado em 2024</td>
+      <td>Ativa</td>
+      <td>
+        <a title="Relat&oacute;rio da Estrutura Curricular"
+           onclick="var b=function(){jsfcljs(document.getElementById('formCurriculosCurso'),{'formCurriculosCurso:rel0':'formCurriculosCurso:rel0','id':'16220281'},'');};return b();">Rel</a>
+      </td>
+    </tr>
+    <tr>
+      <td>Detalhes da Estrutura Curricular 6360/1, Criado em 2017</td>
+      <td>Inativa</td>
+      <td>
+        <a title="Relat&oacute;rio da Estrutura Curricular"
+           onclick="var b=function(){jsfcljs(document.getElementById('formCurriculosCurso'),{'formCurriculosCurso:rel1':'formCurriculosCurso:rel1','id':'411'},'');};return b();">Rel</a>
+      </td>
+    </tr>
+  </table>
+</form>
+"""
+
+RELATORIO_ESTRUTURA_HTML = """
+<table class="formulario">
+  <tr><th>Código:</th><td>6360/1</td></tr>
+  <tr><th>Matriz Curricular:</th><td>ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D</td></tr>
+  <tr><th>Período Letivo de Entrada em Vigor:</th><td>2017.1</td></tr>
+  <tr><th>Total Mínima:</th><td>3480h</td></tr>
+  <tr><th>Total:</th><td>2580h</td></tr>
+  <tr><th>Mínimo:</th><td>9</td><th>Médio:</th><td>10</td><th>Máximo:</th><td>16</td></tr>
+  <tr>
+    <td colspan="2">
+      <table>
+        <tr class="tituloRelatorio"><td colspan="3">Optativas</td></tr>
+        <tr class="componentes"><td>FGA0084 - DESENVOLVIMENTO DE SOFTWARE - 60h</td><td><i>Optativa</i></td><td></td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <table>
+        <tr class="tituloRelatorio"><td colspan="3">1º Nível</td></tr>
+        <tr class="componentes"><td>CIC0004 - ALGORITMOS E PROGRAMAÇÃO DE COMPUTADORES - 90h</td><td><i>Obrigatória</i></td><td></td></tr>
+        <tr class="componentes"><td>MAT0025 - CÁLCULO 1 - 90h</td><td><i>Obrigatória</i></td><td></td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+"""
+
+
+class TestEstruturaCurricular(unittest.TestCase):
+    def test_le_lista_curriculos_e_acoes_jsf(self):
+        itens = sigaa.ler_lista_curriculos(LISTA_CURRICULOS_HTML)
+        self.assertEqual([i["codigo"] for i in itens], ["6360/2", "6360/1"])
+        self.assertTrue(itens[0]["ativa"])
+        self.assertFalse(itens[1]["ativa"])
+        self.assertEqual(itens[1]["id"], "411")
+        self.assertEqual(itens[1]["acao_relatorio"]["formCurriculosCurso:rel1"], "formCurriculosCurso:rel1")
+
+    def test_le_relatorio_estrutura_com_tabelas_aninhadas(self):
+        est = sigaa.ler_estrutura_curricular(RELATORIO_ESTRUTURA_HTML)
+        self.assertEqual(est["codigo"], "6360/1")
+        self.assertEqual(est["entrada_em_vigor"], "2017.1")
+        self.assertEqual(est["carga_horaria_total_minima"], 3480)
+        self.assertEqual(est["total_creditos"], 232)
+        self.assertEqual([d["codigo"] for d in est["obrigatorias"]], ["CIC0004", "MAT0025"])
+        self.assertEqual(est["obrigatorias"][0]["nivel"], 1)
+        self.assertEqual(est["obrigatorias"][0]["creditos"], 6)
+        self.assertEqual([d["codigo"] for d in est["optativas"]], ["FGA0084"])
+
+    def test_coleta_estrutura_usa_portal_lista_e_post_jsf(self):
+        sessao = mock.Mock()
+        sessao.pedir.side_effect = ["<html>portal</html>", LISTA_CURRICULOS_HTML, RELATORIO_ESTRUTURA_HTML]
+        est, _ = sigaa.coletar_estrutura_curricular("414924", "6360/1", sessao)
+        self.assertEqual(est["codigo"], "6360/1")
+        self.assertEqual(sessao.pedir.call_count, 3)
+        self.assertEqual(sessao.pedir.call_args.args[1]["id"], "411")
+
+    def test_cli_estrutura_local_sem_rede(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as f:
+            f.write(RELATORIO_ESTRUTURA_HTML)
+        with mock.patch.object(sigaa.Sessao, "pedir", sem_rede):
+            codigo, out, err = rodar("estrutura", "--pagina-local", f.name)
+        Path(f.name).unlink()
+        self.assertEqual(codigo, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(json.loads(out)["codigo"], "6360/1")
+
+    def test_snapshots_sigaa_dos_5_cursos_estao_completos_e_sem_falhas(self):
+        esperados = {
+            "software-2024-2.json": ("6360/2", "2024.2", 46),
+            "software-2017-1.json": ("6360/1", "2017.1", 54),
+            "aeroespacial-2026-1.json": ("60836/3", "2026.1", 51),
+            "eletronica-2025-1.json": ("6131/3", "2025.1", 55),
+            "automotiva-2027-1.json": ("6297/3", "2027.1", 56),
+            "automotiva-2021-2.json": ("6297/2", "2021.2", 51),
+            "energia-2024-2.json": ("6289/2", "2024.2", 51),
+            "energia-2018-1.json": ("6289/1", "2018.1", 57),
+        }
+        sigaa_dir = config.DADOS / "sigaa"
+        for arquivo, (cod_matriz, implantacao, qtd) in esperados.items():
+            with self.subTest(arquivo=arquivo):
+                dados = json.loads((sigaa_dir / arquivo).read_text(encoding="utf-8"))
+                self.assertEqual(dados["fonte"]["curriculo_sigaa"], cod_matriz)
+                self.assertEqual(dados["fonte"]["implantacao"], implantacao)
+                self.assertEqual(dados["falhas_de_coleta"], [])
+                self.assertEqual(len(dados["componentes"]), qtd)
+
+
 if __name__ == "__main__":
     unittest.main()

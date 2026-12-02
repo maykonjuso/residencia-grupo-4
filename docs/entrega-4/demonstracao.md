@@ -13,7 +13,7 @@ Esta página registra execuções reais do protótipo multiagente via terminal, 
 
 ## Consultas determinísticas ao grafo curricular
 
-O **Agente Fluxo** também responde consultas de impacto curricular diretamente a partir do grafo estruturado multi-curso da FCTE (`rag/dados/grafo_curricular.json`, carregado em `networkx.DiGraph`), abrangendo os 5 cursos de engenharia (6 currículos com controle explícito de vigência e equivalências). Para perguntas reconhecidas pela ferramenta `grafo_fluxo`, o cálculo de pré-requisitos, dependentes transitivos, gargalos e caminho crítico é feito deterministicamente por algoritmo de grafos, sem busca vetorial na RAG; quando um backend LLM está ativo (`ollama`, `hf` ou `openai`), o LLM apenas redige a resposta sobre o JSON calculado, preservando citações e alertas.
+O **Agente Fluxo** também responde consultas de impacto curricular diretamente a partir do grafo estruturado multi-curso da FCTE (`rag/dados/grafo_curricular.json`, carregado em `networkx.DiGraph`), abrangendo os 5 cursos de engenharia (8 currículos com controle explícito de vigência e equivalências, incluindo currículos pré e pós-reforma de Software e Energia, com códigos SIGAA oficiais e cobertura completa de pré-requisitos e equivalências). Para perguntas reconhecidas pela ferramenta `grafo_fluxo`, o cálculo de pré-requisitos, dependentes transitivos, gargalos e caminho crítico é feito deterministicamente por algoritmo de grafos, sem busca vetorial na RAG; quando um backend LLM está ativo (`ollama`, `hf` ou `openai`), o LLM apenas redige a resposta sobre o JSON calculado, preservando citações e alertas.
 
 ```bash
 cd rag
@@ -286,3 +286,4 @@ Registro completo e consolidado das **12 consultas múltiplas** (**31 subpergunt
     | 1.9 | 23/11/2026 | @keilogger, @GabrielMacielBR | Documentação das consultas determinísticas ao grafo curricular (`grafo_fluxo` / `grafo_curricular.json`, Issues #61 e #62) | — |
     | 1.10 | 27/11/2026 | @keilogger | Alinhamento da regra OU de `FGA0314` (PR #88) e contagem atual da base (56 fontes / 1.964 chunks) (Issue #96) | — |
     | 1.11 | 02/12/2026 | @GabrielMacielBR | Atualização do trace do Caso 7 para a regra OU de `FGA0314` (`grafo_fluxo`) e contagem atual (57 cadastradas / 56 indexadas / 2.001 chunks) | — |
+    | 1.12 | 02/12/2026 | @maykonjuso | Atualização da cobertura do grafo curricular para 8 currículos com dados públicos oficiais do SIGAA nos 5 cursos da FCTE (Issue #82) | — |

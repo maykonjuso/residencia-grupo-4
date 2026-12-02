@@ -25,6 +25,7 @@ nenhuma nova tentativa automática.
 from __future__ import annotations
 
 import html
+from html.parser import HTMLParser
 import http.cookiejar
 import os
 import re
@@ -48,6 +49,15 @@ except ImportError:
 BASE = "https://sigaa.unb.br/sigaa/public"
 URL_TURMAS = BASE + "/turmas/listar.jsf"
 URL_COMPONENTES = BASE + "/componentes/busca_componentes.jsf"
+URL_CURSO_PORTAL = BASE + "/curso/portal.jsf"
+URL_CURRICULOS = BASE + "/curso/curriculo.jsf"
+CURSOS_FCTE = {
+    "aeroespacial": "414916",
+    "automotiva": "414919",
+    "energia": "414922",
+    "software": "414924",
+    "eletronica": "414926",
+}
 UNIDADE_FCTE = "673"  # "CAMPUS UNB GAMA: FACULDADE DE CIÊNCIAS E TECNOLOGIAS EM ENGENHARIA"
 ORGAO = "UnB · SIGAA (consulta pública)"
 USER_AGENT = ("RUmo/1.0 (Residência em IA UnB/FCTE, Grupo 04; consulta pública do SIGAA; "
@@ -444,6 +454,197 @@ def coletar_componente(codigo: str, sessao: Sessao) -> tuple[dict, str]:
     campos_lista.update({link.group(1): link.group(1), "id": link.group(2), "publico": "public"})
     ficha = sessao.pedir(URL_COMPONENTES, campos_lista)
     return ler_componente(ficha), ficha
+
+
+# --------------------------------------------------------------------------- estruturas curriculares (#82)
+
+_ITEM_ESTRUTURA = re.compile(r"^([A-Z]{2,4}\d{3,4})\s*-\s*(.+?)\s*-\s*(\d+)h$")
+_NIVEL_ESTRUTURA = re.compile(r"^(\d+)[º°]\s*N[ií]vel$", re.I)
+_LINHA_LISTA_CURRICULO = re.compile(
+    r"Detalhes da Estrutura Curricular\s+([^\s,]+),\s*Criado em\s+(\d{4})\s+(Ativa|Inativa)",
+    re.I,
+)
+
+
+def ler_lista_curriculos(pagina: str) -> list[dict]:
+    """Lê a listagem de estruturas curriculares em ``/public/curso/curriculo.jsf``."""
+    itens: list[dict] = []
+    vistos: set[tuple[str, str]] = set()
+    for corpo in re.findall(r"<tr\b[^>]*>(.*?)</tr>", pagina, re.S | re.I):
+        m = _LINHA_LISTA_CURRICULO.search(_texto(corpo))
+        if not m:
+            continue
+        codigo_matriz = m.group(1).strip()
+        ano = int(m.group(2))
+        situacao = m.group(3).strip()
+        acao_rel = None
+        id_matriz = None
+        m_rel = re.search(
+            r'title="Relat(?:&oacute;|ó)rio da Estrutura Curricular"[^>]*'
+            r'onclick="[^"]*?jsfcljs\(document\.getElementById\([^)]+\),\{([^}]+)\}',
+            corpo,
+            re.S | re.I,
+        )
+        if m_rel:
+            pares = dict(re.findall(r"'([^']+)':'([^']*)'", m_rel.group(1)))
+            id_matriz = pares.get("id")
+            acao_rel = pares
+        chave = (codigo_matriz, id_matriz or "")
+        if chave in vistos:
+            continue
+        vistos.add(chave)
+        itens.append({
+            "codigo": codigo_matriz,
+            "ano": ano,
+            "situacao": situacao,
+            "ativa": situacao.lower() == "ativa",
+            "id": id_matriz,
+            "acao_relatorio": acao_rel,
+        })
+    return itens
+
+
+class _ParserEstruturaCurricular(HTMLParser):
+    """Extrai metadados e componentes do Relatório da Estrutura Curricular do SIGAA."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.meta: dict[str, str] = {}
+        self.secao: str | None = None
+        self.itens: list[tuple[str | None, str, str]] = []
+        self._in_cell: str | None = None
+        self._tr_stack: list[tuple[str, list[tuple[str, str]]]] = []
+        self._buf: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        d = dict(attrs)
+        if tag == "tr":
+            self._tr_stack.append((d.get("class") or "", []))
+        elif tag in ("th", "td"):
+            self._buf = []
+            self._in_cell = tag
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("th", "td") and self._in_cell == tag:
+            self._in_cell = None
+            txt = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            if self._tr_stack:
+                self._tr_stack[-1][1].append((tag, txt))
+            self._buf = []
+        elif tag == "tr" and self._tr_stack:
+            cls, cells = self._tr_stack.pop()
+            if "tituloRelatorio" in cls and cells:
+                self.secao = cells[0][1]
+            elif "componentes" in cls and len(cells) >= 2:
+                self.itens.append((self.secao, cells[0][1], cells[1][1]))
+            else:
+                for i in range(len(cells) - 1):
+                    if cells[i][0] == "th" and cells[i + 1][0] == "td":
+                        chave = cells[i][1].rstrip(":").strip()
+                        valor = cells[i + 1][1].strip()
+                        if chave and chave not in self.meta:
+                            self.meta[chave] = valor
+
+    def handle_data(self, data: str) -> None:
+        if self._in_cell is not None:
+            self._buf.append(data)
+
+
+def _horas_int(texto: str | None) -> int | None:
+    if not texto:
+        return None
+    m = re.search(r"(\d+)\s*h", texto, re.I)
+    return int(m.group(1)) if m else None
+
+
+def _int_simples(texto: str | None) -> int | None:
+    if not texto:
+        return None
+    m = re.search(r"(\d+)", texto)
+    return int(m.group(1)) if m else None
+
+
+def ler_estrutura_curricular(pagina: str) -> dict:
+    """Lê o HTML do Relatório da Estrutura Curricular pública do SIGAA."""
+    parser = _ParserEstruturaCurricular()
+    parser.feed(pagina)
+    codigo = parser.meta.get("Código")
+    if not codigo:
+        raise ErroSigaa("Relatório da Estrutura Curricular sem código de matriz: o layout do SIGAA mudou.")
+
+    obrigatorias: list[dict] = []
+    optativas: list[dict] = []
+    for secao, descricao, natureza in parser.itens:
+        m = _ITEM_ESTRUTURA.match(descricao)
+        if not m:
+            raise ErroSigaa(f"Linha de componente fora do padrão na estrutura {codigo}: {descricao!r}.")
+        cod_comp = m.group(1).upper()
+        nome_comp = titulo(m.group(2).strip()) or m.group(2).strip()
+        ch = int(m.group(3))
+        item = {
+            "codigo": cod_comp,
+            "nome": nome_comp,
+            "carga_horaria": ch,
+            "creditos": ch // 15,
+            "natureza": natureza.strip(),
+        }
+        m_niv = _NIVEL_ESTRUTURA.match(secao or "")
+        if m_niv:
+            item["nivel"] = int(m_niv.group(1))
+            obrigatorias.append(item)
+        elif (secao or "").strip().lower() == "optativas":
+            optativas.append(item)
+
+    if not obrigatorias:
+        raise ErroSigaa(f"Nenhuma disciplina obrigatória encontrada na estrutura {codigo}.")
+
+    ch_total = _horas_int(parser.meta.get("Total Mínima"))
+    ch_obrig = _horas_int(parser.meta.get("Total"))
+    return {
+        "codigo": codigo.strip(),
+        "matriz": parser.meta.get("Matriz Curricular", "").strip(),
+        "entrada_em_vigor": parser.meta.get("Período Letivo de Entrada em Vigor", "").strip(),
+        "carga_horaria_total_minima": ch_total,
+        "total_creditos": ch_total // 15 if ch_total else None,
+        "carga_horaria_obrigatoria": ch_obrig,
+        "prazos": {
+            "minimo": _int_simples(parser.meta.get("Mínimo")),
+            "medio": _int_simples(parser.meta.get("Médio")),
+            "maximo": _int_simples(parser.meta.get("Máximo")),
+        },
+        "obrigatorias": obrigatorias,
+        "optativas": optativas,
+    }
+
+
+def coletar_lista_curriculos(id_curso: str, sessao: Sessao) -> tuple[list[dict], str]:
+    """Abre o portal público do curso e lista todas as estruturas curriculares disponíveis."""
+    sessao.pedir(f"{URL_CURSO_PORTAL}?id={id_curso}&lc=pt_BR&nivel=G")
+    pagina = sessao.pedir(f"{URL_CURRICULOS}?lc=pt_BR&id={id_curso}")
+    itens = ler_lista_curriculos(pagina)
+    if not itens:
+        raise ErroSigaa(f"Nenhuma estrutura curricular listada para o curso id={id_curso}.")
+    return itens, pagina
+
+
+def coletar_estrutura_curricular(
+    id_curso: str,
+    codigo_matriz: str,
+    sessao: Sessao,
+) -> tuple[dict, str]:
+    """Baixa o Relatório da Estrutura Curricular de uma matriz específica (ex.: ``6289/2``)."""
+    itens, pagina = coletar_lista_curriculos(id_curso, sessao)
+    alvo = next((it for it in itens if it["codigo"] == codigo_matriz), None)
+    if not alvo or not alvo.get("acao_relatorio"):
+        disponiveis = ", ".join(it["codigo"] for it in itens)
+        raise ErroSigaa(
+            f"Matriz {codigo_matriz!r} não encontrada no curso id={id_curso} "
+            f"(disponíveis: {disponiveis})."
+        )
+    campos = campos_ocultos(pagina, "formCurriculosCurso")
+    campos.update(alvo["acao_relatorio"])
+    html_relatorio = sessao.pedir(URL_CURRICULOS, campos)
+    return ler_estrutura_curricular(html_relatorio), html_relatorio
 
 
 # --------------------------------------------------------------------------- expressões

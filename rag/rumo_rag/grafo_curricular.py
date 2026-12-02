@@ -69,6 +69,14 @@ FONTE_F23 = {
     "url": "https://fcte.unb.br/engenharia-de-energia/",
 }
 
+FONTE_F60 = {
+    "doc_id": "F60",
+    "titulo": "Estruturas curriculares e fichas de componentes da FCTE — SIGAA (consulta pública)",
+    "orgao": "UnB · SIGAA (consulta pública)",
+    "pagina": 1,
+    "url": "https://sigaa.unb.br/sigaa/public/curso/curriculo.jsf",
+}
+
 # Software (F16)
 _CABECALHO_SEMESTRE = re.compile(r"^##\s+(\d+)[º°]\s+semestre.*\((\d+)\s+créditos\)", re.I)
 _DISCIPLINA = re.compile(
@@ -280,8 +288,10 @@ class GrafoCurricular:
 
         self.grafo_equivalencias = nx.Graph()
         self._equiv_por_codigo: dict[str, list[Equivalencia]] = {}
+        self._equiv_consulta: dict[str, list[Equivalencia]] = {}
         for eq in self.equivalencias:
             self._equiv_por_codigo.setdefault(eq.codigo, []).append(eq)
+            self._equiv_consulta.setdefault(eq.codigo, []).append(eq)
             for alt in eq.equivalentes:
                 self.grafo_equivalencias.add_edge(
                     eq.codigo,
@@ -291,6 +301,7 @@ class GrafoCurricular:
                     observacao=eq.observacao,
                     evidencia=eq.evidencia,
                 )
+                self._equiv_consulta.setdefault(alt, []).append(eq)
                 if eq.bidirecional:
                     self._equiv_por_codigo.setdefault(alt, []).append(eq)
 
@@ -816,6 +827,222 @@ class GrafoCurricular:
         }
         return cls(disciplinas, [], metadados=metadados)
 
+    @staticmethod
+    def _simplificar_clausulas(clausulas: list[frozenset[str]]) -> list[frozenset[str]]:
+        unicas = list(dict.fromkeys(clausulas))
+        return [c for c in unicas if not any(o < c for o in unicas)]
+
+    @staticmethod
+    def _extrair_equivalencias_sigaa(
+        componentes: list[dict],
+        existentes: tuple[Equivalencia, ...] | list[Equivalencia] = (),
+    ) -> list[Equivalencia]:
+        """Extrai equivalências oficiais do SIGAA preservando as expressões e evidências."""
+        equivalencias = list(existentes)
+        pares_vistos: set[tuple[str, tuple[str, ...]]] = {
+            (eq.codigo, tuple(sorted(eq.equivalentes))) for eq in equivalencias
+        }
+        for comp in componentes:
+            cod = comp["codigo"].upper()
+            eq_obj = comp.get("equivalencias") or {}
+            expr = eq_obj.get("expressao")
+            cnf_eq = eq_obj.get("cnf") or []
+            eq_de_set = {c.upper() for c in (comp.get("equivalente_de") or []) if c.upper() != cod}
+            cods_expr = sorted({c.upper() for cl in cnf_eq for c in cl if c.upper() != cod})
+            if cods_expr:
+                chave = (cod, tuple(cods_expr))
+                if chave not in pares_vistos:
+                    pares_vistos.add(chave)
+                    bidir = len(cnf_eq) == 1 and all(c in eq_de_set for c in cods_expr)
+                    equivalencias.append(
+                        Equivalencia(
+                            codigo=cod,
+                            equivalentes=tuple(cods_expr),
+                            tipo="equivalencia_oficial",
+                            bidirecional=bidir,
+                            observacao=f"Equivalência oficial no SIGAA ({cod}): {expr}.",
+                            evidencia=f"SIGAA ficha {cod}: equivalências = {expr}.",
+                        )
+                    )
+            so_eq_de = sorted(eq_de_set - set(cods_expr))
+            if so_eq_de:
+                # Evita duplicar pares já registrados em sentido equivalente no mesmo currículo
+                ja_coberto = {c for e in equivalencias if e.codigo == cod for c in e.equivalentes}
+                novos_de = tuple(c for c in so_eq_de if c not in ja_coberto)
+                if novos_de:
+                    chave_de = (cod, novos_de)
+                    if chave_de not in pares_vistos:
+                        pares_vistos.add(chave_de)
+                        equivalencias.append(
+                            Equivalencia(
+                                codigo=cod,
+                                equivalentes=novos_de,
+                                tipo="equivalencia_oficial",
+                                bidirecional=False,
+                                observacao=f"No SIGAA, {cod} consta como equivalente de {', '.join(novos_de)}.",
+                                evidencia=f"SIGAA ficha {cod}: equivalente de {', '.join(novos_de)}.",
+                            )
+                        )
+        return equivalencias
+
+    @classmethod
+    def de_coleta_sigaa(cls, dados_sigaa: dict, metadados: dict) -> "GrafoCurricular":
+        """Constrói o grafo curricular a partir de estrutura + fichas públicas coletadas do SIGAA."""
+        fonte_sigaa = dados_sigaa.get("fonte") or {}
+        estrutura = dados_sigaa.get("estrutura") or {}
+        componentes = dados_sigaa.get("componentes") or []
+        falhas = dados_sigaa.get("falhas_de_coleta") or []
+        matriz_cod = fonte_sigaa.get("curriculo_sigaa") or estrutura.get("codigo") or ""
+        implantacao = fonte_sigaa.get("implantacao") or estrutura.get("entrada_em_vigor") or ""
+
+        if not componentes:
+            raise ValueError(f"Coleta SIGAA ({matriz_cod}) sem componentes.")
+
+        disciplinas: dict[str, Disciplina] = {}
+        for comp in componentes:
+            cod = comp["codigo"].upper()
+            nome = comp["nome"].strip()
+            ch = int(comp["carga_horaria"]) if comp.get("carga_horaria") is not None else None
+            cred = int(comp["creditos"]) if comp.get("creditos") is not None else (ch // 15 if ch else 0)
+            curr = comp.get("curriculo") or {}
+            sem = int(curr["periodo"])
+            natureza = curr.get("natureza") or ("Obrigatória" if curr.get("obrigatoria", True) else "Optativa")
+            ch_txt = f"{ch}h / {cred} cr" if ch is not None else f"{cred} cr"
+            disciplinas[cod] = Disciplina(
+                codigo=cod,
+                nome=nome,
+                creditos=cred,
+                carga_horaria=ch,
+                semestre=sem,
+                codigo_oficial=True,
+                evidencia=(
+                    f"SIGAA matriz {matriz_cod} ({implantacao}), {sem}º nível ({natureza}): "
+                    f"{cod} {nome} ({ch_txt})."
+                ),
+            )
+
+        # Mapeia apenas equivalências 1-para-1 inequívocas (evita colapsar códigos compostos como ENM0128)
+        candidatos_mapa: dict[str, set[str]] = {}
+        for comp in componentes:
+            cod = comp["codigo"].upper()
+            eq_cnf = (comp.get("equivalencias") or {}).get("cnf") or []
+            if len(eq_cnf) == 1:
+                for alt in eq_cnf[0]:
+                    alt_u = alt.upper()
+                    if alt_u not in disciplinas:
+                        candidatos_mapa.setdefault(alt_u, set()).add(cod)
+            for alt in comp.get("equivalente_de") or []:
+                alt_u = alt.upper()
+                if alt_u not in disciplinas:
+                    candidatos_mapa.setdefault(alt_u, set()).add(cod)
+        mapa_1_para_1 = {
+            antigo: next(iter(alvos))
+            for antigo, alvos in candidatos_mapa.items()
+            if len(alvos) == 1
+        }
+
+        arestas: list[Aresta] = []
+        coreqs_vistos: set[tuple[str, str]] = set()
+        for comp in componentes:
+            dest = comp["codigo"].upper()
+            pre_obj = comp.get("pre_requisitos") or {}
+            pre_expr = pre_obj.get("expressao")
+            pre_cnf = pre_obj.get("cnf") or []
+
+            clausulas_norm: list[frozenset[str]] = []
+            for cl in pre_cnf:
+                norm_cl = frozenset(mapa_1_para_1.get(c.upper(), c.upper()) for c in cl)
+                if dest in norm_cl:
+                    continue
+                clausulas_norm.append(norm_cl)
+            clausulas_norm = cls._simplificar_clausulas(clausulas_norm)
+
+            externas_so: list[list[str]] = []
+            internas_clausulas: list[tuple[list[str], list[str]]] = []
+            for cl in sorted(clausulas_norm, key=lambda s: (len(s), sorted(s))):
+                internos = sorted(c for c in cl if c in disciplinas)
+                externos = sorted(c for c in cl if c not in disciplinas)
+                if internos:
+                    internas_clausulas.append((internos, externos))
+                elif externos:
+                    externas_so.append(externos)
+
+            nota_ext = (
+                " Nota: cláusula com componentes optativos/externos fora dos níveis ("
+                + "; ".join(" OU ".join(c) for c in externas_so)
+                + ")."
+                if externas_so
+                else ""
+            )
+            evid_pre = f"SIGAA ficha {dest}: pré-requisito oficial = {pre_expr}.{nota_ext}"
+            origens_usadas: set[str] = set()
+            for internos, externos in internas_clausulas:
+                orig = next((c for c in internos if c not in origens_usadas), internos[0])
+                origens_usadas.add(orig)
+                alts = tuple([c for c in internos if c != orig] + externos)
+                arestas.append(
+                    Aresta(
+                        origem=orig,
+                        destino=dest,
+                        relacao="pre_requisito",
+                        incerta=False,
+                        alternativas=alts,
+                        evidencia=evid_pre,
+                    )
+                )
+
+            co_obj = comp.get("co_requisitos") or {}
+            co_expr = co_obj.get("expressao")
+            for cl in co_obj.get("cnf") or []:
+                for raw in cl:
+                    outro = mapa_1_para_1.get(raw.upper(), raw.upper())
+                    if outro in disciplinas and outro != dest:
+                        par = tuple(sorted((outro, dest)))
+                        if par not in coreqs_vistos:
+                            coreqs_vistos.add(par)
+                            arestas.append(
+                                Aresta(
+                                    origem=par[0],
+                                    destino=par[1],
+                                    relacao="correquisito",
+                                    incerta=False,
+                                    evidencia=f"SIGAA ficha {dest}: correquisito oficial = {co_expr}.",
+                                )
+                            )
+
+        equivalencias = cls._extrair_equivalencias_sigaa(componentes)
+        cobertura = "completa" if not falhas else "parcial"
+        meta = dict(metadados)
+        meta.setdefault("total_creditos", estrutura.get("total_creditos"))
+        meta.setdefault("carga_horaria_total", estrutura.get("carga_horaria_total_minima"))
+        meta["cobertura_prerequisitos"] = cobertura
+        meta["cobertura_equivalencias"] = cobertura
+        if "fonte" not in meta:
+            fonte = dict(FONTE_F60)
+            if fonte_sigaa.get("url_curriculo"):
+                fonte["url"] = fonte_sigaa["url_curriculo"]
+            meta["fonte"] = fonte
+        return cls(disciplinas, arestas, metadados=meta, equivalencias=equivalencias)
+
+    def enriquecer_equivalencias_sigaa(self, dados_sigaa: dict) -> "GrafoCurricular":
+        """Mescla equivalências oficiais do SIGAA preservando nós, arestas e fonte do currículo."""
+        componentes = list(dados_sigaa.get("componentes") or []) + list(
+            dados_sigaa.get("componentes_referencia_extra") or []
+        )
+        falhas = dados_sigaa.get("falhas_de_coleta") or []
+        codigos_fichas = {c["codigo"].upper() for c in componentes}
+        todos_cobertos = not falhas and set(self.disciplinas) <= codigos_fichas
+        equivalencias = self._extrair_equivalencias_sigaa(componentes, existentes=self.equivalencias)
+        meta = copy.deepcopy(self.metadados)
+        if todos_cobertos:
+            meta["cobertura_equivalencias"] = "completa"
+        return GrafoCurricular(
+            self.disciplinas,
+            self.arestas,
+            metadados=meta,
+            equivalencias=equivalencias,
+        )
+
     # ------------------------------------------------------------------ serialização e carregamento
 
     def para_dict(self) -> dict:
@@ -1005,6 +1232,9 @@ class GrafoCurricular:
 
     def equivalentes_de(self, codigo: str) -> list[Equivalencia]:
         return list(self._equiv_por_codigo.get(codigo.upper(), []))
+
+    def equivalencias_relacionadas(self, codigo: str) -> list[Equivalencia]:
+        return list(self._equiv_consulta.get(codigo.upper(), []))
 
     def buscar_disciplinas(self, consulta: str) -> list[Disciplina]:
         consulta_norm = _normalizar(consulta)
@@ -1251,12 +1481,13 @@ class GrafoCurricular:
 
     def prerequisitos(self, codigo: str) -> tuple[list[Aresta], list[Aresta]]:
         codigo = codigo.upper()
-        if codigo not in self.grafo_completo:
+        if codigo not in self.disciplinas:
             return [], []
         confirmados: list[Aresta] = []
         incertos: list[Aresta] = []
-        for origem, destino, attrs in self.grafo_completo.in_edges(codigo, data=True):
-            aresta = self._to_aresta(origem, destino, attrs)
+        for aresta in self.arestas:
+            if aresta.relacao != "pre_requisito" or aresta.destino != codigo:
+                continue
             (incertos if aresta.incerta else confirmados).append(aresta)
         return confirmados, incertos
 
@@ -1276,16 +1507,25 @@ class GrafoCurricular:
         return "\n".join(dict.fromkeys(linhas))
 
     def _dependentes_no_grafo(self, grafo_alvo: nx.DiGraph, codigo: str) -> set[str]:
+        incluir_incertas = grafo_alvo is self.grafo_completo
+        por_destino: dict[str, list[Aresta]] = {}
+        for aresta in self.arestas:
+            if aresta.relacao != "pre_requisito":
+                continue
+            if not incluir_incertas and aresta.incerta:
+                continue
+            por_destino.setdefault(aresta.destino, []).append(aresta)
+
         bloqueados = {codigo}
         mudou = True
         while mudou:
             mudou = False
-            for destino in grafo_alvo.nodes():
+            for destino, entradas in por_destino.items():
                 if destino in bloqueados:
                     continue
-                for orig, _, attrs in grafo_alvo.in_edges(destino, data=True):
-                    grupo = {orig} | {
-                        alt for alt in (attrs.get("alternativas") or ()) if alt in self.disciplinas
+                for aresta in entradas:
+                    grupo = {aresta.origem} | {
+                        alt for alt in aresta.alternativas if alt in self.disciplinas
                     }
                     if grupo <= bloqueados:
                         bloqueados.add(destino)
@@ -1425,7 +1665,7 @@ class GrafoCurricular:
         if disciplinas or codigos_consulta:
             vistos: set[tuple[str, tuple[str, ...]]] = set()
             for cod in [d.codigo for d in disciplinas] + codigos_consulta:
-                for eq in self.equivalentes_de(cod):
+                for eq in self.equivalencias_relacionadas(cod):
                     chave = (eq.codigo, eq.equivalentes)
                     if chave not in vistos:
                         vistos.add(chave)
@@ -1846,7 +2086,7 @@ class GrafoCurricular:
             texto,
         )
         if not m_sem_grade and not re.search(
-            r"\bvig[eê]nc|\bqual\s+curr[ií]culo\b|\bcurr[ií]culo\s+(?:antigo|novo|vigente|atual)\b",
+            r"\bvig[eê]nc|\bqual\s+(?:o\s+)?curr[ií]culo\b|\bcurr[ií]culo\s+(?:antigo|anterior|novo|vigente|atual|pre|pos|antes|apos)\b",
             texto,
         ):
             return None
@@ -2002,19 +2242,135 @@ class RepositorioGrafos:
     @classmethod
     def construir_todos_fcte(cls, dados_dir: Path | None = None) -> "RepositorioGrafos":
         base = dados_dir or config.DADOS
+        sigaa_dir = base / "sigaa"
+
+        def _ler_sigaa(nome: str) -> dict | None:
+            caminho = sigaa_dir / nome
+            if not caminho.exists():
+                return None
+            return json.loads(caminho.read_text(encoding="utf-8"))
+
         f16 = (base / "curados" / "F16_fluxograma_software.md").read_text(encoding="utf-8")
         f17 = (base / "texto" / "F17.txt").read_text(encoding="utf-8")
         f21 = (base / "texto" / "F21.txt").read_text(encoding="utf-8")
         f19 = (base / "texto" / "F19.txt").read_text(encoding="utf-8")
         f23 = (base / "curados" / "F23_matriz_energia.md").read_text(encoding="utf-8")
 
-        grafos = [
-            GrafoCurricular.de_markdown(f16),
-            GrafoCurricular.de_ppc_aeroespacial(f17),
-            GrafoCurricular.de_ppc_eletronica(f21),
-            *GrafoCurricular.de_estruturas_automotiva(f19),
-            GrafoCurricular.de_matriz_energia(f23),
-        ]
+        sw_atual = GrafoCurricular.de_markdown(f16)
+        if (dados_sw2 := _ler_sigaa("software-2024-2.json")) is not None:
+            sw_atual = sw_atual.enriquecer_equivalencias_sigaa(dados_sw2)
+
+        grafos: list[GrafoCurricular] = [sw_atual]
+
+        if (dados_sw1 := _ler_sigaa("software-2017-1.json")) is not None:
+            grafos.append(
+                GrafoCurricular.de_coleta_sigaa(
+                    dados_sw1,
+                    {
+                        "curriculo_id": "software-2017-2024",
+                        "curso_slug": "software",
+                        "curso": "Engenharia de Software",
+                        "vigencia": {
+                            "inicio": "2017/1",
+                            "fim": "2024/1",
+                            "ativa": False,
+                            "descricao": "Ingressantes de 2017/1 a 2024/1 (matriz SIGAA 6360/1, 232 créditos — pré-reforma)",
+                        },
+                        "versao_curriculo": "matriz 6360/1 (2017/1 a 2024/1, 232 créditos)",
+                    },
+                )
+            )
+
+        aero = GrafoCurricular.de_ppc_aeroespacial(f17)
+        if (dados_aero := _ler_sigaa("aeroespacial-2026-1.json")) is not None:
+            aero = aero.enriquecer_equivalencias_sigaa(dados_aero)
+        grafos.append(aero)
+
+        elet = GrafoCurricular.de_ppc_eletronica(f21)
+        if (dados_elet := _ler_sigaa("eletronica-2025-1.json")) is not None:
+            elet = elet.enriquecer_equivalencias_sigaa(dados_elet)
+        grafos.append(elet)
+
+        dados_auto27 = _ler_sigaa("automotiva-2027-1.json")
+        dados_auto21 = _ler_sigaa("automotiva-2021-2.json")
+        if dados_auto27 is not None and dados_auto21 is not None:
+            grafos.append(
+                GrafoCurricular.de_coleta_sigaa(
+                    dados_auto27,
+                    {
+                        "curriculo_id": "automotiva-2027",
+                        "curso_slug": "automotiva",
+                        "curso": "Engenharia Automotiva",
+                        "vigencia": {
+                            "inicio": "2027/1",
+                            "fim": None,
+                            "ativa": True,
+                            "descricao": "Ingressantes a partir de 2027 (matriz SIGAA 6297/3, 3.930h)",
+                        },
+                        "versao_curriculo": "ingressantes a partir de 2027 (matriz 6297/3)",
+                    },
+                )
+            )
+            grafos.append(
+                GrafoCurricular.de_coleta_sigaa(
+                    dados_auto21,
+                    {
+                        "curriculo_id": "automotiva-2018-2026",
+                        "curso_slug": "automotiva",
+                        "curso": "Engenharia Automotiva",
+                        "vigencia": {
+                            "inicio": "2018/1",
+                            "fim": "2026/2",
+                            "ativa": True,
+                            "descricao": "Ingressantes entre 2018 e 2026 (matriz SIGAA 6297/2, 3.855h)",
+                        },
+                        "versao_curriculo": "ingressantes entre 2018 e 2026 (matriz 6297/2)",
+                    },
+                )
+            )
+        else:
+            grafos.extend(GrafoCurricular.de_estruturas_automotiva(f19))
+
+        dados_en24 = _ler_sigaa("energia-2024-2.json")
+        if dados_en24 is not None:
+            grafos.append(
+                GrafoCurricular.de_coleta_sigaa(
+                    dados_en24,
+                    {
+                        "curriculo_id": "energia-2024",
+                        "curso_slug": "energia",
+                        "curso": "Engenharia de Energia",
+                        "vigencia": {
+                            "inicio": "2024/2",
+                            "fim": None,
+                            "ativa": True,
+                            "descricao": "Ingressantes a partir de 2024/2 (matriz SIGAA 6289/2, 249 créditos)",
+                        },
+                        "versao_curriculo": "matriz 6289/2 (2024/2, 249 créditos)",
+                    },
+                )
+            )
+            if (dados_en18 := _ler_sigaa("energia-2018-1.json")) is not None:
+                grafos.append(
+                    GrafoCurricular.de_coleta_sigaa(
+                        dados_en18,
+                        {
+                            "curriculo_id": "energia-2018",
+                            "curso_slug": "energia",
+                            "curso": "Engenharia de Energia",
+                            "vigencia": {
+                                "inicio": "2018/1",
+                                "fim": "2024/1",
+                                "ativa": True,
+                                "descricao": "Ingressantes de 2018/1 a 2024/1 (matriz SIGAA 6289/1, 249 créditos)",
+                            },
+                            "versao_curriculo": "matriz 6289/1 (2018/1 a 2024/1, 249 créditos)",
+                        },
+                    )
+                )
+        else:
+            grafos.append(GrafoCurricular.de_matriz_energia(f23))
+
         repo = cls(grafos)
         GrafoCurricular.validar_json(repo.para_dict())
         return repo
@@ -2045,36 +2401,80 @@ class RepositorioGrafos:
         dados = json.loads(caminho.read_text(encoding="utf-8"))
         return cls.de_dict(dados)
 
+    @staticmethod
+    def _parse_periodo(texto: str | None) -> tuple[int, int] | None:
+        if not texto:
+            return None
+        m = re.search(r"(20\d{2})(?:[./]([12]))?", str(texto))
+        if not m:
+            return None
+        return int(m.group(1)), int(m.group(2) or 1)
+
     def _candidatos_por_vigencia(self, lista: list[GrafoCurricular], texto: str) -> list[GrafoCurricular]:
         if len(lista) <= 1:
             return lista
         norm = _normalizar(texto)
-        anos = re.findall(r"\b(20\d{2}(?:/[12])?)\b", norm)
-        if anos:
-            alvo = anos[-1]
-            filtrados = []
-            for g in lista:
-                ini = str(g.vigencia.get("inicio", ""))
-                fim = str(g.vigencia.get("fim") or "")
-                desc = _normalizar(str(g.vigencia.get("descricao", "")))
-                if alvo in ini or alvo in fim or alvo in desc:
-                    filtrados.append(g)
-                    continue
-                m_alvo = re.match(r"(20\d{2})", alvo)
-                m_ini = re.match(r"(20\d{2})", ini)
-                m_fim = re.match(r"(20\d{2})", fim)
-                if m_alvo and m_ini:
-                    y_a, y_i = int(m_alvo.group(1)), int(m_ini.group(1))
-                    y_f = int(m_fim.group(1)) if m_fim else 9999
-                    if y_i <= y_a <= y_f:
-                        filtrados.append(g)
-            if filtrados:
-                return filtrados
-        if re.search(r"\bantig[oa]|\banterior", norm):
+        eh_antes = bool(
+            re.search(
+                r"\bantes\s+(?:de\s+)?20\d{2}\b|\bpre[- ]?20\d{2}\b|\bantig[oa]\b|\banterior\b",
+                norm,
+            )
+        )
+        eh_apos = bool(
+            re.search(
+                r"\bapos\s+20\d{2}\b|\bpos[- ]?20\d{2}\b|\ba\s+partir\s+de\s+20\d{2}\b|\bnov[oa]\b|\batual\b|\bvigente\b",
+                norm,
+            )
+        )
+        periodos = re.findall(r"\b(20\d{2}(?:[./][12])?)\b", norm)
+        if periodos:
+            alvo_str = periodos[-1]
+            m_alvo = re.match(r"(20\d{2})(?:[./]([12]))?", alvo_str)
+            if m_alvo:
+                y_a = int(m_alvo.group(1))
+                s_a = int(m_alvo.group(2)) if m_alvo.group(2) else None
+                if eh_antes and not eh_apos:
+                    ponto = (y_a, s_a or 1)
+                    filtrados = [
+                        g for g in lista
+                        if (self._parse_periodo(g.vigencia.get("fim")) or (9999, 2)) < ponto
+                    ]
+                    if filtrados:
+                        return filtrados
+                if eh_apos and not eh_antes:
+                    ponto = (y_a, s_a or 1)
+                    filtrados = [
+                        g for g in lista
+                        if (self._parse_periodo(g.vigencia.get("inicio")) or (0, 1)) >= ponto
+                        or (
+                            (self._parse_periodo(g.vigencia.get("inicio")) or (0, 1)) <= ponto
+                            and g.vigencia.get("fim") is None
+                        )
+                    ]
+                    if filtrados:
+                        return filtrados
+                filtrados = []
+                for g in lista:
+                    p_ini = self._parse_periodo(g.vigencia.get("inicio"))
+                    p_fim = self._parse_periodo(g.vigencia.get("fim"))
+                    if not p_ini:
+                        continue
+                    if s_a is not None:
+                        ponto = (y_a, s_a)
+                        limite_fim = p_fim or (9999, 2)
+                        if p_ini <= ponto <= limite_fim:
+                            filtrados.append(g)
+                    else:
+                        y_f = p_fim[0] if p_fim else 9999
+                        if p_ini[0] <= y_a <= y_f:
+                            filtrados.append(g)
+                if filtrados:
+                    return filtrados
+        if eh_antes:
             antigos = [g for g in lista if g.vigencia.get("fim") is not None]
             if antigos:
                 return antigos
-        if re.search(r"\bnov[oa]|\batual|\bvigente", norm):
+        if eh_apos:
             novos = [g for g in lista if g.vigencia.get("fim") is None and g.vigencia.get("ativa")]
             if novos:
                 return novos
@@ -2140,12 +2540,17 @@ class RepositorioGrafos:
                 if g.curriculo_id != grafo.curriculo_id
             ]
             if outras:
-                res["dados"]["outras_vigencias"] = outras
-                res["texto"] += (
-                    " Observação: este curso possui outra vigência cadastrada ("
+                obs_outras = (
+                    "Observação: este curso possui outra vigência cadastrada ("
                     + ", ".join(o["vigencia"]["descricao"] for o in outras)
                     + ")."
                 )
+                res["dados"]["outras_vigencias"] = outras
+                res["texto"] += " " + obs_outras
+                if res.get("evidencia"):
+                    res["evidencia"] += "\n" + obs_outras
+                else:
+                    res["evidencia"] = obs_outras
             return res
         return None
 

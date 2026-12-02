@@ -1,0 +1,1970 @@
+{
+  "versao_schema": "1.0",
+  "fonte": {
+    "orgao": "UnB · SIGAA (consulta pública)",
+    "url": "https://sigaa.unb.br/sigaa/public/componentes/busca_componentes.jsf",
+    "url_curriculo": "https://sigaa.unb.br/sigaa/public/curso/curriculo.jsf?lc=pt_BR&id=414919",
+    "curriculo_sigaa": "6297/2",
+    "implantacao": "2021.2",
+    "coletado_em": "2026-12-02"
+  },
+  "estrutura": {
+    "codigo": "6297/2",
+    "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+    "entrada_em_vigor": "2021.2",
+    "ativa_sigaa": false,
+    "carga_horaria_total_minima": 3855,
+    "total_creditos": 257,
+    "carga_horaria_obrigatoria": 3225,
+    "prazos": {
+      "minimo": 10,
+      "medio": 10,
+      "maximo": 16
+    },
+    "total_componentes_niveis": 51,
+    "total_optativas_lista": 45
+  },
+  "componentes": [
+    {
+      "codigo": "CIC0004",
+      "nome": "Algoritmos e Programação de Computadores",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( CIC0088 ) )",
+        "cnf": [
+          [
+            "CIC0088"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "CIC0006",
+        "CIC0007",
+        "CIC0088"
+      ]
+    },
+    {
+      "codigo": "FGA0161",
+      "nome": "Engenharia e Ambiente",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0302 )",
+        "cnf": [
+          [
+            "FGA0302"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "ICB0126",
+        "ECL0014"
+      ]
+    },
+    {
+      "codigo": "FGA0163",
+      "nome": "Introdução à Engenharia",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0162 )",
+        "cnf": [
+          [
+            "FGA0162"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0162"
+      ]
+    },
+    {
+      "codigo": "FGA0168",
+      "nome": "Desenho Industrial Assistido por Computador",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "MAT0025",
+      "nome": "Cálculo 1",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0137 ) OU ( MAT0024 ) )",
+        "cnf": [
+          [
+            "MAT0024",
+            "MAT0137"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0021",
+        "MAT0022",
+        "MAT0024",
+        "MAT0137"
+      ]
+    },
+    {
+      "codigo": "FGA0157",
+      "nome": "Probabilidade e Estatística Aplicado a Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) )",
+        "cnf": [
+          [
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( EST0023 ) )",
+        "cnf": [
+          [
+            "EST0023"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FEF0001",
+        "EST0022",
+        "EST0023"
+      ]
+    },
+    {
+      "codigo": "IFD0171",
+      "nome": "Fisica 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IFD0067 ) OU ( IFD0069 ) OU ( IFD0208 ) OU ( IFD0209 ) OU ( IFD0210 ) OU ( IFD0299 ) OU ( IFD0170 ) )",
+        "cnf": [
+          [
+            "IFD0067",
+            "IFD0069",
+            "IFD0170",
+            "IFD0208",
+            "IFD0209",
+            "IFD0210",
+            "IFD0299"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "IFD0170",
+        "IFD0207",
+        "IFD0208",
+        "IFD0209",
+        "IFD0210",
+        "IFD0297",
+        "IFD0298",
+        "IFD0299"
+      ]
+    },
+    {
+      "codigo": "IFD0173",
+      "nome": "Fisica 1 Experimental",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IFD0006 ) OU ( IFD0010 ) OU ( IFD0067 ) OU ( IFD0211 ) OU ( IFD0212 ) OU ( IFD0213 ) OU ( IFD0172 ) )",
+        "cnf": [
+          [
+            "IFD0006",
+            "IFD0010",
+            "IFD0067",
+            "IFD0172",
+            "IFD0211",
+            "IFD0212",
+            "IFD0213"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "IFD0006",
+        "IFD0172",
+        "IFD0211",
+        "IFD0212",
+        "IFD0213",
+        "IFD0300",
+        "IFD0301",
+        "IFD0302"
+      ]
+    },
+    {
+      "codigo": "MAT0026",
+      "nome": "Cálculo 2",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) OU ( MAT0024 ) )",
+        "cnf": [
+          [
+            "MAT0024",
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0138 ) )",
+        "cnf": [
+          [
+            "MAT0138"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0048",
+        "MAT0138"
+      ]
+    },
+    {
+      "codigo": "MAT0031",
+      "nome": "Introducao a Algebra Linear",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0030 ) OU ( MAT0039 ) )",
+        "cnf": [
+          [
+            "MAT0030",
+            "MAT0039"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0030"
+      ]
+    },
+    {
+      "codigo": "FGA0090",
+      "nome": "Ondulatória e Física Térmica para Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 E IFD0171 E IFD0173 ) )",
+        "cnf": [
+          [
+            "IFD0171"
+          ],
+          [
+            "IFD0173"
+          ],
+          [
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IFD0175 ) )",
+        "cnf": [
+          [
+            "IFD0175"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "IFD0174",
+        "IFD0175"
+      ]
+    },
+    {
+      "codigo": "FGA0107",
+      "nome": "Laboratório de Ondulatória e Física Térmica para a Engenharia",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IFD0171 E IFD0173 ) )",
+        "cnf": [
+          [
+            "IFD0171"
+          ],
+          [
+            "IFD0173"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IFD0177 ) )",
+        "cnf": [
+          [
+            "IFD0177"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0154",
+      "nome": "Mecanica dos Sólidos 1 para Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IFD0171 ) )",
+        "cnf": [
+          [
+            "IFD0171"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0153 )",
+        "cnf": [
+          [
+            "FGA0153"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0153"
+      ]
+    },
+    {
+      "codigo": "FGA0155",
+      "nome": "Introdução ao Design e Concepção de Veículos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0168 ) )",
+        "cnf": [
+          [
+            "FGA0168"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0160",
+      "nome": "Métodos Numéricos para Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0026 ) OU ( FGA0127 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0026"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0053 ) )",
+        "cnf": [
+          [
+            "MAT0053"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0052",
+        "MAT0053"
+      ]
+    },
+    {
+      "codigo": "IQD0125",
+      "nome": "Quimica Geral Teorica",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IQD0058 ) OU ( IQD0058 E IQD0061 ) OU ( IQD0153 ) OU ( IQD0245 ) OU ( FUP0313 E FUP0329 E FUP0362 ) )",
+        "cnf": [
+          [
+            "FUP0313",
+            "IQD0058",
+            "IQD0153",
+            "IQD0245"
+          ],
+          [
+            "FUP0329",
+            "IQD0058",
+            "IQD0153",
+            "IQD0245"
+          ],
+          [
+            "FUP0362",
+            "IQD0058",
+            "IQD0153",
+            "IQD0245"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "IQD0257"
+      ]
+    },
+    {
+      "codigo": "IQD0126",
+      "nome": "Quimica Geral Experimental",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IQD0061 ) OU ( IQD0253 ) )",
+        "cnf": [
+          [
+            "IQD0061",
+            "IQD0253"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "IQD0253"
+      ]
+    },
+    {
+      "codigo": "MAT0027",
+      "nome": "Cálculo 3",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) )",
+        "cnf": [
+          [
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "MAT0023"
+      ]
+    },
+    {
+      "codigo": "ENM0080",
+      "nome": "Fenomenos de Transporte",
+      "carga_horaria": 75,
+      "creditos": 5,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0027 E ENC0132 ) OU ( MAT0027 E ENM0120 ) OU ( MAT0027 E FGA0154 ) OU ( MAT0027 E ENC0035 ) )",
+        "cnf": [
+          [
+            "ENC0035",
+            "ENC0132",
+            "ENM0120",
+            "FGA0154"
+          ],
+          [
+            "MAT0027"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "ENM0128"
+      ]
+    },
+    {
+      "codigo": "FGA0067",
+      "nome": "Teoria de Circuitos Eletrônicos 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0048 ) OU ( MAT0026 ) OU ( FGA0127 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0026",
+            "MAT0048"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0069",
+      "nome": "Prática de Circuitos Eletrônicos 1",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0048 ) OU ( MAT0026 ) OU ( FGA0127 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0026",
+            "MAT0048"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( ENE0044 ) )",
+        "cnf": [
+          [
+            "ENE0044"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0075",
+      "nome": "Laboratório de Materiais de Construção",
+      "carga_horaria": 15,
+      "creditos": 1,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IQD0051 ) OU ( IQD0125 E IQD0126 ) )",
+        "cnf": [
+          [
+            "IQD0051",
+            "IQD0125"
+          ],
+          [
+            "IQD0051",
+            "IQD0126"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0078 )",
+        "cnf": [
+          [
+            "FGA0078"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0078",
+      "nome": "Teoria de Materiais de Construção",
+      "carga_horaria": 45,
+      "creditos": 3,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IQD0051 ) OU ( IQD0125 E IQD0126 ) )",
+        "cnf": [
+          [
+            "IQD0051",
+            "IQD0125"
+          ],
+          [
+            "IQD0051",
+            "IQD0126"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0075 )",
+        "cnf": [
+          [
+            "FGA0075"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0133",
+      "nome": "Engenharia Econômica",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FEA0016",
+        "ADM0191",
+        "ADM0192"
+      ]
+    },
+    {
+      "codigo": "FGA0150",
+      "nome": "Projeto Integrador de Engenharia 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0303 OU FGA0149 )",
+        "cnf": [
+          [
+            "FGA0149",
+            "FGA0303"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "ENM0181",
+        "FGA0149"
+      ]
+    },
+    {
+      "codigo": "FGA0152",
+      "nome": "Ergonomia do Produto",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0155 ) )",
+        "cnf": [
+          [
+            "FGA0155"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0151 )",
+        "cnf": [
+          [
+            "FGA0151"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0151"
+      ]
+    },
+    {
+      "codigo": "FGA0164",
+      "nome": "Humanidades e Cidadania",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0055",
+      "nome": "Tecnologias de Fabricação 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0078 E FGA0075 ) )",
+        "cnf": [
+          [
+            "FGA0075"
+          ],
+          [
+            "FGA0078"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FCTE0017 )",
+        "cnf": [
+          [
+            "FCTE0017"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0086",
+      "nome": "Teoria de Eletricidade Aplicada",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0102 ) OU ( FGA0067 E FGA0069 ) )",
+        "cnf": [
+          [
+            "FGA0067",
+            "FGA0102"
+          ],
+          [
+            "FGA0069",
+            "FGA0102"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0087",
+      "nome": "Laboratório de Eletricidade Aplicada",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0102 ) OU ( FGA0067 E FGA0069 ) )",
+        "cnf": [
+          [
+            "FGA0067",
+            "FGA0102"
+          ],
+          [
+            "FGA0069",
+            "FGA0102"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0102",
+      "nome": "Sinais e Sistemas para Engenharia",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0027 E CIC0004 ) OU ( MAT0027 E CIC0088 ) OU ( MAT0027 E CIC0007 ) )",
+        "cnf": [
+          [
+            "CIC0004",
+            "CIC0007",
+            "CIC0088"
+          ],
+          [
+            "MAT0027"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0187",
+        "CIC0242"
+      ]
+    },
+    {
+      "codigo": "FGA0179",
+      "nome": "Mecanica dos Sólidos 2 para Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0154 E MAT0031 ) )",
+        "cnf": [
+          [
+            "FGA0154"
+          ],
+          [
+            "MAT0031"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0178 )",
+        "cnf": [
+          [
+            "FGA0178"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0178"
+      ]
+    },
+    {
+      "codigo": "FGA0184",
+      "nome": "Gestão da Produção e Qualidade",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0133 )",
+        "cnf": [
+          [
+            "FGA0133"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0307 )",
+        "cnf": [
+          [
+            "FGA0307"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0188",
+      "nome": "Métodos Experimentais para Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IFD0173 ) )",
+        "cnf": [
+          [
+            "IFD0173"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0023",
+      "nome": "Dinâmica dos Mecanismos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0031 OU MAT0030 ) E ( FGA0154 ) )",
+        "cnf": [
+          [
+            "FGA0154"
+          ],
+          [
+            "MAT0030",
+            "MAT0031"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0022 )",
+        "cnf": [
+          [
+            "FGA0022"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0022"
+      ]
+    },
+    {
+      "codigo": "FGA0056",
+      "nome": "Tecnologias de Fabricação 2",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0078 E FGA0075 ) )",
+        "cnf": [
+          [
+            "FGA0075"
+          ],
+          [
+            "FGA0078"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FCTE0018 )",
+        "cnf": [
+          [
+            "FCTE0018"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0076",
+      "nome": "Equipamentos Termofluidos Automotivos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( ENM0080 ) E ( IFD0175 OU FGA0090 ) )",
+        "cnf": [
+          [
+            "ENM0080"
+          ],
+          [
+            "FGA0090",
+            "IFD0175"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0148",
+      "nome": "Engenharia de Segurança do Trabalho",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( EPR0059 ) )",
+        "cnf": [
+          [
+            "EPR0059"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "ENM0135",
+        "EPR0059"
+      ]
+    },
+    {
+      "codigo": "FGA0190",
+      "nome": "Projeto de Elementos Automotivos",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0179 ) )",
+        "cnf": [
+          [
+            "FGA0179"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0189 )",
+        "cnf": [
+          [
+            "FGA0189"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0189"
+      ]
+    },
+    {
+      "codigo": "FGA0191",
+      "nome": "Materiais Compostos e Plásticos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0075 E FGA0078 ) )",
+        "cnf": [
+          [
+            "FGA0075"
+          ],
+          [
+            "FGA0078"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0193",
+      "nome": "Arquitetura de Motores de Combustão Interna",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0192 ) OU ( FGA0194 )",
+        "cnf": [
+          [
+            "FGA0192",
+            "FGA0194"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0192",
+        "FGA0194"
+      ]
+    },
+    {
+      "codigo": "FGA0226",
+      "nome": "Eletrônica Veicular",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0196 ) OU ( FGA0186 ) OU ( FGA0067 E FGA0069 ) OU ( FGA0086 E FGA0087 ) )",
+        "cnf": [
+          [
+            "FGA0067",
+            "FGA0086",
+            "FGA0186",
+            "FGA0196"
+          ],
+          [
+            "FGA0067",
+            "FGA0087",
+            "FGA0186",
+            "FGA0196"
+          ],
+          [
+            "FGA0069",
+            "FGA0086",
+            "FGA0186",
+            "FGA0196"
+          ],
+          [
+            "FGA0069",
+            "FGA0087",
+            "FGA0186",
+            "FGA0196"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0225 )",
+        "cnf": [
+          [
+            "FGA0225"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0225"
+      ]
+    },
+    {
+      "codigo": "FGA0228",
+      "nome": "Projeto de Sistemas Automotivos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0190 ) )",
+        "cnf": [
+          [
+            "FGA0190"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0227 )",
+        "cnf": [
+          [
+            "FGA0227"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0227"
+      ]
+    },
+    {
+      "codigo": "FGA0230",
+      "nome": "Dinâmica de Veículos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0102 ) )",
+        "cnf": [
+          [
+            "FGA0102"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0266",
+      "nome": "Acústica e Vibrações Veiculares",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0031 ) E ( IFD0175 OU FGA0090 )",
+        "cnf": [
+          [
+            "FGA0090",
+            "IFD0175"
+          ],
+          [
+            "MAT0031"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0229",
+      "nome": "Análise Estrutural Método dos Elementos Finitos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "8",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0179 ) )",
+        "cnf": [
+          [
+            "FGA0179"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0250",
+      "nome": "Projeto Integrador de Engenharia 2",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "8",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0150 ) OU ( ENM0071 ) OU ( ENE0130 ) OU ( FGA0230 ) OU ( FGA0228 ) OU ( FGA0226 ) OU ( FGA0217 ) OU ( FGA0218 ) OU ( FGA0220 ) OU ( FGA0206 ) OU ( FGA0088 E FGA0089 ) OU ( FGA0103 ) )",
+        "cnf": [
+          [
+            "ENE0130",
+            "ENM0071",
+            "FGA0088",
+            "FGA0103",
+            "FGA0150",
+            "FGA0206",
+            "FGA0217",
+            "FGA0218",
+            "FGA0220",
+            "FGA0226",
+            "FGA0228",
+            "FGA0230"
+          ],
+          [
+            "ENE0130",
+            "ENM0071",
+            "FGA0089",
+            "FGA0103",
+            "FGA0150",
+            "FGA0206",
+            "FGA0217",
+            "FGA0218",
+            "FGA0220",
+            "FGA0226",
+            "FGA0228",
+            "FGA0230"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0304 )",
+        "cnf": [
+          [
+            "FGA0304"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0267",
+      "nome": "Projeto de Estruturas de Veiculos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "8",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0228 ) )",
+        "cnf": [
+          [
+            "FGA0228"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0009",
+      "nome": "Trabalho de Conclusão de Curso 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "9",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0287 )",
+        "cnf": [
+          [
+            "FGA0287"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0287"
+      ]
+    },
+    {
+      "codigo": "FGA0021",
+      "nome": "Estágio Supervisionado",
+      "carga_horaria": 210,
+      "creditos": 14,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "9",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0288 )",
+        "cnf": [
+          [
+            "FGA0288"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0288"
+      ]
+    },
+    {
+      "codigo": "FGA0011",
+      "nome": "Trabalho de Conclusão de Curso 2",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6297/2",
+        "implantacao": "2021.2",
+        "matriz": "ENGENHARIA AUTOMOTIVA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "10",
+        "ativo": false
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0287 ) OU ( FGA0009 ) )",
+        "cnf": [
+          [
+            "FGA0009",
+            "FGA0287"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0290 )",
+        "cnf": [
+          [
+            "FGA0290"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0290"
+      ]
+    }
+  ],
+  "falhas_de_coleta": []
+}

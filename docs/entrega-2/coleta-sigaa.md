@@ -141,20 +141,71 @@ de pré-requisitos de cada disciplina é a do SIGAA". Usar o SIGAA como fonte do
 decisão de produto, e mexe no componente que o PR #89 está refatorando. Até lá, o grafo continua
 saindo do fluxograma, e o relatório mostra exatamente o que falta nele.
 
-## Currículo de Energia (issue #82)
+## Estruturas curriculares dos 5 cursos da FCTE e integração ao grafo (issue #82)
 
-A coleta inicial da matriz SIGAA `6289/2` (implantação 2024.2) está em
-`rag/dados/sigaa/energia-2024-2.json`: **43 fichas** consultadas por código, em sequência, com
-pré-requisitos, correquisitos, equivalências e vínculo explícito ao currículo. A ficha confirma
-que Cálculo 1, 2 e 3 (`MAT0025`, `MAT0026` e `MAT0027`) pertencem à matriz de Energia, embora
-sejam componentes do Departamento de Matemática; por isso, para departamentos externos à FCTE,
-a coleta deve partir do código e depois conferir a linha `curriculo` da ficha.
+A consulta pública do SIGAA expõe, sem autenticação nem CAPTCHA, o portal de cada curso de
+graduação (`/public/curso/curriculo.jsf`) e o **Relatório da Estrutura Curricular** de todas as
+matrizes ativas e anteriores, com código da matriz, período de entrada em vigor, carga horária
+total mínima, distribuição por nível e natureza (`Obrigatória` / `Optativa`). A coleta foi
+implementada em `rumo_rag.coleta.sigaa` (`ler_lista_curriculos`, `ler_estrutura_curricular`,
+`coletar_estrutura_curricular`) e exposta na CLI (`python -m rumo_rag.coleta estrutura`).
 
-Essa coleta ainda não foi incorporada ao grafo: os nomes transcritos em F23 não correspondem
-um a um aos componentes atuais do SIGAA (há componentes renomeados, substituídos ou divididos),
-e 43 fichas não comprovam a cobertura integral da matriz nem das equivalências. O grafo continua
-marcando os dados de Energia como indisponíveis; não se deve interpretar a coleta parcial como
-cumprimento da #82.
+Em 02/12/2026 foram coletados sequencialmente (com `User-Agent` do projeto e pausa educada) os
+relatórios oficiais de **8 matrizes curriculares** abrangendo os **5 cursos de graduação da FCTE**
+e todas as **174 fichas únicas** de componentes presentes nos níveis dessas matrizes (incluindo
+departamentos externos — `CIC`, `ENM`, `IFD`, `IQD`, `MAT` — e o componente inativo `FGA0193`,
+acessado diretamente pelo botão público de detalhes do relatório `6297/2`), com **zero falhas de
+coleta** (`falhas_de_coleta: []`):
+
+| Curso | `curriculo_id` | Matriz SIGAA | Vigência | CH / Créditos | Nós | Arestas | Equivalências | Snapshot |
+|---|---|---|---|---|---:|---:|---:|---|
+| Engenharia de Software | `software-2024-2` | `6360/2` (`F16` + SIGAA) | `2024/2`–atual | 3.525h (235 cr) | 47 | 21 | 47 | `dados/sigaa/software-2024-2.json` |
+| Engenharia de Software | `software-2017-2024` | `6360/1` (`F60`) | `2017/1`–`2024/1` | 3.480h (232 cr) | 54 | 51 | 46 | `dados/sigaa/software-2017-1.json` |
+| Engenharia Aeroespacial | `aeroespacial-2025` | `60836/3` (`F17` + SIGAA) | `2025/1`–atual | 3.900h (260 cr) | 51 | 42 | 44 | `dados/sigaa/aeroespacial-2026-1.json` |
+| Engenharia Eletrônica | `eletronica-2023` | `6131/3` (`F21` + SIGAA) | `2023/1`–atual | 3.795h (253 cr) | 55 | 66 | 45 | `dados/sigaa/eletronica-2025-1.json` |
+| Engenharia Automotiva | `automotiva-2027` | `6297/3` (`F60`) | `2027/1`–atual | 3.930h (262 cr) | 56 | 57 | 45 | `dados/sigaa/automotiva-2027-1.json` |
+| Engenharia Automotiva | `automotiva-2018-2026` | `6297/2` (`F60`) | `2018/1`–`2026/2` | 3.855h (257 cr) | 51 | 55 | 48 | `dados/sigaa/automotiva-2021-2.json` |
+| Engenharia de Energia | `energia-2024` | `6289/2` (`F60`) | `2024/2`–atual | 3.735h (249 cr) | 51 | 53 | 39 | `dados/sigaa/energia-2024-2.json` |
+| Engenharia de Energia | `energia-2018` | `6289/1` (`F60`) | `2018/1`–`2024/1` | 3.735h (249 cr) | 57 | 58 | 53 | `dados/sigaa/energia-2018-1.json` |
+
+<p class="legenda">Tabela 4. Estruturas curriculares públicas do SIGAA integradas ao grafo determinístico (<code>rag/dados/grafo_curricular.json</code>, fonte <code>F60</code> no catálogo).</p>
+
+**Reconciliação por curso (sem correspondência aproximada):**
+
+- **Engenharia Automotiva (`F19` × `6297/3` e `6297/2`):** reconciliação integral de 56/56
+  disciplinas em `automotiva-2027` (`6297/3`, 3.930h — única variação ortográfica em `FGA0157`:
+  *"Aplicada à"* em `F19` vs. *"Aplicado a"* no SIGAA) e de 51/51 disciplinas em
+  `automotiva-2018-2026` (`6297/2`, 3.855h — única variação de artigo em `FGA0090`).
+- **Engenharia de Energia (`F23` × `6289/2` e `6289/1`):** a imagem transcrita em `F23` (publicada
+  na página da FCTE em 08/2024 com 251 créditos) reproduz um fluxograma anterior à reforma de
+  extensão de 2024.2. Na matriz ativa `6289/2` (51 obrigatórias, 3.735h / 249 créditos), **27**
+  componentes coincidem exatamente por nome; **5** disciplinas antigas foram divididas em pares
+  Teoria + Prática/Laboratório (**10** componentes: `FGA0067`/`FGA0069`, `FGA0078`/`FGA0075`,
+  `FGA0119`/`FGA0120`, `FGA0086`/`FGA0087`, `FGA0088`/`FGA0089`); **9** componentes de `F23`
+  migraram para o rol de optativas de `6289/2` (`FGA0335`, `FGA0330`, `FGA0332`, `FGA0247`,
+  `FGA0188`, `ENM0070`, `FGA0251`, `FGA0035`, `FGA0333`); **4** atividades obrigatórias de extensão
+  foram criadas (`FGA0295`, `FGA0296`, `FGA0297`, `FGA0331`); e disciplinas como *Biorrefinarias*
+  (`FGA0236`) e *Planejamento e Gestão de Energia* (`FGA0203`) permanecem obrigatórias na matriz
+  anterior `6289/1` (também ativa no SIGAA para ingressantes de 2018/1 a 2024/1). Por isso, ambas
+  as vigências (`energia-2024` e `energia-2018`) coexistem no grafo sem invenção de equivalências.
+- **Engenharia de Software (`F16` × `6360/2` e `6360/1`):** a matriz pós-2024/2 (`software-2024-2`,
+  235 créditos) mantém `F16` como base de nós/arestas e passa a incorporar todas as equivalências
+  oficiais das fichas de `6360/2` (com nota de auditoria: `FGA0084` consta como optativa no SIGAA
+  e `FGA0103` em `F16` corresponde a `FGA0109` — *Fundamentos de Sistemas Embarcados* — na estrutura
+  `6360/2`). A matriz pré-2024/2 (`software-2017-2024`, `6360/1`, 232 créditos / 3.480h) foi
+  incorporada integralmente com vigência `2017/1`–`2024/1`.
+- **Engenharia Aeroespacial (`F17` × `60836/3`) e Eletrônica (`F21` × `6131/3`):** Eletrônica tem
+  correspondência exata de 55/55 códigos; Aeroespacial coincide em 48/51 códigos (os 3 restantes são
+  as substituições oficiais de TCC 1, Estágio e TCC 2 para os códigos unificados `FGA0287`,
+  `FGA0288` e `FGA0290`, confirmadas nas fichas). Ambos os currículos foram enriquecidos com a
+  tabela completa de equivalências oficiais do SIGAA (`cobertura_equivalencias: "completa"`).
+
+Todos os 8 currículos em `rag/dados/grafo_curricular.json` passam na validação do esquema v2
+(`schema_grafo.json`), preservam cláusulas lógicas CNF (`E`/`OU`) e evidência por relação, formam
+DAGs válidos (`nx.is_directed_acyclic_graph`) e têm 100% dos nós com `codigo_oficial: true`,
+`cobertura_prerequisitos: "completa"` e `cobertura_equivalencias: "completa"`. O arquivo
+`rag/dados/chunks.jsonl` não foi alterado (a fonte `F60` alimenta o grafo determinístico sem
+perturbar o índice BM25).
 
 ## Catálogo e reindexação (issue #53)
 
@@ -177,7 +228,7 @@ desde então tem explicação:
 | Calendário 2026.2, feriados (F57) e verão 2027 (F58) | `54dc916` | 1.964 (+10) |
 | Oferta de turmas 2026.2 (F59, esta mudança) | — | 2.001 (+37) |
 
-<p class="legenda">Tabela 4. Evolução do número de chunks em <code>rag/dados/chunks.jsonl</code>, da Entrega 3 até a F59.</p>
+<p class="legenda">Tabela 5. Evolução do número de chunks em <code>rag/dados/chunks.jsonl</code>, da Entrega 3 até a F59.</p>
 
 Na regeneração, nenhum chunk das outras fontes mudou de conteúdo. Só a fronteira entre dois
 trechos do F16 andou duas palavras, porque o arquivo tinha sido ajustado à mão no PR #88.
@@ -191,7 +242,7 @@ perguntas de teste antes e depois da F59:
 | Primeira versão da F59 (uma seção por disciplina) | 0,906 | 0,969 | 0,924 |
 | Versão final da F59 (2.001 chunks) | 0,906 | 1,000 | 0,936 |
 
-<p class="legenda">Tabela 5. Recuperação BM25 nas 32 perguntas de teste antes e depois da oferta de turmas (<code>python -m rumo_rag avaliar --modo bm25</code>).</p>
+<p class="legenda">Tabela 6. Recuperação BM25 nas 32 perguntas de teste antes e depois da oferta de turmas (<code>python -m rumo_rag avaliar --modo bm25</code>).</p>
 
 A primeira versão piorou duas perguntas. Na Q24 ("Quantas vagas a FCTE oferta para Engenharia
 de Software?"), os cinco primeiros resultados viraram trechos de turma, porque cada linha
@@ -211,5 +262,6 @@ híbrido.
 
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
+    | 02/12/2026 | 1.3 | Coleta completa das 8 estruturas curriculares públicas do SIGAA e 174 fichas dos 5 cursos da FCTE, reconciliação documental e integração integral ao `grafo_curricular.json` (`F60`, #82) | Maykon Soares |
     | 02/12/2026 | 1.2 | Busca de ficha por nome com resolução explícita de componentes ambíguos, consulta direta por código e coleta inicial da matriz de Energia (#82) | Maykon Soares |
     | 26/11/2026 | 1.0 | Coleta da oferta de turmas (#56) e dos pré-requisitos (#52) no SIGAA público, política de reindexação e medição sem regressão (#53) | Maykon Soares |

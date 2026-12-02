@@ -1,0 +1,1739 @@
+{
+  "versao_schema": "1.0",
+  "fonte": {
+    "orgao": "UnB · SIGAA (consulta pública)",
+    "url": "https://sigaa.unb.br/sigaa/public/componentes/busca_componentes.jsf",
+    "url_curriculo": "https://sigaa.unb.br/sigaa/public/curso/curriculo.jsf?lc=pt_BR&id=414924",
+    "curriculo_sigaa": "6360/2",
+    "implantacao": "2024.2",
+    "coletado_em": "2026-12-02"
+  },
+  "estrutura": {
+    "codigo": "6360/2",
+    "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+    "entrada_em_vigor": "2024.2",
+    "ativa_sigaa": true,
+    "carga_horaria_total_minima": 3525,
+    "total_creditos": 235,
+    "carga_horaria_obrigatoria": 2985,
+    "prazos": {
+      "minimo": 8,
+      "medio": 10,
+      "maximo": 16
+    },
+    "total_componentes_niveis": 46,
+    "total_optativas_lista": 72
+  },
+  "componentes": [
+    {
+      "codigo": "CIC0004",
+      "nome": "Algoritmos e Programação de Computadores",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( CIC0088 ) )",
+        "cnf": [
+          [
+            "CIC0088"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "CIC0006",
+        "CIC0007",
+        "CIC0088"
+      ]
+    },
+    {
+      "codigo": "FGA0163",
+      "nome": "Introdução à Engenharia",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0162 )",
+        "cnf": [
+          [
+            "FGA0162"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0162"
+      ]
+    },
+    {
+      "codigo": "FGA0168",
+      "nome": "Desenho Industrial Assistido por Computador",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0302",
+      "nome": "Engenharia e Ambiente",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0161"
+      ]
+    },
+    {
+      "codigo": "MAT0025",
+      "nome": "Cálculo 1",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0137 ) OU ( MAT0024 ) )",
+        "cnf": [
+          [
+            "MAT0024",
+            "MAT0137"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0021",
+        "MAT0022",
+        "MAT0024",
+        "MAT0137"
+      ]
+    },
+    {
+      "codigo": "FGA0157",
+      "nome": "Probabilidade e Estatística Aplicado a Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) )",
+        "cnf": [
+          [
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( EST0023 ) )",
+        "cnf": [
+          [
+            "EST0023"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FEF0001",
+        "EST0022",
+        "EST0023"
+      ]
+    },
+    {
+      "codigo": "IFD0171",
+      "nome": "Fisica 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IFD0067 ) OU ( IFD0069 ) OU ( IFD0208 ) OU ( IFD0209 ) OU ( IFD0210 ) OU ( IFD0299 ) OU ( IFD0170 ) )",
+        "cnf": [
+          [
+            "IFD0067",
+            "IFD0069",
+            "IFD0170",
+            "IFD0208",
+            "IFD0209",
+            "IFD0210",
+            "IFD0299"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "IFD0170",
+        "IFD0207",
+        "IFD0208",
+        "IFD0209",
+        "IFD0210",
+        "IFD0297",
+        "IFD0298",
+        "IFD0299"
+      ]
+    },
+    {
+      "codigo": "IFD0173",
+      "nome": "Fisica 1 Experimental",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( IFD0006 ) OU ( IFD0010 ) OU ( IFD0067 ) OU ( IFD0211 ) OU ( IFD0212 ) OU ( IFD0213 ) OU ( IFD0172 ) )",
+        "cnf": [
+          [
+            "IFD0006",
+            "IFD0010",
+            "IFD0067",
+            "IFD0172",
+            "IFD0211",
+            "IFD0212",
+            "IFD0213"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "IFD0006",
+        "IFD0172",
+        "IFD0211",
+        "IFD0212",
+        "IFD0213",
+        "IFD0300",
+        "IFD0301",
+        "IFD0302"
+      ]
+    },
+    {
+      "codigo": "MAT0026",
+      "nome": "Cálculo 2",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) OU ( MAT0024 ) )",
+        "cnf": [
+          [
+            "MAT0024",
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0138 ) )",
+        "cnf": [
+          [
+            "MAT0138"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0048",
+        "MAT0138"
+      ]
+    },
+    {
+      "codigo": "MAT0031",
+      "nome": "Introducao a Algebra Linear",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "2",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0030 ) OU ( MAT0039 ) )",
+        "cnf": [
+          [
+            "MAT0030",
+            "MAT0039"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0030"
+      ]
+    },
+    {
+      "codigo": "FGA0071",
+      "nome": "Prática de Eletrônica Digital 1",
+      "carga_horaria": 30,
+      "creditos": 2,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0031 ) )",
+        "cnf": [
+          [
+            "MAT0031"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0073 )",
+        "cnf": [
+          [
+            "FGA0073"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": "( ( CIC0094 ) )",
+        "cnf": [
+          [
+            "CIC0094"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0073",
+      "nome": "Teoria de Eletrônica Digital 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0031 ) )",
+        "cnf": [
+          [
+            "MAT0031"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0071 )",
+        "cnf": [
+          [
+            "FGA0071"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": "( ( CIC0094 ) )",
+        "cnf": [
+          [
+            "CIC0094"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "ENM0385"
+      ]
+    },
+    {
+      "codigo": "FGA0085",
+      "nome": "Matemática Discreta 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( CIC0002 )",
+        "cnf": [
+          [
+            "CIC0002"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0133",
+      "nome": "Engenharia Econômica",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FEA0016",
+        "ADM0191",
+        "ADM0192"
+      ]
+    },
+    {
+      "codigo": "FGA0158",
+      "nome": "Orientação a Objetos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( CIC0004 ) OU ( CIC0007 ) )",
+        "cnf": [
+          [
+            "CIC0004",
+            "CIC0007"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0160",
+      "nome": "Métodos Numéricos para Engenharia",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0026 ) OU ( FGA0127 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0026"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0053 ) )",
+        "cnf": [
+          [
+            "MAT0053"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0052",
+        "MAT0053"
+      ]
+    },
+    {
+      "codigo": "FGA0164",
+      "nome": "Humanidades e Cidadania",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0108",
+      "nome": "Matemática Discreta 2",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0085 ) OU ( FGA0159 ) )",
+        "cnf": [
+          [
+            "FGA0085",
+            "FGA0159"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0142",
+      "nome": "Fundamentos de Arquitetura de Computadores",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( ENE0277 ) OU ( FGA0071 E FGA0073 ) )",
+        "cnf": [
+          [
+            "ENE0277",
+            "FGA0071"
+          ],
+          [
+            "ENE0277",
+            "FGA0073"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0146",
+      "nome": "Estruturas de Dados 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( CIC0004 )",
+        "cnf": [
+          [
+            "CIC0004"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0145 ) OU ( FGA0147 )",
+        "cnf": [
+          [
+            "FGA0145",
+            "FGA0147"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0145",
+        "FGA0147"
+      ]
+    },
+    {
+      "codigo": "FGA0303",
+      "nome": "Projeto Integrador de Engenharia 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0150"
+      ]
+    },
+    {
+      "codigo": "FGA0307",
+      "nome": "Gestão da Produção e Qualidade",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0133 )",
+        "cnf": [
+          [
+            "FGA0133"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0184"
+      ]
+    },
+    {
+      "codigo": "FGA0312",
+      "nome": "Métodos de Desenvolvimento de Software",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0158 )",
+        "cnf": [
+          [
+            "FGA0158"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0138"
+      ]
+    },
+    {
+      "codigo": "FGA0003",
+      "nome": "Compiladores 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0147 ) OU ( FGA0146 ) )",
+        "cnf": [
+          [
+            "FGA0146",
+            "FGA0147"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0002 )",
+        "cnf": [
+          [
+            "FGA0002"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0002"
+      ]
+    },
+    {
+      "codigo": "FGA0030",
+      "nome": "Estruturas de Dados 2",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0147 ) OU ( FGA0146 ) OU ( FGA0120 ) OU ( CIC0090 ) )",
+        "cnf": [
+          [
+            "CIC0090",
+            "FGA0120",
+            "FGA0146",
+            "FGA0147"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0029 )",
+        "cnf": [
+          [
+            "FGA0029"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0029"
+      ]
+    },
+    {
+      "codigo": "FGA0137",
+      "nome": "Sistemas de Banco de Dados 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0159 ) OU ( FGA0108 ) )",
+        "cnf": [
+          [
+            "FGA0108",
+            "FGA0159"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0135 ) OU ( FGA0136 )",
+        "cnf": [
+          [
+            "FGA0135",
+            "FGA0136"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0135",
+        "FGA0136"
+      ]
+    },
+    {
+      "codigo": "FGA0170",
+      "nome": "Fundamentos de Sistemas Operacionais",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0182 ) OU ( FGA0096 ) OU ( FGA0142 ) )",
+        "cnf": [
+          [
+            "FGA0096",
+            "FGA0142",
+            "FGA0182"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0173",
+      "nome": "Interação Humano Computador",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0138 OU FGA0312 ) )",
+        "cnf": [
+          [
+            "FGA0138",
+            "FGA0312"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0313",
+      "nome": "Requisitos de Software",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0138 OU FGA0312 )",
+        "cnf": [
+          [
+            "FGA0138",
+            "FGA0312"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0172"
+      ]
+    },
+    {
+      "codigo": "FGA0060",
+      "nome": "Sistemas de Banco de Dados 2",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0137 ) )",
+        "cnf": [
+          [
+            "FGA0137"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0059 )",
+        "cnf": [
+          [
+            "FGA0059"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0059"
+      ]
+    },
+    {
+      "codigo": "FGA0124",
+      "nome": "Projeto de Algoritmos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0147 ) OU ( FGA0146 ) )",
+        "cnf": [
+          [
+            "FGA0146",
+            "FGA0147"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0208",
+      "nome": "Arquitetura e Desenho de Software",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0172 OU FGA0313 ) )",
+        "cnf": [
+          [
+            "FGA0172",
+            "FGA0313"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0207 )",
+        "cnf": [
+          [
+            "FGA0207"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0207"
+      ]
+    },
+    {
+      "codigo": "FGA0211",
+      "nome": "Fundamentos de Redes de Computadores",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0170 ) )",
+        "cnf": [
+          [
+            "FGA0170"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0314",
+      "nome": "Testes de Software",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0138 OU FGA0313 )",
+        "cnf": [
+          [
+            "FGA0138",
+            "FGA0313"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0238"
+      ]
+    },
+    {
+      "codigo": "FGA0315",
+      "nome": "Qualidade de Software 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0173 ) E ( FGA0184 OU FGA0307 ) )",
+        "cnf": [
+          [
+            "FGA0173"
+          ],
+          [
+            "FGA0184",
+            "FGA0307"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0278"
+      ]
+    },
+    {
+      "codigo": "FGA0109",
+      "nome": "Fundamentos de Sistemas Embarcados",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0170 ) )",
+        "cnf": [
+          [
+            "FGA0170"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0210",
+      "nome": "Paradigmas de Programação",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0158 E FGA0003 ) )",
+        "cnf": [
+          [
+            "FGA0003"
+          ],
+          [
+            "FGA0158"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0242",
+      "nome": "Técnicas de Programação em Plataformas Emergentes",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0208 ) E ( FGA0238 OU FGA0314 ) )",
+        "cnf": [
+          [
+            "FGA0208"
+          ],
+          [
+            "FGA0238",
+            "FGA0314"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0241"
+      ]
+    },
+    {
+      "codigo": "FGA0244",
+      "nome": "Programação para Sistemas Paralelos e Distribuídos",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0211 E FGA0030 ) )",
+        "cnf": [
+          [
+            "FGA0030"
+          ],
+          [
+            "FGA0211"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0243 )",
+        "cnf": [
+          [
+            "FGA0243"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0243"
+      ]
+    },
+    {
+      "codigo": "FGA0288",
+      "nome": "Estágio Supervisionado",
+      "carga_horaria": 210,
+      "creditos": 14,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "8",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0021 )",
+        "cnf": [
+          [
+            "FGA0021"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0021"
+      ]
+    },
+    {
+      "codigo": "FGA0316",
+      "nome": "Engenharia de Produto de Software",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "8",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0242 )",
+        "cnf": [
+          [
+            "FGA0242"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0205",
+        "FGA0206"
+      ]
+    },
+    {
+      "codigo": "FGA0317",
+      "nome": "Gerência de Configuração e Evolução de Software",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "8",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0238 OU FGA0314 )",
+        "cnf": [
+          [
+            "FGA0238",
+            "FGA0314"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0239",
+        "FGA0240",
+        "FGA0245"
+      ]
+    },
+    {
+      "codigo": "FGA0287",
+      "nome": "Trabalho de Conclusão de Curso 1",
+      "carga_horaria": 60,
+      "creditos": 4,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "9",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0009 )",
+        "cnf": [
+          [
+            "FGA0009"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0009"
+      ]
+    },
+    {
+      "codigo": "FGA0304",
+      "nome": "Projeto Integrador de Engenharia 2",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "9",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0150 OU FGA0303 )",
+        "cnf": [
+          [
+            "FGA0150",
+            "FGA0303"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0250"
+      ]
+    },
+    {
+      "codigo": "FGA0290",
+      "nome": "Trabalho de Conclusão de Curso 2",
+      "carga_horaria": 90,
+      "creditos": 6,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "10",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0287 ) OU ( FGA0009 ) )",
+        "cnf": [
+          [
+            "FGA0009",
+            "FGA0287"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0011 )",
+        "cnf": [
+          [
+            "FGA0011"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0011"
+      ]
+    },
+    {
+      "codigo": "FGA0318",
+      "nome": "Atividade de Extensão Engenharia de Software",
+      "carga_horaria": 45,
+      "creditos": 3,
+      "curriculo": {
+        "curriculo": "6360/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE SOFTWARE/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "natureza": "Obrigatória",
+        "periodo": "10",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    }
+  ],
+  "falhas_de_coleta": [],
+  "componentes_referencia_extra": [
+    {
+      "codigo": "FGA0084",
+      "nome": "Desenvolvimento de Software",
+      "pre_requisitos": {
+        "expressao": "( ( CIC0004 ) OU ( CIC0007 ) )",
+        "cnf": [
+          [
+            "CIC0004",
+            "CIC0007"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0103",
+      "nome": "Sistemas Operacionais Embarcados",
+      "pre_requisitos": {
+        "expressao": "( ( FGA0096 ) OU ( FGA0182 ) OU ( FGA0170 ) )",
+        "cnf": [
+          [
+            "FGA0096",
+            "FGA0170",
+            "FGA0182"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0309 )",
+        "cnf": [
+          [
+            "FGA0309"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0220"
+      ]
+    }
+  ]
+}
