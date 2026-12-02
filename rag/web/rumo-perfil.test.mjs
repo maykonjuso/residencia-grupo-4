@@ -146,11 +146,15 @@ test("disciplinas do comprovante SIGAA mantêm só os 4 campos permitidos (#59)"
         cpf: "123.456.789-00",
       },
       { codigo: "invalido", turma: "01", horario: "35M12", sala: "I10" },
+      { codigo: "IF0123", turma: "A", horario: "24M12", sala: "S1" },
+      { codigo: "FGA0314A", turma: "02", horario: "35T23", sala: "I6" },
     ],
   }, s);
   const salvo = perfil.carregar(s);
   assert.deepEqual(salvo.disciplinas, [
     { codigo: "FGA0160", turma: "01", horario: "24M5 24T1", sala: "FCTE - I9" },
+    { codigo: "IF0123", turma: "A", horario: "24M12", sala: "S1" },
+    { codigo: "FGA0314A", turma: "02", horario: "35T23", sala: "I6" },
   ]);
   assert.ok(!s.dump().includes("123.456.789-00"));
   assert.ok(!s.dump().includes("Estudante Ficticio"));

@@ -1,8 +1,6 @@
 """Testes da camada OfertaTurmas, ferramenta oferta_turmas e hidratação de minha_agenda (#56)."""
 from __future__ import annotations
 
-import pytest
-
 from rumo_rag import geracao
 from rumo_rag.agentes import ferramentas
 from rumo_rag.agentes.orquestrador import Orquestrador
