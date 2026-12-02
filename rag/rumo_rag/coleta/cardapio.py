@@ -310,11 +310,14 @@ def _data_do_chunk(chunk: dict) -> str | None:
 
 def buscar(data: str, refeicao: str | None = None, doc_id: str | None = None,
            chunks: list[dict] | None = None) -> list[dict]:
-    """Cardápios estruturados da data (e refeição, se dada). Sem `chunks` explícito, lê `cardapio_semanal.json`."""
+    """Cardápios estruturados da data (e refeição, se dada).
+
+    Sem `chunks` explícito, lê `cardapio_semanal.json` ou, se a data for de outra semana,
+    o histórico em `dados/cardapios/` (#98)."""
     date.fromisoformat(data)  # valida o formato AAAA-MM-DD
     ref = normalizar_refeicao(refeicao) if refeicao else None
     if chunks is None:
-        dados, _ = ler_semana_json()
+        dados = ler_semana_da_data(date.fromisoformat(data))
         if dados:
             semanais = [
                 r for r in dados.get("refeicoes", [])
@@ -436,20 +439,44 @@ def estruturar_semana(resultado_coleta: dict, doc_id: str = "F99") -> dict:
     }
 
 
+def pasta_historico(caminho_semanal: Path | None = None) -> Path:
+    """Pasta do histórico de cardápios: `cardapios/`, ao lado de `cardapio_semanal.json` (#98)."""
+    return (caminho_semanal or config.CARDAPIO_SEMANAL_JSON).parent / "cardapios"
+
+
 def salvar_semana_json(
     resultado_coleta: dict,
     doc_id: str = "F99",
     destino: Path | None = None,
 ) -> Path:
-    """Valida cada refeição no schema e grava `cardapio_semanal.json` atomicamente."""
+    """Valida cada refeição no schema e grava `cardapio_semanal.json` atomicamente.
+
+    A mesma semana também é gravada em `cardapios/AAAA-MM-DD.json` (segunda-feira da
+    semana), que não é sobrescrito pelas semanas seguintes: é o histórico (#98). Se o RU
+    republicar o PDF da mesma semana, o arquivo dela é atualizado."""
     from .scraper import gravar_atomico
 
     alvo = destino or config.CARDAPIO_SEMANAL_JSON
     dados = estruturar_semana(resultado_coleta, doc_id=doc_id)
     for refeicao in dados["refeicoes"]:
         validar(refeicao)
-    gravar_atomico(alvo, json.dumps(dados, ensure_ascii=False, indent=2) + "\n")
+    conteudo = json.dumps(dados, ensure_ascii=False, indent=2) + "\n"
+    gravar_atomico(alvo, conteudo)
+    gravar_atomico(pasta_historico(alvo) / f"{dados['semana']['inicio']}.json", conteudo)
     return alvo
+
+
+def salvar_historico(resultado_coleta: dict, doc_id: str, caminho_semanal: Path | None = None) -> Path:
+    """Grava só `cardapios/AAAA-MM-DD.json`, sem tocar em `cardapio_semanal.json` nem no
+    catálogo: serve para recompor uma semana passada a partir do PDF oficial (#98)."""
+    from .scraper import gravar_atomico
+
+    dados = estruturar_semana(resultado_coleta, doc_id=doc_id)
+    for refeicao in dados["refeicoes"]:
+        validar(refeicao)
+    destino = pasta_historico(caminho_semanal) / f"{dados['semana']['inicio']}.json"
+    gravar_atomico(destino, json.dumps(dados, ensure_ascii=False, indent=2) + "\n")
+    return destino
 
 
 def ler_semana_json(caminho: Path | None = None) -> tuple[dict | None, str | None]:
@@ -476,6 +503,26 @@ def semana_contem_data(dados: dict, alvo: date) -> bool:
         return inicio <= alvo <= fim
     except Exception:
         return False
+
+
+def ler_semana_historico(alvo: date, caminho_semanal: Path | None = None) -> dict | None:
+    """Semana do histórico (`cardapios/*.json`) que contém `alvo`, ou None (#98)."""
+    pasta = pasta_historico(caminho_semanal)
+    if not pasta.is_dir():
+        return None
+    for arquivo in sorted(pasta.glob("*.json"), reverse=True):
+        dados, _ = ler_semana_json(arquivo)
+        if dados and semana_contem_data(dados, alvo):
+            return dados
+    return None
+
+
+def ler_semana_da_data(alvo: date, caminho_semanal: Path | None = None) -> dict | None:
+    """Semana que contém `alvo`: a corrente (`cardapio_semanal.json`) ou uma do histórico."""
+    dados, _ = ler_semana_json(caminho_semanal)
+    if dados and semana_contem_data(dados, alvo):
+        return dados
+    return ler_semana_historico(alvo, caminho_semanal)
 
 
 def carregar_semana_atual(
