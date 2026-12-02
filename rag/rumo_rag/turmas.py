@@ -12,13 +12,13 @@ from functools import lru_cache
 import json
 from pathlib import Path
 import re
-import unicodedata
 from typing import Any
 
 import jsonschema
 
 from . import config
 from .grafo_curricular import CODIGO, carregar_repositorio_grafos
+from .texto import normalizar_texto as _norm
 
 _SCHEMA_TURMAS = Path(__file__).resolve().parent / "coleta" / "schema_turmas.json"
 
@@ -61,13 +61,6 @@ _STOPWORDS_CONSULTA = re.compile(
     r"hoje|amanha|na\s+fcte|no\s+gama|da\s+fcte|em\s+20\d{2}(?:\.[12]|/[12])?)\b",
     re.I,
 )
-
-
-def _norm(texto: str) -> str:
-    sem_acento = "".join(
-        c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c)
-    )
-    return re.sub(r"\s+", " ", sem_acento).strip().lower()
 
 
 def _normalizar_turma(turma: str | int | None) -> str | None:

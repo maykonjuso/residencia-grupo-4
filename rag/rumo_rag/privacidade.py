@@ -10,7 +10,8 @@ from __future__ import annotations
 import io
 import re
 from typing import Any
-import unicodedata
+
+from .texto import DIAS_SEMANA, normalizar_texto as _normalizar_ascii
 
 CAMPOS_PERMITIDOS_DOCUMENTO: tuple[str, ...] = ("codigo", "turma", "horario", "sala")
 
@@ -64,14 +65,7 @@ MENSAGEM_SEM_DISCIPLINAS: str = (
     "(PDFs escaneados como imagem ainda não são suportados)."
 )
 
-_DIAS_SIGAA: dict[str, str] = {
-    "2": "segunda-feira",
-    "3": "terça-feira",
-    "4": "quarta-feira",
-    "5": "quinta-feira",
-    "6": "sexta-feira",
-    "7": "sábado",
-}
+_DIAS_SIGAA: dict[str, str] = {str(idx + 2): DIAS_SEMANA[idx] for idx in range(6)}
 _PRIORIDADE_DIA: dict[str, int] = {d: i for i, d in enumerate(_DIAS_SIGAA.values())}
 _ORDEM_TURNOS: dict[str, int] = {"M": 0, "T": 1, "N": 2}
 
@@ -142,12 +136,6 @@ _LIMITE_CAMPOS = {
 def _normalizar_small_caps(texto: str) -> str:
     """Recompõe palavras em caixa alta separadas após a inicial (ex.: ``T URMAS`` -> ``TURMAS``)."""
     return re.sub(r"\b([A-ZÀ-ÖØ-Ý]) ([A-ZÀ-ÖØ-Ý]{2,})\b", r"\1\2", texto or "")
-
-
-def _normalizar_ascii(texto: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", texto or "")
-    sem_acentos = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
-    return re.sub(r"\s+", " ", sem_acentos).strip().lower()
 
 
 def _limpar_espacos(valor: Any, limite: int = 80) -> str:
