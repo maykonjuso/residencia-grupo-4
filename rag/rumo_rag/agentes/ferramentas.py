@@ -1134,9 +1134,15 @@ def minha_agenda(dia: str | None = None, perfil: dict[str, Any] | None = None) -
 
 
 def _extrair_data_arg(pergunta: str, contexto: dict[str, Any]) -> str | None:
-    if contexto.get("data"):
-        return str(contexto["data"])
     q = _norm(pergunta)
+    if contexto.get("data"):
+        raw = str(contexto["data"]).strip()
+        if re.search(r"\bamanha\b", q):
+            try:
+                return (date.fromisoformat(raw) + timedelta(days=1)).isoformat()
+            except ValueError:
+                pass
+        return raw
     if m := re.search(r"\b(\d{4}-\d{2}-\d{2})\b", q):
         return m.group(1)
     if m := re.search(r"\b(\d{1,2}/\d{1,2}(?:/\d{4})?)\b", q):
