@@ -543,7 +543,7 @@ class Orquestrador:
             if ferramentas.extrair_chamada_fluxo(base) is not None:
                 return False, 0.0, [], round(time.monotonic() - t0, 3)
 
-        eh_composta, prob_composta = reescrita.classificar_composta(pergunta)
+        eh_composta, prob_composta = reescrita.classificar_composta(base)
         backend_decomp = (
             backend
             if backend in ("ollama", "hf", "openai")
@@ -555,7 +555,7 @@ class Orquestrador:
 
         itens_sub: list[dict[str, str]] = []
         if eh_composta:
-            itens_sub = reescrita.decompor_com_roteamento(pergunta, backend=backend_decomp)
+            itens_sub = reescrita.decompor_com_roteamento(base, backend=backend_decomp)
             if len(itens_sub) < 2 and len(partes_fallback) >= 2:
                 itens_sub = [{"pergunta": s, "eixo": ""} for s in partes_fallback]
                 eh_composta = True

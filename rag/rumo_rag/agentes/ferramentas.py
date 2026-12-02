@@ -9,27 +9,16 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
-import json
 from pathlib import Path
 import re
 import time
 from typing import Any
-import unicodedata
 
 from .. import calendario, config, geracao, minha_semana, privacidade
 from ..coleta import cardapio
-from ..grafo_curricular import carregar_grafo_f16, carregar_repositorio_grafos
+from ..grafo_curricular import carregar_repositorio_grafos
+from ..texto import DIAS_SEMANA as _DIAS_SEMANA, normalizar_texto as _norm
 from ..turmas import carregar_oferta_turmas
-
-_DIAS_SEMANA = (
-    "segunda-feira",
-    "terça-feira",
-    "quarta-feira",
-    "quinta-feira",
-    "sexta-feira",
-    "sábado",
-    "domingo",
-)
 
 _DIAS_CURTOS = {
     "segunda": "segunda-feira",
@@ -76,11 +65,6 @@ _EXCLUSAO_ALERGENICOS = (
     (re.compile(r"\b(?:sem|nao\s+contem|livre\s+de)\s+mel\b", re.I), "mel"),
     (re.compile(r"\b(?:sem|nao\s+contem|livre\s+de|alergi\w*\s+a)\s+oleaginosas?\b", re.I), "oleaginosa"),
 )
-
-
-def _norm(texto: str) -> str:
-    sem = unicodedata.normalize("NFKD", texto.casefold())
-    return " ".join("".join(c for c in sem if not unicodedata.combining(c)).split())
 
 
 @dataclass
@@ -390,6 +374,19 @@ def _carregar_cardapios(
                     "semana_local": semana_local,
                     "motivo": None,
                     "ultima_semana_publicada": semana_local,
+                }
+
+    if data_iso != "semana":
+        # semana anterior: vem do histórico em dados/cardapios/, nunca da RAG (#98)
+        dados_hist = cardapio.ler_semana_historico(date.fromisoformat(data_iso), caminho_alvo)
+        if dados_hist:
+            encontrados = _extrair(dados_hist)
+            if encontrados:
+                return encontrados, {
+                    "status": "historico",
+                    "semana_local": semana_local,
+                    "motivo": None,
+                    "ultima_semana_publicada": None,
                 }
 
     deve_atualizar = getattr(config, "CARDAPIO_AUTO_FETCH", True) if atualizar_se_ausente is None else atualizar_se_ausente
@@ -1214,9 +1211,15 @@ def minha_agenda(
 
 
 def _extrair_data_arg(pergunta: str, contexto: dict[str, Any]) -> str | None:
-    if contexto.get("data"):
-        return str(contexto["data"])
     q = _norm(pergunta)
+    if contexto.get("data"):
+        raw = str(contexto["data"]).strip()
+        if re.search(r"\bamanha\b", q):
+            try:
+                return (date.fromisoformat(raw) + timedelta(days=1)).isoformat()
+            except ValueError:
+                pass
+        return raw
     if m := re.search(r"\b(\d{4}-\d{2}-\d{2})\b", q):
         return m.group(1)
     if m := re.search(r"\b(\d{1,2}/\d{1,2}(?:/\d{4})?)\b", q):

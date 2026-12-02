@@ -39,6 +39,39 @@ def ingerir(args):
     print(f"ingestão concluída em {time.time() - t0:.0f}s")
 
 
+def _resposta_de_ferramenta(pergunta: str, resposta, mensagem, rotulo: str) -> dict:
+    """Converte a resposta de uma ferramenta estruturada de agente no formato da CLI."""
+    trechos = mensagem.contexto.get("trechos_recuperados", [])
+    trace_ferr = mensagem.contexto.get("ferramenta_chamada") or {}
+    return {
+        "pergunta": pergunta,
+        "subperguntas": [],
+        "resposta": resposta.conteudo,
+        "fontes_citadas": [
+            {"n": i, **fonte} for i, fonte in enumerate(resposta.fontes, start=1)
+        ],
+        "valores_sem_fonte": geracao.valores_sem_fonte(resposta.conteudo, trechos),
+        "sem_citacao": geracao.resposta_sem_citacao(resposta.conteudo, trechos),
+        "trechos_recuperados": [
+            {
+                chave: trecho.get(chave)
+                for chave in (
+                    "chunk_id", "doc_id", "titulo", "pagina", "secao",
+                    "similaridade", "url", "texto",
+                )
+            }
+            for trecho in trechos
+        ],
+        "tempo_decomposicao_s": 0.0,
+        "tempo_busca_s": mensagem.contexto.get("tempo_busca_s", 0.0),
+        "tempo_geracao_s": mensagem.contexto.get("tempo_geracao_s", 0.0),
+        "backend": rotulo,
+        "redigido_por_llm": trace_ferr.get("redigido_por_llm", False),
+        "ferramenta_chamada": trace_ferr,
+        "alertas": list(resposta.alertas),
+    }
+
+
 def responder(
     pergunta: str,
     backend: str,
@@ -82,34 +115,7 @@ def responder(
     )
     resposta_grafo = agentes.AgenteFluxo(k=k, modo=config.BUSCA).responder_grafo(mensagem_grafo)
     if resposta_grafo is not None:
-        trechos = mensagem_grafo.contexto.get("trechos_recuperados", [])
-        trace_ferr = mensagem_grafo.contexto.get("ferramenta_chamada") or {}
-        return {
-            "pergunta": pergunta,
-            "subperguntas": [],
-            "resposta": resposta_grafo.conteudo,
-            "fontes_citadas": [
-                {"n": i, **fonte} for i, fonte in enumerate(resposta_grafo.fontes, start=1)
-            ],
-            "valores_sem_fonte": geracao.valores_sem_fonte(resposta_grafo.conteudo, trechos),
-            "sem_citacao": geracao.resposta_sem_citacao(resposta_grafo.conteudo, trechos),
-            "trechos_recuperados": [
-                {
-                    chave: trecho.get(chave)
-                    for chave in (
-                        "chunk_id", "doc_id", "titulo", "pagina", "secao",
-                        "similaridade", "url", "texto",
-                    )
-                }
-                for trecho in trechos
-            ],
-            "tempo_decomposicao_s": 0.0,
-            "tempo_busca_s": mensagem_grafo.contexto.get("tempo_busca_s", 0.0),
-            "tempo_geracao_s": mensagem_grafo.contexto.get("tempo_geracao_s", 0.0),
-            "backend": "grafo",
-            "redigido_por_llm": trace_ferr.get("redigido_por_llm", False),
-            "ferramenta_chamada": trace_ferr,
-        }
+        return _resposta_de_ferramenta(pergunta, resposta_grafo, mensagem_grafo, "grafo")
     if sem_rag:
         t0 = time.time()
         resposta = geracao.gerar_sem_rag(pergunta, backend=backend)
@@ -127,6 +133,22 @@ def responder(
             "tempo_geracao_s": round(t1 - t0, 2),
             "backend": backend,
         }
+    if eixo in (None, "ru"):
+        # Cardápio não é indexado (vem de cardapio_semanal.json): sem isto, a CLI sem
+        # --agentes respondia "o que tem no almoço" com trechos que não são cardápio (#94).
+        ctx_ru = {"backend": backend}
+        if data:
+            ctx_ru["data"] = data
+        mensagem_ru = agentes.Mensagem(
+            remetente="CLI",
+            destinatario="Agente RU",
+            conteudo=pergunta,
+            contexto=ctx_ru,
+        )
+        resposta_ru = agentes.AgenteRU(k=k, modo=config.BUSCA).responder_ferramenta(mensagem_ru)
+        if resposta_ru is not None:
+            rotulo = (mensagem_ru.contexto.get("ferramenta_chamada") or {}).get("nome", "ferramenta_ru")
+            return _resposta_de_ferramenta(pergunta, resposta_ru, mensagem_ru, rotulo)
     t0 = time.time()
     if eixo in (None, "fluxo"):
         resp_cal = calendario.carregar_calendario().consultar_pergunta(pergunta)
@@ -195,6 +217,8 @@ def imprimir(r: dict, sem_rag: bool = False):
     print("Fontes citadas:")
     for f in r["fontes_citadas"]:
         print(f"  [{f['n']}] {f['doc_id']} · {f['titulo']} · p.{f['pagina']} · {f['url']}")
+    for alerta in r.get("alertas") or []:
+        print(f"\nℹ {alerta}")
     if r.get("sem_citacao"):
         print("\n⚠ ALERTA (RN-02): a resposta não cita nenhum trecho; trate como não verificada")
     if r.get("valores_sem_fonte"):

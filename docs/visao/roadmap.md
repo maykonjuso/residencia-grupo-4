@@ -8,8 +8,8 @@ A **Tabela 1** apresenta o cronograma oficial do Challenge 2 (deck *Challenge 2 
 | 2 | Base de conhecimento e recuperação | Primeiro mecanismo RAG | [Entrega 2](../entrega-2/index.md): 36 fontes, chunking, embeddings, ChromaDB, busca híbrida, demonstração com fontes | <span class="selo selo--verde">entregue</span> |
 | 3 | Comparação LLM × RAG | Respostas baseadas em evidências | [Entrega 3](../entrega-3/index.md): comparação com e sem RAG em 38 perguntas, fidelidade factual, estudo de ablação e reescrita multi-hop | <span class="selo selo--verde">entregue</span> |
 | 4 | Sistema multiagentes | Primeiro sistema multiagentes | [Entrega 4](../entrega-4/index.md): Agente RU, Agente Fluxo, Agente Validador, Sintetizador e Orquestrador | <span class="selo selo--verde">entregue</span> |
-| 5 | Multimodalidade | Agentes multimodais | [Entrega 5](../entrega-5/index.md): texto, PDF e ícones de alergênicos do cardápio; preparação LGPD e tratamento efêmero de documentos pessoais (`#59`) | <span class="selo selo--laranja">em andamento</span> |
-| 6 | Integração completa | Aplicação funcional | Portal único com o Grupo 09; atualização semanal automática do cardápio | <span class="selo selo--cinza">planejada</span> |
+| 5 | Multimodalidade | Agentes multimodais | [Entrega 5](../entrega-5/index.md): texto, PDF e ícones de alergênicos do cardápio; preparação LGPD e tratamento efêmero de documentos pessoais (`#59`) | <span class="selo selo--verde">entregue</span> |
+| 6 | Integração completa | Aplicação funcional | Portal único com o Grupo 09; atualização semanal automática do cardápio | <span class="selo selo--laranja">em andamento</span> |
 | 7 | Testes e refinamento | Relatório final + apresentação | Teste com estudantes, relatório e apresentação ao lado do Grupo 09 | <span class="selo selo--cinza">planejada</span> |
 
 <p class="legenda">Tabela 1. Roadmap do Challenge 2 e plano do Grupo 04.</p>
@@ -25,3 +25,4 @@ A **Tabela 1** apresenta o cronograma oficial do Challenge 2 (deck *Challenge 2 
     | 13/11/2026 | 1.2 | Atualização de status: Semana 3 como entregue e Semana 4 como próxima | Grupo 04 |
     | 16/11/2026 | 1.3 | Atualização de status: Semana 4 (Entrega 4) como entregue e Semana 5 como próxima | Grupo 04 |
     | 25/11/2026 | 1.4 | Atualização da Semana 5 (Entrega 5 · Multimodalidade e política LGPD de #59 em andamento) | Grupo 04 |
+    | 30/11/2026 | 1.5 | Atualização de status: Semana 5 (Entrega 5) como entregue e Semana 6 (Integração) em andamento | Grupo 04 |

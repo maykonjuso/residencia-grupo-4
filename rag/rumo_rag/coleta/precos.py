@@ -9,6 +9,8 @@ página e chunk_id, porque a resposta personalizada continua citando a fonte (RF
 """
 from __future__ import annotations
 
+import copy
+from functools import lru_cache
 import json
 import re
 from pathlib import Path
@@ -75,6 +77,13 @@ def estruturar(chunks: list[dict]) -> dict:
     return {"grupos": {g: grupos[g] for g in GRUPOS if g in grupos}, "avisos": avisos}
 
 
-def carregar(caminho: Path = config.CHUNKS) -> dict:
-    with open(caminho, encoding="utf-8") as f:
+@lru_cache(maxsize=4)
+def _carregar_cache(caminho_str: str, mtime_ns: int, tamanho: int) -> dict:
+    with open(caminho_str, encoding="utf-8") as f:
         return estruturar([c for c in map(json.loads, f) if c.get("doc_id") == DOC_PRECOS])
+
+
+def carregar(caminho: Path = config.CHUNKS) -> dict:
+    p = Path(caminho).resolve()
+    st = p.stat()
+    return copy.deepcopy(_carregar_cache(str(p), st.st_mtime_ns, st.st_size))

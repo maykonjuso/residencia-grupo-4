@@ -27,6 +27,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -34,10 +35,10 @@ from . import config, indice, minha_semana, privacidade
 from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas
 from .coleta import cardapio
 from .coleta import precos as tabela_precos
+from .texto import DIAS_SEMANA as DIAS
 from .turmas import carregar_oferta_turmas
 
 log = logging.getLogger("rumo.api")
-DIAS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 SEM_BASE = "Não encontrei essa informação nas fontes da base."
 AGENTES_ATIVOS = ("Agente RU", "Agente Fluxo", "Agente Validador", "Sintetizador")
 # Publicada na internet, a API gastaria a cota do LLM de quem chamasse. Com RUMO_API_TOKEN definido,
@@ -197,11 +198,13 @@ def raiz():
             "/saude",
             "/perguntar",
             "/calendario",
+            "/precos",
             "/cardapio",
             "/cardapio/atualizar",
             "/privacidade/documento",
             "/privacidade/extrair",
             "/minha-semana",
+            "/web",
         ],
     }
 
@@ -355,6 +358,21 @@ async def extrair_comprovante_matricula(request: Request):
             if len(buffer) > limite:
                 break
         return privacidade.processar_comprovante_em_memoria(bytes(buffer))
+    except ImportError:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "sucesso": False,
+                "recusado": True,
+                "motivo": "leitor_pdf_indisponivel",
+                "mensagem": "Leitor de PDF indisponível neste servidor; use o processamento no navegador.",
+                "tipo_documento": "desconhecido",
+                "disciplinas": [],
+                "campos_mantidos": list(privacidade.CAMPOS_PERMITIDOS_DOCUMENTO),
+                "persistido_em_servidor": False,
+                "enviado_llm_externo": False,
+            },
+        )
     except ValueError as exc:
         return {
             "sucesso": False,

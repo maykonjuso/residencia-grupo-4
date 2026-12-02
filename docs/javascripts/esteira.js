@@ -190,10 +190,10 @@
      ========================================================= */
   var INGESTAO = [
     {
-      nome: "Fontes oficiais", sub: "56 documentos", dur: 5200,
+      nome: "Fontes oficiais", sub: "57 documentos", dur: 5200,
       titulo: "1. Fontes oficiais entram no catálogo",
       texto: "Tudo começa pelos <b>57 documentos oficiais</b> da UnB: resoluções e preços do RU, cardápios semanais, PPCs, fluxogramas das engenharias, calendário acadêmico. Cada fonte é registrada com órgão, data, URL e eixo. O RUmo só responde com o que estiver aqui.",
-      numeros: [["56", "fontes"], ["3", "eixos"]],
+      numeros: [["57", "fontes"], ["3", "eixos"]],
       arquivo: "rag/catalogo.yaml",
       desenhar: function (p, d, ctx) {
         var g = el("div", "rm-est__docs");

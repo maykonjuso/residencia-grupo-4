@@ -1,0 +1,4062 @@
+{
+  "unidade": "gama",
+  "semana": {
+    "inicio": "2026-11-09",
+    "fim": "2026-11-15"
+  },
+  "atualizado_em": "2026-12-02T10:27:48",
+  "fonte": {
+    "doc_id": "F09",
+    "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf",
+    "pagina_listagem": "https://ru.unb.br/cardapio-gama/"
+  },
+  "alergenicos": {
+    "disponivel": true,
+    "legenda": [
+      {
+        "id": "cogumelo",
+        "nome": "Cogumelo"
+      },
+      {
+        "id": "leite",
+        "nome": "Leite e derivados"
+      },
+      {
+        "id": "mel",
+        "nome": "Mel"
+      },
+      {
+        "id": "pimenta",
+        "nome": "Pimenta"
+      },
+      {
+        "id": "soja",
+        "nome": "Soja"
+      },
+      {
+        "id": "gluten",
+        "nome": "Trigo/Glúten"
+      },
+      {
+        "id": "amendoim",
+        "nome": "Amendoim"
+      },
+      {
+        "id": "oleaginosa",
+        "nome": "Oleaginosa"
+      },
+      {
+        "id": "ovo",
+        "nome": "Ovo"
+      },
+      {
+        "id": "suino",
+        "nome": "Suíno"
+      }
+    ]
+  },
+  "refeicoes": [
+    {
+      "unidade": "gama",
+      "data": "2026-11-09",
+      "refeicao": "cafe",
+      "compartimentos": [
+        {
+          "slot": "bebida",
+          "titulo": "Bebida",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "leite-integral",
+              "nome": "Leite integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            },
+            {
+              "id": "bebida-de-soja",
+              "nome": "Bebida de soja",
+              "trilha": "todas",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "panificacao",
+          "titulo": "Panificação",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "pao-frances",
+              "nome": "Pão francês",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            },
+            {
+              "id": "pao-careca",
+              "nome": "Pão careca",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "extra",
+          "titulo": "Opção extra",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "mingau-de-aveia",
+              "nome": "Mingau de aveia",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "gordura",
+          "titulo": "Gordura",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "manteiga",
+              "nome": "Manteiga",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            },
+            {
+              "id": "creme-vegetal",
+              "nome": "creme vegetal",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "complemento",
+          "titulo": "Complemento",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "frango-desfiado",
+              "nome": "Frango desfiado",
+              "trilha": "padrao",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            },
+            {
+              "id": "ovos-mexidos",
+              "nome": "Ovos mexidos",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite",
+                "ovo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            },
+            {
+              "id": "requeijao-de-ervas",
+              "nome": "Requeijão de ervas",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "fruta",
+          "titulo": "Fruta",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "melancia",
+              "nome": "Melancia",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0001"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "achocolatado",
+        "açúcar",
+        "adoçante"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 1,
+        "chunk_id": "F09-0001",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": [
+        "F09-0001 · Panificação: separador solto no fim de 'Pão francês [Alergênicos: Trigo/Glúten] ou Pão careca [Alergênicos: Trigo/Glúten] ou' — alternativa vazia ignorada"
+      ]
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-10",
+      "refeicao": "cafe",
+      "compartimentos": [
+        {
+          "slot": "bebida",
+          "titulo": "Bebida",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "leite-integral",
+              "nome": "Leite integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            },
+            {
+              "id": "bebida-de-soja",
+              "nome": "Bebida de soja",
+              "trilha": "todas",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "panificacao",
+          "titulo": "Panificação",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "pao-frances",
+              "nome": "Pão francês",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            },
+            {
+              "id": "pao-careca",
+              "nome": "Pão careca",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            },
+            {
+              "id": "pao-integral",
+              "nome": "Pão integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "gordura",
+          "titulo": "Gordura",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "manteiga",
+              "nome": "Manteiga",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            },
+            {
+              "id": "creme-vegetal",
+              "nome": "creme vegetal",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "complemento",
+          "titulo": "Complemento",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "carne-bovina-moida",
+              "nome": "Carne bovina moída",
+              "trilha": "padrao",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            },
+            {
+              "id": "queijo-mucarela",
+              "nome": "Queijo muçarela",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            },
+            {
+              "id": "pasta-de-ervilha-com-manjericao",
+              "nome": "Pasta de ervilha com manjericão",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "fruta",
+          "titulo": "Fruta",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "maca",
+              "nome": "Maçã",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0002"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "achocolatado",
+        "açúcar",
+        "adoçante"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 1,
+        "chunk_id": "F09-0002",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-11",
+      "refeicao": "cafe",
+      "compartimentos": [
+        {
+          "slot": "bebida",
+          "titulo": "Bebida",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "leite-integral",
+              "nome": "Leite integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            },
+            {
+              "id": "bebida-de-soja",
+              "nome": "Bebida de soja",
+              "trilha": "todas",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "panificacao",
+          "titulo": "Panificação",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "pao-frances",
+              "nome": "Pão francês",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            },
+            {
+              "id": "pao-careca",
+              "nome": "Pão careca",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            },
+            {
+              "id": "pao-integral",
+              "nome": "Pão integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "gordura",
+          "titulo": "Gordura",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "manteiga",
+              "nome": "Manteiga",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            },
+            {
+              "id": "creme-vegetal",
+              "nome": "creme vegetal",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "complemento",
+          "titulo": "Complemento",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "presunto",
+              "nome": "Presunto",
+              "trilha": "padrao",
+              "alergenicos": [
+                "suino"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            },
+            {
+              "id": "queijo-minas",
+              "nome": "Queijo minas",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            },
+            {
+              "id": "guacamole",
+              "nome": "Guacamole",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "fruta",
+          "titulo": "Fruta",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "abacaxi",
+              "nome": "Abacaxi",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0003"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "achocolatado",
+        "açúcar",
+        "adoçante"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 1,
+        "chunk_id": "F09-0003",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-12",
+      "refeicao": "cafe",
+      "compartimentos": [
+        {
+          "slot": "bebida",
+          "titulo": "Bebida",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "leite-integral",
+              "nome": "Leite integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            },
+            {
+              "id": "bebida-de-soja",
+              "nome": "Bebida de soja",
+              "trilha": "todas",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "panificacao",
+          "titulo": "Panificação",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "pao-frances",
+              "nome": "Pão francês",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            },
+            {
+              "id": "pao-careca",
+              "nome": "Pão careca",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "extra",
+          "titulo": "Opção extra",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "cuscuz-de-milho",
+              "nome": "Cuscuz de milho",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "gordura",
+          "titulo": "Gordura",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "manteiga",
+              "nome": "Manteiga",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            },
+            {
+              "id": "creme-vegetal",
+              "nome": "creme vegetal",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "complemento",
+          "titulo": "Complemento",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "carne-bovina-desfiada",
+              "nome": "Carne bovina desfiada",
+              "trilha": "padrao",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            },
+            {
+              "id": "creme-de-ricota-com-azeitona",
+              "nome": "Creme de ricota com azeitona",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            },
+            {
+              "id": "amendotela",
+              "nome": "Amendotela",
+              "trilha": "vegano",
+              "alergenicos": [
+                "amendoim"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "fruta",
+          "titulo": "Fruta",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "melao",
+              "nome": "Melão",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0004"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "achocolatado",
+        "açúcar",
+        "adoçante"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 1,
+        "chunk_id": "F09-0004",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": [
+        "F09-0004 · Panificação: separador solto no fim de 'Pão francês [Alergênicos: Trigo/Glúten] ou Pão careca [Alergênicos: Trigo/Glúten] ou' — alternativa vazia ignorada"
+      ]
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-13",
+      "refeicao": "cafe",
+      "compartimentos": [
+        {
+          "slot": "bebida",
+          "titulo": "Bebida",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "leite-integral",
+              "nome": "Leite integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            },
+            {
+              "id": "bebida-de-soja",
+              "nome": "Bebida de soja",
+              "trilha": "todas",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "panificacao",
+          "titulo": "Panificação",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "pao-frances",
+              "nome": "Pão francês",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            },
+            {
+              "id": "pao-careca",
+              "nome": "Pão careca",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            },
+            {
+              "id": "pao-integral",
+              "nome": "Pão integral",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "gordura",
+          "titulo": "Gordura",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "manteiga",
+              "nome": "Manteiga",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            },
+            {
+              "id": "creme-vegetal",
+              "nome": "creme vegetal",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "complemento",
+          "titulo": "Complemento",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "queijo-minas",
+              "nome": "Queijo minas",
+              "trilha": "padrao",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            },
+            {
+              "id": "bebida-lactea",
+              "nome": "Bebida láctea",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            },
+            {
+              "id": "pasta-de-feijao-branco-com-salsinha-e-oregano",
+              "nome": "Pasta de feijão branco com salsinha e orégano",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "fruta",
+          "titulo": "Fruta",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "salada-de-frutas",
+              "nome": "Salada de frutas",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 1,
+                "chunk_id": "F09-0005"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "achocolatado",
+        "açúcar",
+        "adoçante"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 1,
+        "chunk_id": "F09-0005",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-09",
+      "refeicao": "almoco",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "alface-roxa",
+              "nome": "Alface roxa",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            },
+            {
+              "id": "caponata-de-berinjela",
+              "nome": "Caponata de berinjela",
+              "trilha": "todas",
+              "alergenicos": [
+                "cogumelo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "salsa",
+              "nome": "Salsa",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "carne-ao-molho-de-vinho",
+              "nome": "Carne ao molho de vinho",
+              "trilha": "padrao",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            },
+            {
+              "id": "berinjela-recheada-com-quinoa-gratinada",
+              "nome": "Berinjela recheada com quinoa gratinada",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            },
+            {
+              "id": "soja-refogada-com-legumes",
+              "nome": "Soja refogada com legumes",
+              "trilha": "vegano",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "guarnicao",
+          "titulo": "Guarnição",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "abobora-assada",
+              "nome": "Abóbora assada",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-carioca",
+              "nome": "Feijão carioca",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "laranja",
+              "nome": "Laranja",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "guarana",
+              "nome": "Guaraná",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0006"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 2,
+        "chunk_id": "F09-0006",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-10",
+      "refeicao": "almoco",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "acelga",
+              "nome": "Acelga",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            },
+            {
+              "id": "tomate",
+              "nome": "Tomate",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "chimichurri",
+              "nome": "Chimichurri",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "lasanha-de-frango",
+              "nome": "Lasanha de frango",
+              "trilha": "padrao",
+              "alergenicos": [
+                "gluten",
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            },
+            {
+              "id": "bolinho-de-milho-com-soja-gratinado",
+              "nome": "Bolinho de milho com soja gratinado",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite",
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            },
+            {
+              "id": "yakissoba",
+              "nome": "Yakissoba",
+              "trilha": "vegano",
+              "alergenicos": [
+                "amendoim",
+                "soja",
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "guarnicao",
+          "titulo": "Guarnição",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "chuchu-com-vagem",
+              "nome": "Chuchu com vagem",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-preto",
+              "nome": "Feijão preto",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "mix-de-doces",
+              "nome": "Mix de doces",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite",
+                "amendoim"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            },
+            {
+              "id": "frutas",
+              "nome": "Frutas",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "laranja",
+              "nome": "Laranja",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0007"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 2,
+        "chunk_id": "F09-0007",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-11",
+      "refeicao": "almoco",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "alface-com-mostarda",
+              "nome": "Alface com mostarda",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            },
+            {
+              "id": "beterraba-cozida",
+              "nome": "Beterraba cozida",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "manjericao",
+              "nome": "Manjericão",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            },
+            {
+              "id": "limao",
+              "nome": "Limão",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "suino-ao-molho-de-bacon",
+              "nome": "Suíno ao molho de bacon",
+              "trilha": "padrao",
+              "alergenicos": [
+                "suino",
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            },
+            {
+              "id": "omelete-de-forno-com-manjericao-e-queijo-gratinada",
+              "nome": "Omelete de forno com manjericao e queijo gratinada",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite",
+                "ovo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            },
+            {
+              "id": "abobrinha-recheada-com-lentilha-ao-sugo",
+              "nome": "Abobrinha recheada com lentilha ao sugo",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "guarnicao",
+          "titulo": "Guarnição",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "mix-de-batatas-assadas",
+              "nome": "Mix de batatas assadas",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-carioca",
+              "nome": "Feijão carioca",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "banana",
+              "nome": "Banana",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "maracuja",
+              "nome": "Maracujá",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0008"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 2,
+        "chunk_id": "F09-0008",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-12",
+      "refeicao": "almoco",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "mix-de-folhas",
+              "nome": "Mix de folhas",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            },
+            {
+              "id": "tomate-cebola-e-pimentao-em-cubos",
+              "nome": "Tomate, cebola e pimentão em cubos",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "gengibre",
+              "nome": "Gengibre",
+              "trilha": "todas",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "silveirinha-de-carne",
+              "nome": "Silveirinha de carne",
+              "trilha": "padrao",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            },
+            {
+              "id": "sufle-de-batata",
+              "nome": "Suflê de batata",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite",
+                "gluten",
+                "ovo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            },
+            {
+              "id": "quinoa-com-legumes-refogados",
+              "nome": "Quinoa com legumes refogados",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "guarnicao",
+          "titulo": "Guarnição",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "macarrao-parafuso-temperado",
+              "nome": "Macarrão parafuso temperado",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-preto",
+              "nome": "Feijão preto",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "maca",
+              "nome": "Maçã",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "uva",
+              "nome": "Uva",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0009"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 2,
+        "chunk_id": "F09-0009",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-13",
+      "refeicao": "almoco",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "repolho-branco-com-passas",
+              "nome": "Repolho branco com passas",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            },
+            {
+              "id": "cenoura-ralada",
+              "nome": "Cenoura ralada",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "hortela",
+              "nome": "Hortelã",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            },
+            {
+              "id": "limao",
+              "nome": "Limão",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "peixe-ao-molho-de-mostarda",
+              "nome": "Peixe ao molho de mostarda",
+              "trilha": "padrao",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            },
+            {
+              "id": "ovos-assados-ao-sugo",
+              "nome": "Ovos assados ao sugo",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "ovo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            },
+            {
+              "id": "refogado-de-grao-de-bico",
+              "nome": "Refogado de grão de bico",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "guarnicao",
+          "titulo": "Guarnição",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "abobrinha-refogada",
+              "nome": "Abobrinha refogada",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-carioca",
+              "nome": "Feijão carioca",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "melancia",
+              "nome": "Melancia",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "morango",
+              "nome": "Morango",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 2,
+                "chunk_id": "F09-0010"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 2,
+        "chunk_id": "F09-0010",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-09",
+      "refeicao": "jantar",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "alface-lisa-com-agriao",
+              "nome": "Alface lisa com agrião",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            },
+            {
+              "id": "tabule",
+              "nome": "Tabule",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "rose",
+              "nome": "Rosé",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite",
+                "ovo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            },
+            {
+              "id": "limao",
+              "nome": "Limão",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "suino-ao-molho-barbecue-de-figo",
+              "nome": "Suíno ao molho barbecue de figo",
+              "trilha": "padrao",
+              "alergenicos": [
+                "suino",
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            },
+            {
+              "id": "ovos-mexidos-com-gergelim",
+              "nome": "Ovos mexidos com gergelim",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "ovo",
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            },
+            {
+              "id": "refogado-de-lentilha",
+              "nome": "Refogado de lentilha",
+              "trilha": "vegano",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sopa",
+          "titulo": "Sopa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "creme-de-cenoura-com-gengibre",
+              "nome": "Creme de cenoura com gengibre",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "torrada",
+          "titulo": "Torrada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "torrada",
+              "nome": "Torrada",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-carioca",
+              "nome": "Feijão carioca",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "banana",
+              "nome": "Banana",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "guarana",
+              "nome": "Guaraná",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0011"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 3,
+        "chunk_id": "F09-0011",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-10",
+      "refeicao": "jantar",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "chicoria",
+              "nome": "Chicória",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            },
+            {
+              "id": "sunomono",
+              "nome": "Sunomono",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "chipotle",
+              "nome": "Chipotle",
+              "trilha": "todas",
+              "alergenicos": [
+                "pimenta"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "carne-de-sol-trinchada-com-cebola-roxa",
+              "nome": "Carne de sol trinchada com cebola roxa",
+              "trilha": "padrao",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            },
+            {
+              "id": "bife-de-soja-ao-sugo-gratinado",
+              "nome": "Bife de soja ao sugo gratinado",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "soja",
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            },
+            {
+              "id": "caruru-de-grao-de-bico",
+              "nome": "Caruru de grão de bico",
+              "trilha": "vegano",
+              "alergenicos": [
+                "amendoim"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sopa",
+          "titulo": "Sopa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "caldo-verde",
+              "nome": "Caldo verde",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "torrada",
+          "titulo": "Torrada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "torrada",
+              "nome": "Torrada",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-preto",
+              "nome": "Feijão preto",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "melao",
+              "nome": "Melão",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "laranja",
+              "nome": "Laranja",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0012"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 3,
+        "chunk_id": "F09-0012",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-11",
+      "refeicao": "jantar",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "repolho-roxo",
+              "nome": "Repolho roxo",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            },
+            {
+              "id": "abobora-ralada",
+              "nome": "Abóbora ralada",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "alho-e-limao",
+              "nome": "Alho e limão",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "strogonoff-de-frango",
+              "nome": "Strogonoff de frango",
+              "trilha": "padrao",
+              "alergenicos": [
+                "leite",
+                "gluten",
+                "cogumelo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            },
+            {
+              "id": "risoto-de-espinafre-com-queijo",
+              "nome": "Risoto de espinafre com queijo",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            },
+            {
+              "id": "strogonoff-vegetariano",
+              "nome": "Strogonoff vegetariano",
+              "trilha": "vegano",
+              "alergenicos": [
+                "soja",
+                "cogumelo"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sopa",
+          "titulo": "Sopa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "sopa-canjiquinha",
+              "nome": "Sopa canjiquinha",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "torrada",
+          "titulo": "Torrada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "torrada",
+              "nome": "Torrada",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-carioca",
+              "nome": "Feijão carioca",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "melancia",
+              "nome": "Melancia",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "maracuja",
+              "nome": "Maracujá",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0013"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 3,
+        "chunk_id": "F09-0013",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-12",
+      "refeicao": "jantar",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "alface-crespa-com-laranja",
+              "nome": "Alface crespa com laranja",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            },
+            {
+              "id": "cenoura-ralada",
+              "nome": "Cenoura ralada",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "ervas-finas",
+              "nome": "Ervas finas",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "isca-de-carne-ao-molho-escuro",
+              "nome": "Isca de carne ao molho escuro",
+              "trilha": "padrao",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            },
+            {
+              "id": "tomate-recheadocom-homus-de-ervilha-gratinado",
+              "nome": "Tomate recheadocom homus de ervilha gratinado",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            },
+            {
+              "id": "moqueca-de-vegetais-com-ervilha-palmito-e-castanhas",
+              "nome": "Moqueca de vegetais com ervilha, palmito e castanhas",
+              "trilha": "vegano",
+              "alergenicos": [
+                "oleaginosa"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sopa",
+          "titulo": "Sopa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "creme-de-cebola-caramelizada",
+              "nome": "Creme de cebola caramelizada",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "torrada",
+          "titulo": "Torrada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "torrada",
+              "nome": "Torrada",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-preto",
+              "nome": "Feijão preto",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "mix-de-doces",
+              "nome": "Mix de doces",
+              "trilha": "todas",
+              "alergenicos": [
+                "leite",
+                "amendoim"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            },
+            {
+              "id": "fruta",
+              "nome": "Fruta",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "uva",
+              "nome": "Uva",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0014"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 3,
+        "chunk_id": "F09-0014",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    },
+    {
+      "unidade": "gama",
+      "data": "2026-11-13",
+      "refeicao": "jantar",
+      "compartimentos": [
+        {
+          "slot": "salada",
+          "titulo": "Salada",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "hakussai",
+              "nome": "Hakussai",
+              "trilha": "todas",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            },
+            {
+              "id": "tomate",
+              "nome": "Tomate",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "molho",
+          "titulo": "Molho para salada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "salsa",
+              "nome": "Salsa",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "principal",
+          "titulo": "Prato principal",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "coxa-e-sobrecoxa-ao-molho-barbecue",
+              "nome": "Coxa e sobrecoxa ao molho barbecue",
+              "trilha": "padrao",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            },
+            {
+              "id": "lasanha-de-brocolis",
+              "nome": "Lasanha de brócolis",
+              "trilha": "ovolacto",
+              "alergenicos": [
+                "gluten",
+                "leite"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            },
+            {
+              "id": "guisado-de-legumes-com-graos-de-soja-ao-leite-de-coco",
+              "nome": "Guisado de legumes com grãos de soja ao leite de coco",
+              "trilha": "vegano",
+              "alergenicos": [
+                "soja"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sopa",
+          "titulo": "Sopa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "creme-de-legumes",
+              "nome": "Creme de legumes",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "torrada",
+          "titulo": "Torrada",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "torrada",
+              "nome": "Torrada",
+              "trilha": "todas",
+              "alergenicos": [
+                "gluten"
+              ],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "arroz",
+          "titulo": "Arroz",
+          "max": 2,
+          "opcoes": [
+            {
+              "id": "arroz-branco",
+              "nome": "Arroz branco",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            },
+            {
+              "id": "arroz-integral",
+              "nome": "Arroz integral",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "feijao",
+          "titulo": "Feijão",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "feijao-carioca",
+              "nome": "Feijão carioca",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "sobremesa",
+          "titulo": "Sobremesa",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "laranja",
+              "nome": "Laranja",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        },
+        {
+          "slot": "bebida",
+          "titulo": "Refresco",
+          "max": 1,
+          "opcoes": [
+            {
+              "id": "morango",
+              "nome": "Morango",
+              "trilha": "todas",
+              "alergenicos": [],
+              "fonte": {
+                "doc_id": "F09",
+                "pagina": 3,
+                "chunk_id": "F09-0015"
+              }
+            }
+          ]
+        }
+      ],
+      "mesa_apoio": [
+        "água",
+        "farinha",
+        "molho de pimenta",
+        "vinagre",
+        "azeite",
+        "sal"
+      ],
+      "alergenicos": {
+        "disponivel": true,
+        "legenda": [
+          {
+            "id": "cogumelo",
+            "nome": "Cogumelo"
+          },
+          {
+            "id": "leite",
+            "nome": "Leite e derivados"
+          },
+          {
+            "id": "mel",
+            "nome": "Mel"
+          },
+          {
+            "id": "pimenta",
+            "nome": "Pimenta"
+          },
+          {
+            "id": "soja",
+            "nome": "Soja"
+          },
+          {
+            "id": "gluten",
+            "nome": "Trigo/Glúten"
+          },
+          {
+            "id": "amendoim",
+            "nome": "Amendoim"
+          },
+          {
+            "id": "oleaginosa",
+            "nome": "Oleaginosa"
+          },
+          {
+            "id": "ovo",
+            "nome": "Ovo"
+          },
+          {
+            "id": "suino",
+            "nome": "Suíno"
+          }
+        ],
+        "observacao": ""
+      },
+      "fonte": {
+        "doc_id": "F09",
+        "pagina": 3,
+        "chunk_id": "F09-0015",
+        "url": "https://ru.unb.br/wp-content/uploads/2026/11/Gama-Semana-04-09-11-a-15-11.pdf"
+      },
+      "avisos": []
+    }
+  ]
+}
