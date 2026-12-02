@@ -29,7 +29,6 @@ import http.cookiejar
 import os
 import re
 import time
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -37,6 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import config
+from ..texto import sem_acentos as _sem_acento
 
 try:
     import certifi
@@ -73,10 +73,6 @@ def _texto(fragmento: str) -> str:
     sem_tags = re.sub(r"<script\b.*?</script>", " ", sem_tags, flags=re.I | re.S)
     sem_tags = re.sub(r"<[^>]+>", " ", sem_tags)
     return re.sub(r"[ \t\r\f\v]+", " ", html.unescape(sem_tags)).strip()
-
-
-def _sem_acento(texto: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn").lower()
 
 
 _MINUSCULAS = {"a", "à", "ao", "aos", "as", "às", "com", "da", "das", "de", "do", "dos", "e", "em",

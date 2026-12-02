@@ -137,6 +137,8 @@ def gerar_com_instrucoes(
     if not trechos:                     # RN-03: sem trecho recuperado, nem chama o LLM
         return RECUSA
     msgs = montar_mensagens(pergunta, trechos, instrucoes=instrucoes)
+def _despachar_llm(msgs: list[dict], backend: str) -> str | None:
+    """Despacha mensagens para o backend generativo configurado ou retorna None em modo extrativo."""
     if backend == "auto":
         backend = config.BACKEND
     if backend == "hf":
@@ -145,6 +147,22 @@ def gerar_com_instrucoes(
         return _gerar_ollama(msgs)
     if backend == "openai":
         return _gerar_openai(msgs)
+    return None
+
+
+def gerar_com_instrucoes(
+    pergunta: str,
+    trechos: list[dict],
+    instrucoes: str = INSTRUCOES,
+    backend: str = config.BACKEND,
+) -> str:
+    """Versão parametrizável da geração para permitir prompts dedicados por agente."""
+    if not trechos:
+        return RECUSA
+    msgs = montar_mensagens(pergunta, trechos, instrucoes=instrucoes)
+    resposta = _despachar_llm(msgs, backend)
+    if resposta is not None:
+        return resposta
     return _gerar_extrativo(pergunta, trechos)
 
 
@@ -155,14 +173,9 @@ def gerar(pergunta: str, trechos: list[dict], backend: str = config.BACKEND) -> 
 def gerar_sem_rag(pergunta: str, backend: str = config.BACKEND) -> str:
     """Gera resposta com LLM puro (Sem RAG), sem contexto documental ou busca vetorial."""
     msgs = montar_mensagens_sem_rag(pergunta)
-    if backend == "auto":
-        backend = config.BACKEND
-    if backend == "hf":
-        return _gerar_hf(msgs)
-    if backend == "ollama":
-        return _gerar_ollama(msgs)
-    if backend == "openai":
-        return _gerar_openai(msgs)
+    resposta = _despachar_llm(msgs, backend)
+    if resposta is not None:
+        return resposta
     return "Modo sem RAG requer backend de LLM (hf, ollama ou openai)."
 
 

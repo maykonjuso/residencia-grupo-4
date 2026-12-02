@@ -75,7 +75,7 @@ outras estão em componentes de outras pessoas.
 | RN-03 | A busca sempre devolve *k* trechos, porque não há limiar mínimo de relevância. O atalho "sem trechos, recusa" só dispara com índice vazio; na prática a recusa depende de o LLM obedecer à regra 3 do prompt, como aconteceu em D7 | Limiar de relevância calibrado com perguntas sem resposta na base, antes de chamar o LLM | Recuperação, com a Avaliação (#18) |
 | RN-01 | A data de coleta só existe no catálogo (campo `coleta`). Não chega ao chunk nem à citação: o campo `data` do chunk é a data do documento. Para cardápio isso importa (risco R02) | Levar a data de coleta para o metadado do chunk e mostrá-la na citação | Base de conhecimento |
 | RN-01 | F36 (Regimento Interno da FCTE) está com URL `http://` | Trocar por `https://` e rodar a ingestão de novo | Base de conhecimento |
-| RN-04 | O cliente do Chroma é criado sem desligar a telemetria. Na versão instalada (1.5.9) o envio já vem desativado no pacote e os eventos não levam texto, mas o `requirements.txt` aceita qualquer `chromadb>=1.0`, e só o `demo_offline.sh` desliga por variável de ambiente | Passar `Settings(anonymized_telemetry=False)` em `indice.colecao` | Recuperação |
+| RN-04 | O cliente do Chroma era criado sem desligar a telemetria, dependendo da variável de ambiente do shell | **Resolvido:** `Settings(anonymized_telemetry=False)` explícito em `indice.colecao` | Recuperação |
 | RN-04 | A primeira execução baixa os pesos dos modelos do Hugging Face. Nenhuma pergunta sai, mas a máquina acessa a internet | Registrar em [Como executar](../entrega-2/como-executar.md) que, depois do primeiro download, `HF_HUB_OFFLINE=1` deixa tudo local | GitPage |
 | RN-02 | Nada acusava uma resposta sem citação | **Resolvido aqui:** `resposta_sem_citacao` e o alerta na linha de comando | Geração |
 
@@ -113,3 +113,4 @@ no mesmo PR. Regra que muda só no código volta a ser regra não escrita.
     | 11/11/2026 | 1.0 | Formaliza RN-01 a RN-05, liga cada regra ao código e aos testes, registra as lacunas e a candidata RN-06 (issue #9) | Kyara Esteves |
     | 25/11/2026 | 1.1 | Vincula RN-05 à política bloqueante de tratamento efêmero de documentos pessoais (#59 / Entrega 5) | Grupo 04 |
     | 26/11/2026 | 1.2 | RN-05 passa a permitir só as consultas públicas do SIGAA (turmas e componentes), sem nome de docente (#52, #56) | Maykon Soares |
+    | 02/12/2026 | 1.3 | Marca como resolvida a lacuna da telemetria do ChromaDB (RN-04) via `Settings(anonymized_telemetry=False)` em `indice.colecao` | Grupo 04 |

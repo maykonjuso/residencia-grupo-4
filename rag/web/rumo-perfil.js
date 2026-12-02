@@ -33,7 +33,7 @@ const REFEICAO_NOME = { cafe: "Café da manhã", almoco: "Almoço", jantar: "Jan
 export function validarDisciplina(item) {
   if (!item || typeof item !== "object") return null;
   const codigo = String(item.codigo || "").trim().toUpperCase();
-  if (!/^[A-Z]{3,4}\d{4}$/.test(codigo)) return null;
+  if (!/^[A-Z]{2,6}\d{3,4}[A-Z]?$/.test(codigo)) return null;
   const turma = String(item.turma || "").trim().slice(0, 10);
   const horario = String(item.horario || "").trim().slice(0, 60);
   const sala = String(item.sala || "").trim().slice(0, 80);
