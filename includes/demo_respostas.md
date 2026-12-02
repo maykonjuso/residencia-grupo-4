@@ -102,11 +102,12 @@ $ python -m rumo_rag perguntar "Quais disciplinas preciso ter feito antes de cur
 | 4 | `F15-0000` | Engenharia de Software — matriz curricular e créditos (página do curso) | 1 |  | 0.609 |
 | 5 | `F15-0001` | Engenharia de Software — matriz curricular e créditos (página do curso) | 1 |  | 0.601 |
 
-!!! quote "Resposta gerada (ollama)"
-    Para cursar Testes de Software, é necessário ter cursado Métodos de Desenvolvimento de Software. [2]
+!!! quote "Resposta gerada (Qwen2.5-7B-Instruct · 4 bits · local)"
+    Para cursar Testes de Software (FGA0314), o pré-requisito alternativo (OU) é Métodos de Desenvolvimento de Software (MDS) (FGA0312) ou Requisitos de Software (FGA0313) [1][2].
 
 **Fontes citadas na resposta:**
 
+- [1] **F16** · [Fluxograma de Engenharia de Software (235 créditos) — transcrição](https://software.unb.br/wp-content/uploads/2026/02/grade_curricular_esw.jpg) · p. 1 · coletado em 2026-11-06 · chunk `F16-0012`
 - [2] **F16** · [Fluxograma de Engenharia de Software (235 créditos) — transcrição](https://software.unb.br/wp-content/uploads/2026/02/grade_curricular_esw.jpg) · p. 1 · coletado em 2026-11-06 · chunk `F16-0011`
 
 <span class="selo selo--verde">verificador: todos os valores da resposta estão nas fontes</span>

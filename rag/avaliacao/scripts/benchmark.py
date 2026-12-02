@@ -14,15 +14,15 @@ from typing import Any
 
 # Suporte flexível a imports tanto como pacote quanto script direto
 try:
-    from ...rumo_rag import config, geracao, indice, reescrita
+    from ...rumo_rag import config, geracao, indice
 except ImportError:
     _RAIZ_RAG = Path(__file__).resolve().parents[2]
     if str(_RAIZ_RAG) not in sys.path:
         sys.path.insert(0, str(_RAIZ_RAG))
     try:
-        from rag.rumo_rag import config, geracao, indice, reescrita
+        from rag.rumo_rag import config, geracao, indice
     except ImportError:
-        from rumo_rag import config, geracao, indice, reescrita
+        from rumo_rag import config, geracao, indice
 
 # R3: Lista de termos/chaves estritamente proibidos em estruturas de resultado do benchmark
 TERMOS_PROIBIDOS_LATENCIA = (

@@ -209,6 +209,24 @@ class Sintetizador(Agente):
             "- Remova ou recuse qualquer valor, preço, data, horário ou código que não conste literalmente nos trechos."
         )
 
+        from . import ferramentas
+
+        backend_efetivo = config.BACKEND if backend == "auto" else backend
+        tem_dado_pessoal = any(
+            str(t.get("doc_id") or "").upper() == "PERFIL" for t in trechos
+        ) or bool(
+            (item.ferramenta_chamada or {}).get("nome") in ferramentas.FERRAMENTAS_DADOS_PESSOAIS
+        )
+        if tem_dado_pessoal and backend_efetivo in ferramentas.BACKENDS_LLM_EXTERNOS:
+            item.resposta = geracao.RECUSA
+            item.fontes_citadas = []
+            evento["acao"] = "bloqueado_llm_externo_perfil"
+            evento["motivos_reprovacao"] = [
+                *evento.get("motivos_reprovacao", []),
+                "Dados do perfil do estudante não são enviados a LLM externo.",
+            ]
+            return item, evento
+
         nova_resp = geracao.gerar_com_instrucoes(
             item.subpergunta,
             trechos,
@@ -526,7 +544,7 @@ class Orquestrador:
             if ferramentas.extrair_chamada_fluxo(base) is not None:
                 return False, 0.0, [], round(time.monotonic() - t0, 3)
 
-        eh_composta, prob_composta = reescrita.classificar_composta(pergunta)
+        eh_composta, prob_composta = reescrita.classificar_composta(base)
         backend_decomp = (
             backend
             if backend in ("ollama", "hf", "openai")
@@ -538,7 +556,7 @@ class Orquestrador:
 
         itens_sub: list[dict[str, str]] = []
         if eh_composta:
-            itens_sub = reescrita.decompor_com_roteamento(pergunta, backend=backend_decomp)
+            itens_sub = reescrita.decompor_com_roteamento(base, backend=backend_decomp)
             if len(itens_sub) < 2 and len(partes_fallback) >= 2:
                 itens_sub = [{"pergunta": s, "eixo": ""} for s in partes_fallback]
                 eh_composta = True

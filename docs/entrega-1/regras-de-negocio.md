@@ -76,7 +76,7 @@ vinculado antes do merge.
 | RN-03 | A busca não tinha limiar mínimo de relevância | Recusa determinística para consultas fora da base | **Resolvida na #93** | Recuperação, com a Avaliação (#18) |
 | RN-01 | A data de coleta só existia no catálogo; não chegava ao chunk nem à citação. O campo `data` é a data do documento | Propagar `coleta` para chunk, Chroma e citações | **Implementada na branch da #101; PR pendente** | Base de conhecimento |
 | RN-01 | F36 (Regimento Interno da FCTE) estava com URL `http://` | Trocar para `https://` e reingerir os chunks | **Implementada na branch da #101; PR pendente** | Base de conhecimento |
-| RN-04 | O cliente do Chroma não desligava a telemetria explicitamente | Criar o cliente com `Settings(anonymized_telemetry=False)` | **Implementada na branch da #101; PR pendente** | Recuperação |
+| RN-04 | O cliente do Chroma não desligava a telemetria explicitamente | Criar o cliente com `Settings(anonymized_telemetry=False)` em `indice.colecao` | **Resolvida (confirmada na #101)** | Recuperação |
 | RN-04 | A documentação não explicava como impedir acesso ao Hugging Face depois do download dos modelos | Documentar `HF_HUB_OFFLINE=1` e seus limites | **Implementada na branch da #101; PR pendente** | GitPage |
 | RN-02 | Nada acusava uma resposta sem citação | `resposta_sem_citacao` e alerta na linha de comando | **Resolvida anteriormente** | Geração |
 
@@ -114,4 +114,5 @@ no mesmo PR. Regra que muda só no código volta a ser regra não escrita.
     | 11/11/2026 | 1.0 | Formaliza RN-01 a RN-05, liga cada regra ao código e aos testes, registra as lacunas e a candidata RN-06 (issue #9) | Kyara Esteves |
     | 25/11/2026 | 1.1 | Vincula RN-05 à política bloqueante de tratamento efêmero de documentos pessoais (#59 / Entrega 5) | Grupo 04 |
     | 26/11/2026 | 1.2 | RN-05 passa a permitir só as consultas públicas do SIGAA (turmas e componentes), sem nome de docente (#52, #56) | Maykon Soares |
-    | 02/12/2026 | 1.3 | Implementa as quatro correções de RN-01 e RN-04: coleta nas citações, URL de F36, telemetria do Chroma e modo offline (#101; PR pendente) | Grupo 04 |
+    | 02/12/2026 | 1.3 | Marca como resolvida a lacuna da telemetria do ChromaDB (RN-04) via `Settings(anonymized_telemetry=False)` em `indice.colecao` | Grupo 04 |
+    | 02/12/2026 | 1.4 | Implementa as correções de RN-01 e RN-04: coleta nas citações, URL HTTPS de F36, telemetria do Chroma e modo offline (#101; PR pendente) | Grupo 04 |

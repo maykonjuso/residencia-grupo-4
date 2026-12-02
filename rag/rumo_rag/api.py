@@ -27,16 +27,18 @@ from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import config, indice, privacidade
+from . import config, indice, minha_semana, privacidade
 from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas
 from .coleta import cardapio
 from .coleta import precos as tabela_precos
+from .texto import DIAS_SEMANA as DIAS
+from .turmas import carregar_oferta_turmas
 
 log = logging.getLogger("rumo.api")
-DIAS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 SEM_BASE = "Não encontrei essa informação nas fontes da base."
 AGENTES_ATIVOS = ("Agente RU", "Agente Fluxo", "Agente Validador", "Sintetizador")
 # Publicada na internet, a API gastaria a cota do LLM de quem chamasse. Com RUMO_API_TOKEN definido,
@@ -102,6 +104,14 @@ class Pergunta(BaseModel):
     max_trechos: int = Field(default=config.TOP_K, ge=1, le=config.MAX_TRECHOS)
     trace: bool = False
     incluir_trace: bool = False
+
+
+class EntradaMinhaSemana(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    perfil: dict = Field(default_factory=dict)
+    data: date | None = None
+    origem: str = Field(default="portaria", max_length=60)
+    margem_seguranca_min: int = Field(default=4, ge=0, le=60)
 
 
 from .calendario import carregar_calendario, verificar_vigencia_catalogo
@@ -188,9 +198,13 @@ def raiz():
             "/saude",
             "/perguntar",
             "/calendario",
+            "/precos",
             "/cardapio",
             "/cardapio/atualizar",
             "/privacidade/documento",
+            "/privacidade/extrair",
+            "/minha-semana",
+            "/web",
         ],
     }
 
@@ -345,6 +359,21 @@ async def extrair_comprovante_matricula(request: Request):
             if len(buffer) > limite:
                 break
         return privacidade.processar_comprovante_em_memoria(bytes(buffer))
+    except ImportError:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "sucesso": False,
+                "recusado": True,
+                "motivo": "leitor_pdf_indisponivel",
+                "mensagem": "Leitor de PDF indisponível neste servidor; use o processamento no navegador.",
+                "tipo_documento": "desconhecido",
+                "disciplinas": [],
+                "campos_mantidos": list(privacidade.CAMPOS_PERMITIDOS_DOCUMENTO),
+                "persistido_em_servidor": False,
+                "enviado_llm_externo": False,
+            },
+        )
     except ValueError as exc:
         return {
             "sucesso": False,
@@ -359,3 +388,22 @@ async def extrair_comprovante_matricula(request: Request):
         }
     finally:
         buffer.clear()
+
+
+@app.post("/minha-semana")
+def obter_minha_semana(entrada: EntradaMinhaSemana):
+    """Monta a grade semanal e alertas proativos sem persistir nem enviar o perfil a LLM externo (#59)."""
+    perfil_limpo = privacidade.sanitizar_perfil_contexto(entrada.perfil)
+    cal = carregar_calendario() if entrada.data is not None else None
+    try:
+        oferta = carregar_oferta_turmas()
+    except FileNotFoundError:
+        oferta = None
+    return minha_semana.montar_semana(
+        perfil_limpo,
+        data_referencia=entrada.data,
+        oferta=oferta,
+        calendario_acad=cal,
+        origem_deslocamento=entrada.origem,
+        margem_seguranca_min=entrada.margem_seguranca_min,
+    )

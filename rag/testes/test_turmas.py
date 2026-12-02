@@ -1,8 +1,6 @@
 """Testes da camada OfertaTurmas, ferramenta oferta_turmas e hidratação de minha_agenda (#56)."""
 from __future__ import annotations
 
-import pytest
-
 from rumo_rag import geracao
 from rumo_rag.agentes import ferramentas
 from rumo_rag.agentes.orquestrador import Orquestrador
@@ -90,10 +88,13 @@ def test_minha_agenda_hidrata_turmas_do_perfil_via_sigaa():
     assert "FCTE - I6" in res.dados["aulas"][1]["sala"]
     assert geracao.valores_sem_fonte(res.texto_base, res.trechos_evidencia) == []
 
-    # Dia sem aula nas turmas do perfil -> recusa limpa
+    # Dia sem aula nas turmas do perfil -> dia sem aula explícito (sem recusa ambígua)
     res_sexta = ferramentas.minha_agenda("sexta", perfil=perfil)
-    assert res_sexta.sucesso is False
-    assert res_sexta.recusado is True
+    assert res_sexta.sucesso is True
+    assert res_sexta.recusado is False
+    assert res_sexta.dados["dia_sem_aula"] is True
+    assert res_sexta.dados["aulas"] == []
+    assert "sem aula" in res_sexta.texto_base.lower() or "não tem aulas" in res_sexta.texto_base.lower()
 
 
 def test_orquestrador_aciona_oferta_turmas_e_minha_agenda_hidratada():

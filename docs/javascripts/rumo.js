@@ -246,7 +246,7 @@
       pergunta: "Etapa offline: monta a base de conhecimento e o banco vetorial.",
       passos: [
         { nos: ["base"], arestas: [], quem: "g04", titulo: "Curadoria das fontes",
-          texto: "56 documentos oficiais (RU, DDS/DAC, SAA, DEG, FCTE, PPCs e fluxogramas das engenharias, PPGEB) entram no catálogo com órgão, data, URL e eixo.",
+          texto: "57 documentos oficiais (RU, DDS/DAC, SAA, DEG, FCTE, PPCs e fluxogramas das engenharias, PPGEB) entram no catálogo com órgão, data, URL e eixo.",
           carga: "- id: F09\n  titulo: Cardápio semanal do RU Gama — 09/11 a 15/11/2026\n  orgao: UnB · Diretoria do RU\n  eixo: ru\n  tipo: cardapio\n  url: https://ru.unb.br/wp-content/uploads/2026/11/..." },
         { nos: ["ingest"], arestas: ["a_bg"], quem: "g04", titulo: "Extração e chunking",
           texto: "PDFs com pypdf; cardápios lidos como tabela (pdfplumber) e convertidos em um registro por refeição e por dia; HTML com abas vira seções. Chunks de ~900 caracteres respeitando títulos e artigos.",

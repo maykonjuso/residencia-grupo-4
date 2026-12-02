@@ -37,6 +37,17 @@
   .status-doc.erro { color: #9b1c1c; }
   .status-doc.ok { color: var(--acento); }
   .lista-turmas { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+  .rumo-semana__dias { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .rumo-semana__aba { font-size: 13px; }
+  .rumo-semana__aba.ativa { background: var(--acento); color: #fff; border-color: var(--acento); }
+  .rumo-semana__aba.sem-aula:not(.ativa) { color: #5b6770; }
+  .rumo-semana__vazio { margin: 6px 0; padding: 10px 12px; background: #f3f5f7; border-radius: 8px; font-size: 13px; color: #3d4852; }
+  .rumo-semana__aulas { margin: 0 0 10px; padding-left: 18px; font-size: 13px; }
+  .rumo-semana__mapa { margin-left: 6px; color: var(--acento); font-weight: 600; }
+  .rumo-semana__mapa-pendente { margin-left: 6px; color: #5b6770; }
+  .rumo-semana__insights { margin: 8px 0 0; padding-left: 18px; font-size: 13px; display: grid; gap: 6px; }
+  .rumo-semana__insight.alerta { color: #9b1c1c; font-weight: 600; }
+  .rumo-semana__insight.atencao { color: #8a5300; }
   #log { font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; max-height: 520px; overflow: auto; }
   @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -59,7 +70,13 @@
         <button type="button" data-p="qual o preço do café da manhã?">preço do café</button>
         <button type="button" data-p="quais são minhas aulas de segunda-feira?">minhas aulas (segunda)</button>
         <button type="button" data-p="quais são minhas aulas de terça-feira?">minhas aulas (terça)</button>
+        <button type="button" data-p="qual é a minha semana?">qual minha semana?</button>
       </div>
+    </section>
+
+    <section>
+      <h2>Minha Semana (#59)</h2>
+      <div id="minha-semana"></div>
     </section>
 
     <section>
@@ -238,7 +255,28 @@
   });
 
   const painel = perfil.montarPainel($("#painel"));  // salvar/apagar disparam rumo:perfil
-  window.addEventListener(perfil.EVENTO, () => { desenharCardapio(); desenharTurmas(); });
+  const minhaSemanaUI = perfil.montarMinhaSemana($("#minha-semana"));
+
+  async function sincronizarCalendarioSemana() {
+    const dataVal = $("#data").value;
+    if (!dataVal) {
+      minhaSemanaUI.atualizar({ calendarioPorDia: {} });
+      return;
+    }
+    try {
+      const info = await api.calendario(dataVal);
+      if (info && info.dia_semana) {
+        minhaSemanaUI.atualizar({ calendarioPorDia: { [info.dia_semana]: info } });
+        if (perfil.DIAS_SEMANA.includes(info.dia_semana)) {
+          minhaSemanaUI.selecionarDia(info.dia_semana);
+        }
+      }
+    } catch (_) {
+      minhaSemanaUI.atualizar({ calendarioPorDia: {} });
+    }
+  }
+
+  window.addEventListener(perfil.EVENTO, () => { desenharCardapio(); desenharTurmas(); minhaSemanaUI.atualizar(); });
 
   $("#form").addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -246,7 +284,7 @@
     if (t) { $("#pergunta").value = ""; perguntar(t); }
   });
   document.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => perguntar(b.dataset.p)));
-  $("#data").addEventListener("change", desenharCardapio);
+  $("#data").addEventListener("change", () => { desenharCardapio(); sincronizarCalendarioSemana(); });
   $("#refeicao").addEventListener("change", desenharCardapio);
   const hojeLocal = () => {
     const d = new Date();
@@ -260,6 +298,7 @@
   carregarAvisoPrivacidade();
   desenharTurmas();
   desenharCardapio();
+  sincronizarCalendarioSemana();
 </script>
 </body>
 </html>
