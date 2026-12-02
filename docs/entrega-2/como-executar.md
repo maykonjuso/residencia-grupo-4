@@ -87,6 +87,18 @@ python -m rumo_rag.coleta cardapio --historico --doc F09 \
   --pdf-local dados/originais/F09.pdf
 ```
 
+## Testes automatizados
+
+No ambiente leve (sem GPU, `torch` ou `chromadb`, o mesmo executado em `.github/workflows/testes.yml` a cada PR e push na `main`):
+
+```bash
+pip install -r requirements-api.txt -r requirements-dev.txt
+cd rag
+pytest -q
+```
+
+A cobertura de API e integração multiagente originalmente prevista como `test_api_agentes.py` na issue `#45` está concentrada em `rag/testes/test_api.py`.
+
 ## Rodar esta GitPage
 
 ```bash
@@ -100,3 +112,4 @@ mkdocs build        # gera site/
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.1 | Perguntas de cardápio na CLI sem `--agentes`; opções `--data`, `--agentes` e `RUMO_CARDAPIO_AUTO_FETCH` na Tabela 1 (Issue #94) | Gabriella Oliveira |
     | 02/12/2026 | 1.2 | Histórico do cardápio em `dados/cardapios/`: política, semanas de 02/11 a 16/11/2026 e comando `--historico` (Issue #98) | Gabriella Oliveira |
+    | 02/12/2026 | 1.3 | Ambiente leve de testes (`requirements-dev.txt`), workflow `.github/workflows/testes.yml` e registro da cobertura em `test_api.py` (revisão `#45`) | Grupo 04 |

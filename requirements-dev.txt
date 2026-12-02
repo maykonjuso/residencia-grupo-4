@@ -1,0 +1,3 @@
+# Dependências de desenvolvimento e testes automatizados do RUmo (ambiente leve, sem GPU nem ChromaDB).
+pytest>=8.0
+httpx>=0.27
