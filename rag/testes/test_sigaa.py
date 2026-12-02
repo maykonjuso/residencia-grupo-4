@@ -23,6 +23,26 @@ from rumo_rag.coleta.__main__ import main  # noqa: E402
 FIX = RAG / "testes" / "fixtures" / "sigaa"
 TURMAS_HTML = (FIX / "turmas_fcte_2026-2.html").read_text(encoding="utf-8")
 FICHA_HTML = (FIX / "ficha_FGA0314.html").read_text(encoding="utf-8")
+FORM_NOME_HTML = """
+<form id="form">
+  <tr><th>Nome do Componente:</th><td><input type="text" name="form:nome"></td></tr>
+  <input type="submit" name="form:buscar" value="Buscar Componentes">
+</form>
+"""
+RESULTADOS_TESTES_HTML = """
+<form id="formListagemComponentes"><input type="hidden" name="javax.faces.ViewState" value="j_id6"></form>
+<table class="listagem">
+  <caption>Componentes Curriculares Encontrados</caption>
+  <tr class="linhaPar"><td>FGA0238</td><td>TESTES DE SOFTWARE</td><td>DISCIPLINA</td><td>60h</td>
+    <td><a title="Detalhes do Componente Curricular"
+      onclick="jsfcljs(document.getElementById('formListagemComponentes'),{'formListagemComponentes:detalhe':'formListagemComponentes:detalhe','id':'189771','publico':'public'},'');"></a></td>
+  </tr>
+  <tr class="linhaImpar"><td>FGA0314</td><td>TESTES DE SOFTWARE</td><td>DISCIPLINA</td><td>60h</td>
+    <td><a title="Detalhes do Componente Curricular"
+      onclick="jsfcljs(document.getElementById('formListagemComponentes'),{'formListagemComponentes:detalhe2':'formListagemComponentes:detalhe2','id':'315741','publico':'public'},'');"></a></td>
+  </tr>
+</table>
+"""
 
 
 def rodar(*args):
@@ -177,6 +197,91 @@ class TestComponente(unittest.TestCase):
         self.assertEqual(len(hist), 3)
         self.assertEqual(self.ficha["curriculos"][0]["curriculo"], "6360/2")
         self.assertTrue(self.ficha["curriculos"][0]["obrigatoria"])
+
+
+class TestBuscaComponente(unittest.TestCase):
+    def test_le_candidatos_sem_escolher_codigo(self):
+        candidatos = sigaa.ler_resultados_componentes(RESULTADOS_TESTES_HTML)
+        self.assertEqual([c["codigo"] for c in candidatos], ["FGA0238", "FGA0314"])
+        self.assertEqual(candidatos[0]["nome"], "Testes de Software")
+        self.assertEqual(candidatos[1]["id"], "315741")
+
+    def test_nome_ambiguo_interrompe_sem_abrir_ficha(self):
+        sessao = mock.Mock()
+        sessao.formulario.return_value = ({}, FORM_NOME_HTML)
+        sessao.pedir.return_value = RESULTADOS_TESTES_HTML
+        with self.assertRaisesRegex(sigaa.ErroSigaa, "informe --codigo explicitamente"):
+            sigaa.coletar_componente_por_nome("Testes de Software", sessao)
+        sessao.pedir.assert_called_once()
+
+    def test_nome_ambiguo_exige_codigo_que_esteja_nos_resultados(self):
+        sessao = mock.Mock()
+        sessao.formulario.return_value = ({}, FORM_NOME_HTML)
+        sessao.pedir.return_value = RESULTADOS_TESTES_HTML
+        with self.assertRaisesRegex(sigaa.ErroSigaa, "FGA9999 não está entre os resultados"):
+            sigaa.coletar_componente_por_nome("Testes de Software", sessao, codigo="FGA9999")
+        sessao.pedir.assert_called_once()
+
+    def test_nome_unico_abre_ficha_e_confere_codigo(self):
+        resultado_unico = RESULTADOS_TESTES_HTML.replace(
+            RESULTADOS_TESTES_HTML[RESULTADOS_TESTES_HTML.index('  <tr class="linhaPar">'):
+                                   RESULTADOS_TESTES_HTML.index('  <tr class="linhaImpar">')],
+            "",
+        )
+        sessao = mock.Mock()
+        sessao.formulario.return_value = ({}, FORM_NOME_HTML)
+        sessao.pedir.side_effect = [resultado_unico, FICHA_HTML]
+        ficha, _ = sigaa.coletar_componente_por_nome("Testes de Software", sessao)
+        self.assertEqual(ficha["codigo"], "FGA0314")
+        self.assertEqual(sessao.pedir.call_count, 2)
+
+    def test_nome_ambiguo_com_codigo_explicito_abre_a_ficha_selecionada(self):
+        sessao = mock.Mock()
+        sessao.formulario.return_value = ({}, FORM_NOME_HTML)
+        sessao.pedir.side_effect = [RESULTADOS_TESTES_HTML, FICHA_HTML]
+        ficha, _ = sigaa.coletar_componente_por_nome(
+            "Testes de Software",
+            sessao,
+            codigo="FGA0314",
+        )
+        self.assertEqual(ficha["codigo"], "FGA0314")
+        self.assertEqual(sessao.pedir.call_args.args[1]["id"], "315741")
+
+    def test_cli_busca_ficha_direto_por_codigo_de_outro_departamento(self):
+        sessao = mock.Mock()
+        ficha = {"codigo": "MAT0025"}
+        with mock.patch.object(sigaa, "Sessao", return_value=sessao), mock.patch.object(
+            sigaa, "coletar_componente", return_value=(ficha, FICHA_HTML)
+        ) as coletar:
+            codigo, out, err = rodar("componente", "--codigo", "MAT0025")
+        self.assertEqual(codigo, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(json.loads(out)["codigo"], "MAT0025")
+        coletar.assert_called_once_with("MAT0025", sessao)
+
+    def test_cli_componente_exige_resolucao_explicita(self):
+        sessao = mock.Mock()
+        sessao.formulario.return_value = ({}, FORM_NOME_HTML)
+        sessao.pedir.return_value = RESULTADOS_TESTES_HTML
+        with mock.patch.object(sigaa, "Sessao", return_value=sessao):
+            codigo, out, err = rodar("componente", "--nome", "Testes de Software")
+        self.assertEqual(codigo, 3)
+        self.assertEqual(out, "")
+        self.assertIn("FGA0238, FGA0314", err)
+        self.assertIn("--codigo", err)
+
+    def test_coleta_de_energia_registra_vigencia_e_fichas_de_matematica(self):
+        coleta = json.loads((config.DADOS / "sigaa" / "energia-2024-2.json").read_text(encoding="utf-8"))
+        self.assertEqual(coleta["fonte"]["curriculo_sigaa"], "6289/2")
+        self.assertEqual(coleta["fonte"]["implantacao"], "2024.2")
+        self.assertEqual(coleta["falhas_de_coleta"], [])
+        self.assertGreaterEqual(len(coleta["componentes"]), 43)
+        self.assertTrue(all(c["curriculo"]["curriculo"] == "6289/2" for c in coleta["componentes"]))
+
+        calculos = {c["codigo"]: c for c in coleta["componentes"] if c["codigo"].startswith("MAT002")}
+        self.assertEqual(set(calculos), {"MAT0025", "MAT0026", "MAT0027"})
+        self.assertEqual(calculos["MAT0026"]["pre_requisitos"]["expressao"], "( ( MAT0025 ) OU ( MAT0024 ) )")
+        self.assertEqual(calculos["MAT0027"]["pre_requisitos"]["expressao"], "( ( MAT0025 ) )")
 
 
 class TestExpressao(unittest.TestCase):

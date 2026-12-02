@@ -10,6 +10,9 @@
                                                         # recompõe uma semana passada em dados/cardapios/ (#98)
   python -m rumo_rag.coleta turmas --ano 2026 --periodo 2 --dry-run           # oferta da FCTE no SIGAA público (#56)
   python -m rumo_rag.coleta turmas --ano 2026 --periodo 2                     # idem, e grava JSON, texto curado e catálogo
+  python -m rumo_rag.coleta componente --nome "Testes de Software"            # lista erro se o nome for ambíguo
+  python -m rumo_rag.coleta componente --nome "Testes de Software" --codigo FGA0314
+  python -m rumo_rag.coleta componente --codigo MAT0025                       # componente de outro departamento
   python -m rumo_rag.coleta prerequisitos --curriculo software-2024-2          # fichas do SIGAA × grafo (#52)
   python -m rumo_rag.coleta prerequisitos --local dados/sigaa/prerequisitos_software-2024-2.json  # recompara sem rede
 """
@@ -94,6 +97,24 @@ def cmd_prerequisitos(args) -> int:
         scraper.gravar_atomico(destino, json.dumps(relatorio, ensure_ascii=False, indent=2) + "\n")
         print(f"gravado: {destino}", file=sys.stderr)
     return 1 if (args.falhar_se_divergir and r["divergentes"]) else 0
+
+
+def cmd_componente(args) -> int:
+    """Ficha pública por nome ou código SIGAA."""
+    if not args.nome and not args.codigo:
+        print("erro: informe --nome, --codigo ou ambos para resolver um resultado ambíguo.", file=sys.stderr)
+        return 2
+    try:
+        sessao = sigaa.Sessao()
+        if args.nome:
+            ficha, _ = sigaa.coletar_componente_por_nome(args.nome, sessao, codigo=args.codigo)
+        else:
+            ficha, _ = sigaa.coletar_componente(args.codigo, sessao)
+    except sigaa.ErroSigaa as e:
+        print(f"erro: {e}", file=sys.stderr)
+        return 3
+    print(json.dumps(ficha, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_coleta(args) -> int:
@@ -202,6 +223,11 @@ def main(argv=None) -> int:
     t.add_argument("--dry-run", action="store_true", help="baixa e imprime, sem gravar nada")
     t.add_argument("--pagina-local", help="lê um HTML salvo da consulta em vez de baixar")
     t.set_defaults(func=cmd_turmas)
+
+    comp = sub.add_parser("componente", help="busca uma ficha pública do SIGAA por nome")
+    comp.add_argument("--nome", help="nome exato da disciplina (busca restrita à FCTE)")
+    comp.add_argument("--codigo", help="código SIGAA; direto ou para resolver nome ambíguo")
+    comp.set_defaults(func=cmd_componente)
 
     pr = sub.add_parser("prerequisitos", help="fichas públicas do SIGAA comparadas com o grafo curricular (#52)")
     pr.add_argument("--curriculo", default="software-2024-2", help="curriculo_id do grafo_curricular.json")

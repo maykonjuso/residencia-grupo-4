@@ -16,6 +16,13 @@ fontes_de_coleta:
     formato: "HTML com um link por semana (texto \"ISM – dd/mm/aaaa A dd/mm/aaaa\") para PDF com a tabela do cardápio"
     data: "2026-11-18"   # verificação da URL e do formato
     coletor: "rumo_rag.coleta.scraper (issue #50)"
+  - id: componentes-sigaa
+    titulo: "Fichas públicas dos componentes curriculares da UnB"
+    orgao: "UnB · SIGAA (consulta pública)"
+    url: "https://sigaa.unb.br/sigaa/public/componentes/busca_componentes.jsf"
+    formato: "Ficha por código SIGAA, com pré-requisitos, correquisitos, equivalências e currículos"
+    data: "2026-12-02"
+    coletor: "rumo_rag.coleta.sigaa.coletar_componente (issue #82)"
 
 documentos:
   # ------------------------------------------------------------------ RU

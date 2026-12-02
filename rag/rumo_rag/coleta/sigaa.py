@@ -324,6 +324,110 @@ def ler_componente(pagina: str) -> dict:
     }
 
 
+def ler_resultados_componentes(pagina: str) -> list[dict]:
+    """Lê candidatos da busca pública por nome, sem escolher um resultado por conta própria."""
+    tabela = re.search(
+        r"<table\b[^>]*class=\"listagem\"[^>]*>.*?"
+        r"<caption[^>]*>\s*Componentes Curriculares Encontrados\s*</caption>.*?</table>",
+        pagina,
+        re.S | re.I,
+    )
+    if not tabela:
+        if re.search(r"Componentes Curriculares Encontrados", pagina, re.I):
+            raise ErroSigaa("A tabela de resultados de componentes mudou de formato.")
+        return []
+
+    candidatos = []
+    for corpo in re.findall(
+        r"<tr\b[^>]*class=\"\s*(?:linhaPar|linhaImpar)\s*\"[^>]*>(.*?)</tr>",
+        tabela.group(0),
+        re.S | re.I,
+    ):
+        celulas = [_texto(c) for c in re.findall(r"<td\b[^>]*>(.*?)</td>", corpo, re.S)]
+        if len(celulas) < 4:
+            raise ErroSigaa("Uma linha da busca de componentes mudou de formato.")
+        codigo = celulas[0].strip().upper()
+        if not _CODIGO.fullmatch(codigo):
+            raise ErroSigaa(f"Código inesperado na busca de componentes: {codigo!r}.")
+        detalhe = re.search(
+            r"<a\b[^>]*title=\"Detalhes do Componente Curricular\"[^>]*"
+            r"onclick=\"[^\"]*?\{'([^']+)':'[^']+','id':'(\d+)'",
+            corpo,
+            re.S,
+        )
+        if not detalhe:
+            raise ErroSigaa(f"Link da ficha de {codigo} não encontrado na busca.")
+        candidatos.append({
+            "codigo": codigo,
+            "nome": titulo(celulas[1]),
+            "tipo": celulas[2],
+            "carga_horaria": celulas[3],
+            "campo_detalhe": detalhe.group(1),
+            "id": detalhe.group(2),
+        })
+    return candidatos
+
+
+def coletar_componente_por_nome(
+    nome: str,
+    sessao: Sessao,
+    unidade: str = UNIDADE_FCTE,
+    codigo: str | None = None,
+) -> tuple[dict, str]:
+    """Busca uma disciplina pelo nome; exige código explícito quando o resultado for ambíguo."""
+    if not nome.strip():
+        raise ValueError("O nome do componente não pode ser vazio.")
+    campos, pagina = sessao.formulario(URL_COMPONENTES, "form")
+    campos.update({
+        "form:nivel": "G",
+        "form:tipo": "2",
+        "form:checkTipo": "on",
+        "form:checkNome": "on",
+        _campo_texto(pagina, "Nome do Componente:"): nome.strip(),
+        _botao(pagina, "form", "Buscar Componentes"): "Buscar Componentes",
+    })
+    campos["form:unidades"] = unidade
+    campos["form:checkUnidade"] = "on"
+    lista = sessao.pedir(URL_COMPONENTES, campos)
+    procurado = _sem_acento(nome).casefold()
+    candidatos = [
+        c for c in ler_resultados_componentes(lista)
+        if c["tipo"].casefold() == "disciplina"
+        and _sem_acento(c["nome"]).casefold() == procurado
+    ]
+    por_codigo = {c["codigo"]: c for c in candidatos}
+    candidatos = list(por_codigo.values())
+    if not candidatos:
+        raise ErroSigaa(f"O SIGAA não encontrou uma disciplina da unidade {unidade} com o nome exato {nome!r}.")
+    if codigo:
+        candidatos = [c for c in candidatos if c["codigo"] == codigo.upper()]
+        if not candidatos:
+            encontrados = ", ".join(sorted(por_codigo))
+            raise ErroSigaa(
+                f"O código {codigo.upper()} não está entre os resultados exatos para {nome!r}. "
+                f"Códigos encontrados: {encontrados}."
+            )
+    elif len(candidatos) > 1:
+        codigos = ", ".join(sorted(c["codigo"] for c in candidatos))
+        raise ErroSigaa(
+            f"Nome ambíguo no SIGAA ({nome!r}); códigos candidatos: {codigos}. "
+            "Confirme a vigência e informe --codigo explicitamente."
+        )
+
+    candidato = candidatos[0]
+    campos_lista = campos_ocultos(lista, "formListagemComponentes")
+    campo = candidato["campo_detalhe"]
+    campos_lista.update({campo: campo, "id": candidato["id"], "publico": "public"})
+    ficha_html = sessao.pedir(URL_COMPONENTES, campos_lista)
+    ficha = ler_componente(ficha_html)
+    if ficha["codigo"] != candidato["codigo"]:
+        raise ErroSigaa(
+            f"A ficha aberta para {candidato['codigo']} pertence a {ficha['codigo']}; "
+            "a consulta foi interrompida."
+        )
+    return ficha, ficha_html
+
+
 def coletar_componente(codigo: str, sessao: Sessao) -> tuple[dict, str]:
     """Busca o componente pelo código e abre a ficha. Devolve (ficha, HTML bruto)."""
     campos, pagina = sessao.formulario(URL_COMPONENTES, "form")

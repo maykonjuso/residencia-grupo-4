@@ -21,7 +21,16 @@ python -m rumo_rag.coleta turmas --ano 2026 --periodo 2                 # grava 
 python -m rumo_rag.coleta prerequisitos --curriculo software-2024-2 \
     --saida dados/sigaa/prerequisitos_software-2024-2.json               # fichas do SIGAA × grafo
 python -m rumo_rag.coleta prerequisitos --local dados/sigaa/prerequisitos_software-2024-2.json   # recompara sem rede
+python -m rumo_rag.coleta componente --nome "Testes de Software" --codigo FGA0314
+python -m rumo_rag.coleta componente --codigo MAT0025                         # busca por código, sem filtro de unidade
 ```
+
+`componente` consulta a ficha pública por nome exato. Se houver mais de um código para o
+mesmo nome, a coleta para e lista os candidatos; `--codigo` seleciona um deles explicitamente.
+A busca por nome restringe a unidade responsável à FCTE. Para componentes ministrados por
+outros departamentos, como Cálculo pelo Departamento de Matemática, consulte diretamente pelo
+código SIGAA. A ficha retornada lista as matrizes FCTE em que o componente aparece; confirme
+a vigência do curso antes de incluir o dado no grafo.
 
 !!! note "Por que o coletor abre a página duas vezes"
     O SIGAA é uma aplicação JSF: cada busca é um POST que carrega o estado da página. O
@@ -132,6 +141,21 @@ de pré-requisitos de cada disciplina é a do SIGAA". Usar o SIGAA como fonte do
 decisão de produto, e mexe no componente que o PR #89 está refatorando. Até lá, o grafo continua
 saindo do fluxograma, e o relatório mostra exatamente o que falta nele.
 
+## Currículo de Energia (issue #82)
+
+A coleta inicial da matriz SIGAA `6289/2` (implantação 2024.2) está em
+`rag/dados/sigaa/energia-2024-2.json`: **43 fichas** consultadas por código, em sequência, com
+pré-requisitos, correquisitos, equivalências e vínculo explícito ao currículo. A ficha confirma
+que Cálculo 1, 2 e 3 (`MAT0025`, `MAT0026` e `MAT0027`) pertencem à matriz de Energia, embora
+sejam componentes do Departamento de Matemática; por isso, para departamentos externos à FCTE,
+a coleta deve partir do código e depois conferir a linha `curriculo` da ficha.
+
+Essa coleta ainda não foi incorporada ao grafo: os nomes transcritos em F23 não correspondem
+um a um aos componentes atuais do SIGAA (há componentes renomeados, substituídos ou divididos),
+e 43 fichas não comprovam a cobertura integral da matriz nem das equivalências. O grafo continua
+marcando os dados de Energia como indisponíveis; não se deve interpretar a coleta parcial como
+cumprimento da #82.
+
 ## Catálogo e reindexação (issue #53)
 
 **Política.** Cardápio não entra no índice: a semana corrente é servida pelo
@@ -187,4 +211,5 @@ híbrido.
 
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
+    | 02/12/2026 | 1.2 | Busca de ficha por nome com resolução explícita de componentes ambíguos, consulta direta por código e coleta inicial da matriz de Energia (#82) | Maykon Soares |
     | 26/11/2026 | 1.0 | Coleta da oferta de turmas (#56) e dos pré-requisitos (#52) no SIGAA público, política de reindexação e medição sem regressão (#53) | Maykon Soares |

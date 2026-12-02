@@ -1,0 +1,1441 @@
+{
+  "versao_schema": "1.0",
+  "fonte": {
+    "orgao": "UnB · SIGAA (consulta pública)",
+    "url": "https://sigaa.unb.br/sigaa/public/componentes/busca_componentes.jsf",
+    "curriculo_sigaa": "6289/2",
+    "implantacao": "2024.2",
+    "coletado_em": "2026-12-02"
+  },
+  "componentes": [
+    {
+      "codigo": "FGA0163",
+      "nome": "Introdução à Engenharia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0162 )",
+        "cnf": [
+          [
+            "FGA0162"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0162"
+      ]
+    },
+    {
+      "codigo": "FGA0168",
+      "nome": "Desenho Industrial Assistido por Computador",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0302",
+      "nome": "Engenharia e Ambiente",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0161"
+      ]
+    },
+    {
+      "codigo": "MAT0025",
+      "nome": "Cálculo 1",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "1",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0137 ) OU ( MAT0024 ) )",
+        "cnf": [
+          [
+            "MAT0024",
+            "MAT0137"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0021",
+        "MAT0022",
+        "MAT0024",
+        "MAT0137"
+      ]
+    },
+    {
+      "codigo": "MAT0026",
+      "nome": "Cálculo 2",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "2",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) OU ( MAT0024 ) )",
+        "cnf": [
+          [
+            "MAT0024",
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0138 ) )",
+        "cnf": [
+          [
+            "MAT0138"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0048",
+        "MAT0138"
+      ]
+    },
+    {
+      "codigo": "MAT0027",
+      "nome": "Cálculo 3",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) )",
+        "cnf": [
+          [
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "MAT0023"
+      ]
+    },
+    {
+      "codigo": "FGA0157",
+      "nome": "Probabilidade e Estatística Aplicado a Engenharia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "2",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0025 ) )",
+        "cnf": [
+          [
+            "MAT0025"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( EST0023 ) )",
+        "cnf": [
+          [
+            "EST0023"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FEF0001",
+        "EST0022",
+        "EST0023"
+      ]
+    },
+    {
+      "codigo": "FGA0133",
+      "nome": "Engenharia Econômica",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FEA0016",
+        "ADM0191",
+        "ADM0192"
+      ]
+    },
+    {
+      "codigo": "FGA0154",
+      "nome": "Mecanica dos Sólidos 1 para Engenharia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IFD0171 ) )",
+        "cnf": [
+          [
+            "IFD0171"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0153 )",
+        "cnf": [
+          [
+            "FGA0153"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0153"
+      ]
+    },
+    {
+      "codigo": "FGA0160",
+      "nome": "Métodos Numéricos para Engenharia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "3",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0026 ) OU ( FGA0127 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0026"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( MAT0053 ) )",
+        "cnf": [
+          [
+            "MAT0053"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "MAT0052",
+        "MAT0053"
+      ]
+    },
+    {
+      "codigo": "ENM0080",
+      "nome": "Fenomenos de Transporte",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0027 E ENC0132 ) OU ( MAT0027 E ENM0120 ) OU ( MAT0027 E FGA0154 ) OU ( MAT0027 E ENC0035 ) )",
+        "cnf": [
+          [
+            "ENC0035",
+            "ENC0132",
+            "ENM0120",
+            "FGA0154"
+          ],
+          [
+            "MAT0027"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "ENM0128"
+      ]
+    },
+    {
+      "codigo": "FGA0067",
+      "nome": "Teoria de Circuitos Eletrônicos 1",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0048 ) OU ( MAT0026 ) OU ( FGA0127 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0026",
+            "MAT0048"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0069",
+      "nome": "Prática de Circuitos Eletrônicos 1",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( MAT0048 ) OU ( MAT0026 ) OU ( FGA0127 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0026",
+            "MAT0048"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( ENE0044 ) )",
+        "cnf": [
+          [
+            "ENE0044"
+          ]
+        ]
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0104",
+      "nome": "Química Orgânica Aplicada à Engenharia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IQD0125 E IQD0126 ) )",
+        "cnf": [
+          [
+            "IQD0125"
+          ],
+          [
+            "IQD0126"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0075",
+      "nome": "Laboratório de Materiais de Construção",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IQD0051 ) OU ( IQD0125 E IQD0126 ) )",
+        "cnf": [
+          [
+            "IQD0051",
+            "IQD0125"
+          ],
+          [
+            "IQD0051",
+            "IQD0126"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0078 )",
+        "cnf": [
+          [
+            "FGA0078"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0078",
+      "nome": "Teoria de Materiais de Construção",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IQD0051 ) OU ( IQD0125 E IQD0126 ) )",
+        "cnf": [
+          [
+            "IQD0051",
+            "IQD0125"
+          ],
+          [
+            "IQD0051",
+            "IQD0126"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0075 )",
+        "cnf": [
+          [
+            "FGA0075"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0119",
+      "nome": "Teoria de Eletromagnetismo",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( IFD0171 E MAT0027 ) OU ( IFD0171 E FGA0127 E FGA0128 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0027"
+          ],
+          [
+            "FGA0128",
+            "MAT0027"
+          ],
+          [
+            "IFD0171"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0120 )",
+        "cnf": [
+          [
+            "FGA0120"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0120",
+      "nome": "Prática de Eletromagnetismo",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "4",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( IFD0171 E MAT0027 ) OU ( IFD0171 E FGA0127 E FGA0128 )",
+        "cnf": [
+          [
+            "FGA0127",
+            "MAT0027"
+          ],
+          [
+            "FGA0128",
+            "MAT0027"
+          ],
+          [
+            "IFD0171"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": "( FGA0119 )",
+        "cnf": [
+          [
+            "FGA0119"
+          ]
+        ]
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0102",
+      "nome": "Sinais e Sistemas para Engenharia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( MAT0027 E CIC0004 ) OU ( MAT0027 E CIC0088 ) OU ( MAT0027 E CIC0007 ) )",
+        "cnf": [
+          [
+            "CIC0004",
+            "CIC0007",
+            "CIC0088"
+          ],
+          [
+            "MAT0027"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0187",
+        "CIC0242"
+      ]
+    },
+    {
+      "codigo": "FGA0164",
+      "nome": "Humanidades e Cidadania",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0204",
+      "nome": "Dinâmica dos Fluídos",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( ENM0080 ) )",
+        "cnf": [
+          [
+            "ENM0080"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0086",
+      "nome": "Teoria de Eletricidade Aplicada",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0102 ) OU ( FGA0067 E FGA0069 ) )",
+        "cnf": [
+          [
+            "FGA0067",
+            "FGA0102"
+          ],
+          [
+            "FGA0069",
+            "FGA0102"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0087",
+      "nome": "Laboratório de Eletricidade Aplicada",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0102 ) OU ( FGA0067 E FGA0069 ) )",
+        "cnf": [
+          [
+            "FGA0067",
+            "FGA0102"
+          ],
+          [
+            "FGA0069",
+            "FGA0102"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "ENM0068",
+      "nome": "Termodinamica 1",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "5",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( IFD0175 ) OU ( IFD0013 ) OU ( ENM0080 ) )",
+        "cnf": [
+          [
+            "ENM0080",
+            "IFD0013",
+            "IFD0175"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "ENM0071",
+      "nome": "Transferencia de Calor",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( ENM0068 E ENM0233 ) OU ( ENM0128 E ENM0233 ) OU ( ENM0068 E ENM0082 ) OU ( ENM0128 E ENM0082 ) OU ( ENM0068 E FGA0204 ) OU ( ENM0068 E IQD0005 ) )",
+        "cnf": [
+          [
+            "ENM0068",
+            "ENM0082",
+            "ENM0233"
+          ],
+          [
+            "ENM0068",
+            "ENM0128"
+          ],
+          [
+            "ENM0082",
+            "ENM0233",
+            "FGA0204",
+            "IQD0005"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "ENM0128"
+      ]
+    },
+    {
+      "codigo": "FGA0148",
+      "nome": "Engenharia de Segurança do Trabalho",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( ( EPR0059 ) )",
+        "cnf": [
+          [
+            "EPR0059"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "ENM0135",
+        "EPR0059"
+      ]
+    },
+    {
+      "codigo": "FGA0307",
+      "nome": "Gestão da Produção e Qualidade",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0133 )",
+        "cnf": [
+          [
+            "FGA0133"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0184"
+      ]
+    },
+    {
+      "codigo": "FGA0088",
+      "nome": "Teoria de Sistemas de Conversão de Energia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0186 ) OU ( FGA0086 E FGA0087 ) )",
+        "cnf": [
+          [
+            "FGA0086",
+            "FGA0186"
+          ],
+          [
+            "FGA0087",
+            "FGA0186"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0089",
+      "nome": "Laboratório de Sistemas de Conversão de Energia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0186 ) OU ( FGA0086 E FGA0087 ) )",
+        "cnf": [
+          [
+            "FGA0086",
+            "FGA0186"
+          ],
+          [
+            "FGA0087",
+            "FGA0186"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0175",
+      "nome": "Engenharia de Petróleo e Gás",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ENM0080 )",
+        "cnf": [
+          [
+            "ENM0080"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "ENM0002",
+        "IQD0233"
+      ]
+    },
+    {
+      "codigo": "FGA0025",
+      "nome": "Sistemas de Energia Solar e Eólica",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0086 E FGA0087 ) )",
+        "cnf": [
+          [
+            "FGA0086"
+          ],
+          [
+            "FGA0087"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0262",
+      "nome": "Transmissão e Distribuição de Energia Elétrica",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0086 E FGA0087 ) )",
+        "cnf": [
+          [
+            "FGA0086"
+          ],
+          [
+            "FGA0087"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0305",
+      "nome": "Economia de Energia",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0133 )",
+        "cnf": [
+          [
+            "FGA0133"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0265"
+      ]
+    },
+    {
+      "codigo": "FGA0091",
+      "nome": "Máquinas de Fluido",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0204 )",
+        "cnf": [
+          [
+            "FGA0204"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0303",
+      "nome": "Projeto Integrador de Engenharia 1",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0150"
+      ]
+    },
+    {
+      "codigo": "FGA0141",
+      "nome": "Gestão Ambiental no Setor Energético",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "8",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0302 E FGA0307 ) OU ( FGA0161 E FGA0184 ) )",
+        "cnf": [
+          [
+            "FGA0161",
+            "FGA0302"
+          ],
+          [
+            "FGA0161",
+            "FGA0307"
+          ],
+          [
+            "FGA0184",
+            "FGA0302"
+          ],
+          [
+            "FGA0184",
+            "FGA0307"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0140 )",
+        "cnf": [
+          [
+            "FGA0140"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0140"
+      ]
+    },
+    {
+      "codigo": "FGA0304",
+      "nome": "Projeto Integrador de Engenharia 2",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "8",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0150 OU FGA0303 )",
+        "cnf": [
+          [
+            "FGA0150",
+            "FGA0303"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0250"
+      ]
+    },
+    {
+      "codigo": "FGA0329",
+      "nome": "Sistemas Hidroelétricos",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "8",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0091 )",
+        "cnf": [
+          [
+            "FGA0091"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": [
+        "FGA0252"
+      ]
+    },
+    {
+      "codigo": "FGA0287",
+      "nome": "Trabalho de Conclusão de Curso 1",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "9",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0009 )",
+        "cnf": [
+          [
+            "FGA0009"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0009"
+      ]
+    },
+    {
+      "codigo": "FGA0288",
+      "nome": "Estágio Supervisionado",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "9",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0021 )",
+        "cnf": [
+          [
+            "FGA0021"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0021"
+      ]
+    },
+    {
+      "codigo": "FGA0290",
+      "nome": "Trabalho de Conclusão de Curso 2",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "10",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( ( FGA0287 ) OU ( FGA0009 ) )",
+        "cnf": [
+          [
+            "FGA0009",
+            "FGA0287"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": "( FGA0011 )",
+        "cnf": [
+          [
+            "FGA0011"
+          ]
+        ]
+      },
+      "equivalente_de": [
+        "FGA0011"
+      ]
+    },
+    {
+      "codigo": "FGA0295",
+      "nome": "Atividade de Extensão 1",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "6",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    },
+    {
+      "codigo": "FGA0296",
+      "nome": "Atividade de Extensão 2",
+      "curriculo": {
+        "curriculo": "6289/2",
+        "implantacao": "2024.2",
+        "matriz": "ENGENHARIA DE ENERGIA/FCTE - Bacharelado - Presencial - D",
+        "obrigatoria": true,
+        "periodo": "7",
+        "ativo": true
+      },
+      "pre_requisitos": {
+        "expressao": "( FGA0295 )",
+        "cnf": [
+          [
+            "FGA0295"
+          ]
+        ]
+      },
+      "co_requisitos": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalencias": {
+        "expressao": null,
+        "cnf": []
+      },
+      "equivalente_de": []
+    }
+  ],
+  "nao_vinculados_ao_curriculo": [],
+  "falhas_de_coleta": []
+}
