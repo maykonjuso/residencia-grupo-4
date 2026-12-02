@@ -23,7 +23,7 @@ flowchart LR
     subgraph G04 [Grupo 04 · RUmo]
         direction LR
         A4[API /perguntar] --> B4[Busca híbrida<br/>bge-m3 + BM25 · RRF]
-        B4 --> C4[(ChromaDB<br/>1.964 chunks)]
+        B4 --> C4[(ChromaDB<br/>2.001 chunks)]
         C4 --> L4[LLM Qwen2.5-7B<br/>responde só com os trechos]
         L4 --> R4[Resposta + fontes]
         K4[(57 fontes oficiais<br/>RU + fluxo)] -. ingestão offline .-> C4
@@ -61,4 +61,4 @@ flowchart LR
 
 <p class="legenda">Tabela 1. Responsabilidades por componente.</p>
 
-A contagem atual corresponde aos 56 documentos cadastrados em `rag/catalogo.yaml`; 55 deles estão indexados nos 1.964 registros de `rag/dados/chunks.jsonl`. O catálogo também mantém uma entrada em `fontes_de_coleta`, que descreve a página usada para descobrir novos cardápios e não é um documento da base.
+A contagem atual corresponde aos 57 documentos cadastrados em `rag/catalogo.yaml`; 56 deles estão indexados nos 2.001 registros de `rag/dados/chunks.jsonl` (o cardápio semanal `F56` é lido diretamente em JSON pelo Agente do RU). O catálogo também mantém uma entrada em `fontes_de_coleta`, que descreve a página usada para descobrir novos cardápios e não é um documento da base.

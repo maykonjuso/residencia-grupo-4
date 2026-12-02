@@ -193,16 +193,16 @@ O conjunto completo de **12 perguntas múltiplas** (`rag/avaliacao/perguntas/per
 
 ## Caso 7 — Consulta composta com cardápio semanal estruturado (alergênicos) e Fluxo
 
-Com a integração do cardápio estruturado da semana corrente (`cardapio_semanal.json`, fonte `F56`) ao **Agente do RU** e do catálogo de 56 documentos cadastrados em `rag/catalogo.yaml` (55 indexados em 1.964 chunks em `rag/dados/chunks.jsonl`), consultas sobre alergênicos passaram a ser respondidas diretamente a partir da semana vigente sem conflito com PDFs antigos no RAG:
+Com a integração do cardápio estruturado da semana corrente (`cardapio_semanal.json`, fonte `F56`) ao **Agente do RU** e do catálogo de 57 documentos cadastrados em `rag/catalogo.yaml` (56 indexados em 2.001 chunks em `rag/dados/chunks.jsonl`), consultas sobre alergênicos passaram a ser respondidas diretamente a partir da semana vigente sem conflito com PDFs antigos no RAG:
 
 ```bash
 cd rag
 RUMO_BUSCA=bm25 RUMO_USAR_D1=0 ../.venv/bin/python -m rumo_rag perguntar \
   "Quais pratos do almoço de quarta-feira têm leite ou lactose e quais são os pré-requisitos de Testes de Software?" \
-  --agentes --trace --backend extrativo
+  --data 2026-11-18 --agentes --trace --backend extrativo
 ```
 
-Saída real registrada em terminal em 20/11/2026, antes do PR #88 (modo leve compatível com deploy em nuvem). Esta captura preserva o comportamento antigo; o grafo atual aceita MDS **ou** Requisitos para FGA0314.
+Saída real registrada em terminal com as ferramentas determinísticas atuais (`cardapio_do_dia` + `grafo_fluxo`, modo leve compatível com deploy em nuvem):
 
 ```text
 === [TRACE · Orquestrador Multiagentes] ===
@@ -212,23 +212,20 @@ Saída real registrada em terminal em 20/11/2026, antes do PR #88 (modo leve com
 2. Roteamento (2 execução(ões)):
    - "Quais pratos do almoço de quarta-feira têm leite ou lactose" -> ru
    - "quais são os pré-requisitos de Testes de Software" -> fluxo
-3. Execução em paralelo: tempo_total=0.259s | soma_individual=0.265s | ganho=0.006s
-   - [Agente RU] 0.007s · OK (1 trechos)
-   - [Agente Fluxo] 0.258s · OK (5 trechos)
+3. Execução em paralelo: tempo_total=0.07s | soma_individual=0.071s | ganho=0.001s
+   - [Agente RU] 0.001s · OK (1 trechos) · ferramenta=cardapio_do_dia({"data": "2026-11-18", "refeicao": "almoco"}) · redação=determinística
+   - [Agente Fluxo] 0.07s · OK (1 trechos) · ferramenta=grafo_fluxo({"consulta": "quais são os pré-requisitos de Testes de Software"}) · redação=determinística
 4. Validador factual:
    - ru: APROVADO
    - fluxo: APROVADO
 5. Composição (Sintetizador): 2 parte(s) · índices [n] isolados=True · degradado=False
 
 --- Parte 1 · Agente RU ---
-- Cardápio do RU Gama (FCTE) — Almoço de quarta-feira, 18/11/2026: [1]
-- Prato principal (ovolacto): Risoto de ervilha com queijo [Alergênicos: Leite e derivados, Trigo/Glúten] [1]
-Fonte: [1] F56 · Cardápio semanal do RU Gama (16/11 a 22/11/2026) · p. 2
+Almoço (quarta-feira, 18/11/2026) [1]: - Salada: Mix de folhas; Berinjela com pimentões | - Molho para salada: Salsa | - Prato principal: Coxa e sobrecoxa ao molho manjericão (padrao); Risoto de ervilha com queijo (ovolacto) [Alergênicos: leite, gluten]; Refogado de ervilha, couve- flor e vagem (vegano) | - Guarnição: Legumes sauté (batata, chuchu e cenoura) | - Arroz: Arroz branco; Arroz integral | - Feijão: Feijão preto | - Sobremesa: Abacaxi | - Refresco: Caju | Mesa de apoio: água, farinha, molho de pimenta, vinagre, azeite, sal.
+Fonte: [1] F56 · Cardápio semanal do RU Gama — Almoço · quarta-feira 18/11/2026 · p. 2
 
 --- Parte 2 · Agente Fluxo ---
-- Para cursar Testes de Software (FGA0314), é preciso ter cursado antes: Requisitos de Software (FGA0313) (seta cheia); [1]
-- Para cursar Requisitos de Software (FGA0313), é preciso ter cursado antes: Métodos de Desenvolvimento de Software (FGA0312). [1]
-- o fluxograma também liga Métodos de Desenvolvimento de Software (FGA0312) a Testes de Software por seta tracejada. [1]
+Pré-requisitos confirmados de Testes de Software (FGA0314) em Engenharia de Software: Métodos de Desenvolvimento de Software (MDS) (FGA0312) ou Requisitos de Software (FGA0313). [1] Esta transcrição vale para ingressantes após 2024/2. [1]
 Fonte: [1] F16 · Fluxograma de Engenharia de Software (235 créditos) — transcrição · p. 1
 ```
 
@@ -288,3 +285,4 @@ Registro completo e consolidado das **12 consultas múltiplas** (**31 subpergunt
     | 1.8 | 23/11/2026 | Grupo 04 | Inclusão e destaque do vídeo demonstrativo da Task #47 no início da página | — |
     | 1.9 | 23/11/2026 | @keilogger, @GabrielMacielBR | Documentação das consultas determinísticas ao grafo curricular (`grafo_fluxo` / `grafo_curricular.json`, Issues #61 e #62) | — |
     | 1.10 | 27/11/2026 | @keilogger | Alinhamento da regra OU de `FGA0314` (PR #88) e contagem atual da base (56 fontes / 1.964 chunks) (Issue #96) | — |
+    | 1.11 | 02/12/2026 | @GabrielMacielBR | Atualização do trace do Caso 7 para a regra OU de `FGA0314` (`grafo_fluxo`) e contagem atual (57 cadastradas / 56 indexadas / 2.001 chunks) | — |
