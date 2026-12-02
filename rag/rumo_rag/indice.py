@@ -76,7 +76,12 @@ def embed_consulta(q: str):
 
 def colecao(recriar: bool = False):
     import chromadb  # só a busca densa precisa; o modo bm25 roda sem chromadb/torch
-    cliente = chromadb.PersistentClient(path=str(config.CHROMA))
+    from chromadb.config import Settings
+
+    cliente = chromadb.PersistentClient(
+        path=str(config.CHROMA),
+        settings=Settings(anonymized_telemetry=False),
+    )
     if recriar:
         try:
             cliente.delete_collection(config.COLECAO)
@@ -114,7 +119,10 @@ def indexar(chunks: list[dict]) -> None:
     salvar_chunks(chunks)
     vetores = embed_passagens([c["texto_indexado"] for c in chunks])
     col = colecao(recriar=True)
-    campos = ("doc_id", "titulo", "orgao", "eixo", "curso", "tipo", "url", "data", "pagina", "secao")
+    campos = (
+        "doc_id", "titulo", "orgao", "eixo", "curso", "tipo",
+        "url", "data", "coleta", "pagina", "secao",
+    )
     for i in range(0, len(chunks), 500):
         lote = chunks[i:i + 500]
         col.add(ids=[c["chunk_id"] for c in lote],

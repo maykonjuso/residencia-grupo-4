@@ -109,6 +109,7 @@ def dividir(doc: dict, texto: str) -> list[dict]:
             "tipo": doc["tipo"],
             "url": doc["url"],
             "data": str(doc.get("data", "")),
+            "coleta": str(doc.get("coleta") or doc.get("coletado_em") or ""),
             "pagina": pagina,
             "secao": secao,
             "texto": corpo,

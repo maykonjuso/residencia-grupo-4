@@ -32,6 +32,18 @@ python exportar_demo.py           # atualiza os dados da demonstração na GitPa
 
 Os parâmetros de linha de comando e as variáveis de ambiente disponíveis para ajustar a busca e o backend de geração estão listados na **Tabela 1**.
 
+Depois que a ingestão e a primeira execução baixarem os modelos do Hugging Face, as execuções
+seguintes podem usar o cache local sem consultar o Hub:
+
+```bash
+HF_HUB_OFFLINE=1 python -m rumo_rag perguntar "Quanto um estudante paga no almoço?"
+```
+
+O modo offline exige que os modelos necessários já estejam no cache; se faltar algum arquivo,
+a execução falha em vez de tentar baixá-lo. Essa variável controla apenas o acesso ao Hugging Face:
+ela não bloqueia a coleta de documentos oficiais nem chamadas a serviços externos configurados
+explicitamente.
+
 | Opção | Exemplo | Efeito |
 |---|---|---|
 | `--eixo` | `--eixo ru` | Busca só no eixo RU, fluxo ou apoio |

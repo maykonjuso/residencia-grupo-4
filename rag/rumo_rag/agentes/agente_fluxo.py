@@ -70,7 +70,7 @@ class AgenteFluxo(Agente):
                     campo: trecho.get(campo)
                     for campo in (
                         "doc_id", "titulo", "orgao", "pagina",
-                        "secao", "url", "chunk_id",
+                        "secao", "url", "chunk_id", "coleta",
                     )
                 })
 

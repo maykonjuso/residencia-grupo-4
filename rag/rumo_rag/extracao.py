@@ -15,7 +15,15 @@ from . import config
 
 def carregar_catalogo() -> list[dict]:
     with open(config.CATALOGO, encoding="utf-8") as f:
-        return yaml.safe_load(f)["documentos"]
+        catalogo = yaml.safe_load(f)
+    coleta_padrao = catalogo.get("coleta", "")
+    return [
+        {
+            **doc,
+            "coleta": doc.get("coletado_em") or doc.get("coleta") or coleta_padrao,
+        }
+        for doc in catalogo["documentos"]
+    ]
 
 
 def caminho_local(doc: dict) -> Path:

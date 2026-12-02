@@ -3,8 +3,15 @@ import json
 import re
 from pathlib import Path
 
+import yaml
+
 raiz = Path(__file__).resolve().parent
 dados = json.loads((raiz / "avaliacao" / "resultados" / "demo_respostas.json").read_text(encoding="utf-8"))
+catalogo = yaml.safe_load((raiz / "catalogo.yaml").read_text(encoding="utf-8"))
+coleta_por_doc = {
+    doc["id"]: doc.get("coletado_em") or doc.get("coleta") or catalogo.get("coleta", "")
+    for doc in catalogo["documentos"]
+}
 rotulos = {json.loads(l)["id"]: json.loads(l).get("rotulo", "")
            for l in (raiz / "avaliacao" / "perguntas" / "perguntas_demo.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()}
 for d in dados:
@@ -12,6 +19,9 @@ for d in dados:
     d["backend_rotulo"] = "Qwen2.5-7B-Instruct · 4 bits · local" if d["backend"] == "hf" else d["backend"]
     for t in d["trechos_recuperados"]:
         t["texto"] = re.sub(r"^#+\s*", "", t["texto"], flags=re.M)[:600]
+        t.setdefault("coleta", coleta_por_doc.get(t.get("doc_id"), ""))
+    for f in d["fontes_citadas"]:
+        f.setdefault("coleta", coleta_por_doc.get(f.get("doc_id"), ""))
 destino = raiz.parent / "docs" / "javascripts" / "demo-dados.js"
 destino.write_text("/* Gerado por rag/exportar_demo.py. Não editar à mão. */\nwindow.RUMO_DEMO = "
                    + json.dumps(dados, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
@@ -33,7 +43,8 @@ for d in dados:
     if d["fontes_citadas"]:
         linhas.append("**Fontes citadas na resposta:**\n")
         for f in d["fontes_citadas"]:
-            linhas.append(f'- [{f["n"]}] **{f["doc_id"]}** · [{f["titulo"]}]({f["url"]}) · p. {f["pagina"]} · chunk `{f["chunk_id"]}`')
+            coleta = f' · coletado em {f["coleta"]}' if f.get("coleta") else ""
+            linhas.append(f'- [{f["n"]}] **{f["doc_id"]}** · [{f["titulo"]}]({f["url"]}) · p. {f["pagina"]}{coleta} · chunk `{f["chunk_id"]}`')
     else:
         linhas.append("**Fontes citadas na resposta:** nenhuma.")
     if d.get("valores_sem_fonte"):

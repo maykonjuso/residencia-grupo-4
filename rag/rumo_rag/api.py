@@ -301,6 +301,7 @@ def perguntar(
             "titulo": f.get("titulo") or "",
             "orgao": f.get("orgao") or "",
             "pagina": _pagina_int(f.get("pagina")),
+            "coleta": f.get("coleta") or "",
             "url": f.get("url") or "",
         }
         for idx, f in enumerate(resultado.get("fontes_contrato" if contrato else "fontes_citadas", []), start=1)

@@ -21,7 +21,7 @@ sys.path.insert(0, str(RAG))
 
 import yaml  # noqa: E402
 
-from rumo_rag import config, geracao  # noqa: E402
+from rumo_rag import config, extracao, geracao, indice  # noqa: E402
 
 with open(config.CATALOGO, encoding="utf-8") as f:
     CATALOGO = yaml.safe_load(f)
@@ -69,6 +69,17 @@ class RN01FonteOficial(unittest.TestCase):
     def test_catalogo_tem_data_de_coleta(self):
         self.assertRegex(str(CATALOGO.get("coleta", "")), r"^\d{4}-\d{2}-\d{2}$")
 
+    def test_f36_usa_https(self):
+        self.assertEqual(urlparse(DOCS["F36"]["url"]).scheme, "https")
+
+    def test_catalogo_propaga_data_de_coleta_individual_ou_padrao(self):
+        documentos = extracao.carregar_catalogo()
+        por_id = {doc["id"]: doc for doc in documentos}
+        for doc in documentos:
+            esperada = doc.get("coletado_em") or CATALOGO["coleta"]
+            with self.subTest(doc=doc["id"]):
+                self.assertEqual(por_id[doc["id"]]["coleta"], esperada)
+
     def test_todo_chunk_carrega_a_url_do_catalogo(self):
         if not config.CHUNKS.exists():
             self.skipTest("chunks.jsonl ainda não gerado")
@@ -77,6 +88,17 @@ class RN01FonteOficial(unittest.TestCase):
                 c = json.loads(linha)
                 self.assertIn(c["doc_id"], DOCS, f"{c['chunk_id']} aponta para documento fora do catálogo")
                 self.assertEqual(c["url"], DOCS[c["doc_id"]]["url"], c["chunk_id"])
+
+    def test_todo_chunk_carrega_data_de_coleta_do_catalogo(self):
+        if not config.CHUNKS.exists():
+            self.skipTest("chunks.jsonl ainda não gerado")
+        with open(config.CHUNKS, encoding="utf-8") as f:
+            for linha in f:
+                c = json.loads(linha)
+                doc = DOCS[c["doc_id"]]
+                esperada = doc.get("coletado_em") or CATALOGO["coleta"]
+                with self.subTest(chunk=c["chunk_id"]):
+                    self.assertEqual(c["coleta"], esperada)
 
 
 class RN02CitaFonte(unittest.TestCase):
@@ -93,10 +115,12 @@ class RN02CitaFonte(unittest.TestCase):
         self.assertIn("p. 1", ctx)
 
     def test_citacao_vira_documento_pagina_e_url(self):
-        fontes = geracao.citacoes_usadas("Custa R$ 5,20 [1].", TRECHOS)
+        trechos = [{**TRECHOS[0], "coleta": "2026-11-06"}]
+        fontes = geracao.citacoes_usadas("Custa R$ 5,20 [1].", trechos)
         self.assertEqual(len(fontes), 1)
         self.assertEqual(fontes[0]["doc_id"], "F04")
         self.assertEqual(fontes[0]["pagina"], 1)
+        self.assertEqual(fontes[0]["coleta"], "2026-11-06")
         self.assertEqual(fontes[0]["url"], "https://ru.unb.br/precos-e-grupos/")
 
     def test_citacao_para_trecho_inexistente_e_ignorada(self):
@@ -175,6 +199,34 @@ class RN04NadaSaiPorPadrao(unittest.TestCase):
                 mock.patch.object(geracao, "_gerar_ollama", return_value="ok [1]"):
             for backend in ("hf", "ollama"):
                 geracao.gerar("pergunta", TRECHOS, backend)
+
+    def test_cliente_chroma_desliga_telemetria(self):
+        from types import ModuleType, SimpleNamespace
+
+        chromadb = ModuleType("chromadb")
+        chromadb_config = ModuleType("chromadb.config")
+        chromadb.PersistentClient = mock.Mock()
+        settings = mock.Mock(side_effect=lambda **kwargs: SimpleNamespace(**kwargs))
+        chromadb_config.Settings = settings
+        chromadb.config = chromadb_config
+
+        with mock.patch.dict("sys.modules", {
+            "chromadb": chromadb,
+            "chromadb.config": chromadb_config,
+        }):
+            indice.colecao()
+
+        settings.assert_called_once_with(anonymized_telemetry=False)
+        chromadb.PersistentClient.assert_called_once_with(
+            path=str(config.CHROMA),
+            settings=SimpleNamespace(anonymized_telemetry=False),
+        )
+
+    def test_documentacao_explica_modo_offline_do_huggingface(self):
+        caminho = RAG.parent / "docs" / "entrega-2" / "como-executar.md"
+        texto = caminho.read_text(encoding="utf-8")
+        self.assertIn("HF_HUB_OFFLINE=1", texto)
+        self.assertIn("baixarem os modelos", texto.lower())
 
 
 class RN05SemDadoPessoal(unittest.TestCase):

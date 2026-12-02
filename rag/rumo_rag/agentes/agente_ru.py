@@ -101,6 +101,7 @@ def executar_agente_dominio(agente: Any, mensagem: Mensagem) -> Resposta:
             "pagina": t.get("pagina") if t.get("pagina") is not None else "",
             "secao": t.get("secao") or "",
             "url": t.get("url") or "",
+            "coleta": t.get("coleta") or "",
             "texto": t.get("texto") or "",
         }
         for t in trechos
@@ -359,6 +360,7 @@ class AgenteRU(Agente):
                         "secao",
                         "url",
                         "chunk_id",
+                        "coleta",
                     )
                 })
 

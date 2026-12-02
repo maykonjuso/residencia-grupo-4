@@ -142,7 +142,9 @@
           var resp = c.resposta.length > 260 ? c.resposta.slice(0, 257) + "…" : c.resposta;
           digitar(r, resp, 12, function () {
             fontes.textContent = c.fontes_citadas.length
-              ? "fontes: " + c.fontes_citadas.map(function (f) { return f.doc_id + " p." + f.pagina; }).join(" · ")
+              ? "fontes: " + c.fontes_citadas.map(function (f) {
+                return f.doc_id + " p." + f.pagina + (f.coleta ? " · coleta " + f.coleta : "");
+              }).join(" · ")
               : "sem fonte → não respondeu";
           });
         });
@@ -188,7 +190,8 @@
       html += '<div class="rm-exp__fontes"><b>Fontes citadas:</b>';
       if (!d.fontes_citadas.length) html += " nenhuma (o sistema não encontrou base para responder).";
       d.fontes_citadas.forEach(function (f) {
-        html += '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">[' + f.n + "] " + esc(f.doc_id) + " · " + esc(f.titulo) + " · p." + f.pagina + "</a>";
+        var coleta = f.coleta ? " · coletado em " + esc(f.coleta) : "";
+        html += '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">[' + f.n + "] " + esc(f.doc_id) + " · " + esc(f.titulo) + " · p." + f.pagina + coleta + "</a>";
       });
       html += "</div><p class=\"legenda\">Busca " + d.tempo_busca_s + " s · geração " + d.tempo_geracao_s + " s (RTX 4060).</p></div>";
       painel.innerHTML = html;

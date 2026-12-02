@@ -174,7 +174,9 @@ def _numeros_citados(resposta: str, n_trechos: int) -> list[int]:
 def citacoes_usadas(resposta: str, trechos: list[dict]) -> list[dict]:
     """Lista as fontes efetivamente citadas na resposta (rastreabilidade)."""
     nums = _numeros_citados(resposta, len(trechos))
-    return [{"n": n, **{k: trechos[n - 1][k] for k in ("doc_id", "titulo", "orgao", "pagina", "url", "chunk_id")}}
+    return [{"n": n, **{k: trechos[n - 1].get(k, "") for k in (
+                "doc_id", "titulo", "orgao", "pagina", "url", "chunk_id", "coleta",
+            )}}
             for n in nums]
 
 
