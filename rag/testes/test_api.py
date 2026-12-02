@@ -134,6 +134,11 @@ def test_perguntar_multiagente_composto_ru_e_fluxo(client):
     docs = {f["doc_id"] for f in dados["fontes"]}
     assert "F56" in docs
     assert "F16" in docs
+    ns = [f["n"] for f in dados["fontes"]]
+    assert len(ns) == len(set(ns))
+    import re
+    citados = {int(n) for n in re.findall(r"\[(\d+)\]", dados["resposta"])}
+    assert citados <= set(ns)
     assert len(dados["trace"]["subperguntas"]) == 2
     assert dados["trace"]["degradado"] is False
 
@@ -258,3 +263,32 @@ def test_contrato_v1_validacao_pydantic_estrita(client):
     modelo = RespostaV1Estrita.model_validate(r.json())
     assert modelo.grupo == "grupo04"
     assert modelo.encontrou_base is True
+
+
+def test_perguntar_composta_com_hoje_e_contexto_data_devolve_duas_partes_e_citacoes_unicas(client):
+    import re
+
+    for data_ref, docs_esperados in (("2026-11-26", {"F16"}), ("2026-11-20", {"F56", "F16"})):
+        r = client.post(
+            "/perguntar?trace=true",
+            json={
+                "pergunta": "O que tem no almoço de hoje e quais os pré-requisitos de Testes de Software?",
+                "contexto": {"campus": "gama", "data": data_ref},
+            },
+        )
+        assert r.status_code == 200
+        dados = r.json()
+        assert set(dados.keys()) == CHAVES_V1 | {"trace"}
+
+        assert len(dados["trace"]["subperguntas"]) == 2
+        etapa_par = next(e for e in dados["trace"]["etapas"] if e["etapa"] == "execucao_paralela")
+        assert len(etapa_par["execucoes"]) == 2
+        assert [ex["agente"] for ex in etapa_par["execucoes"]] == ["ru", "fluxo"]
+        assert "dia letivo regular" not in dados["resposta"]
+        assert "26/11/2026 —" not in dados["resposta"]
+
+        ns = [f["n"] for f in dados["fontes"]]
+        assert len(ns) == len(set(ns)), f"n repetido em fontes: {dados['fontes']}"
+        citados = {int(n) for n in re.findall(r"\[(\d+)\]", dados["resposta"])}
+        assert citados and citados <= set(ns)
+        assert docs_esperados <= {f["doc_id"] for f in dados["fontes"]}
