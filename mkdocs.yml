@@ -163,6 +163,12 @@ nav:
       - Minha Semana (#59): entrega-5/minha-semana.md
       - Limitações e casos de falha: entrega-5/limitacoes-e-falhas.md
       - Demonstração: entrega-5/demonstracao.md
+  - Entrega 6:
+      - entrega-6/index.md
+      - Arquitetura e stack: entrega-6/arquitetura-e-stack.md
+      - Monitoramento e erros: entrega-6/monitoramento-e-erros.md
+      - Execução e implantação: entrega-6/execucao-e-implantacao.md
+      - Demonstração end-to-end: entrega-6/demonstracao.md
   - Sobre:
       - sobre/index.md
       - Processo de trabalho: sobre/processo.md
