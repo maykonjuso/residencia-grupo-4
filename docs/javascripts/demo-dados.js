@@ -239,7 +239,7 @@ window.RUMO_DEMO = [
  },
  {
   "pergunta": "Quais disciplinas preciso ter feito antes de cursar Testes de Software?",
-  "resposta": "Para cursar Testes de Software (FGA0314), o grafo atual adota o pré-requisito alternativo Métodos de Desenvolvimento de Software (FGA0312) ou Requisitos de Software (FGA0313) [1][2] (registro histórico de 09/11/2026, anterior ao PR #88: indicava FGA0313 como obrigatório e FGA0312 como ligação tracejada).",
+  "resposta": "Para cursar Testes de Software (FGA0314), o pré-requisito alternativo (OU) é Métodos de Desenvolvimento de Software (MDS) (FGA0312) ou Requisitos de Software (FGA0313) [1][2].",
   "fontes_citadas": [
    {
     "n": 1,
@@ -271,7 +271,7 @@ window.RUMO_DEMO = [
     "similaridade": 0.6781,
     "nota_rrf": 0.03252,
     "url": "https://software.unb.br/wp-content/uploads/2026/02/grade_curricular_esw.jpg",
-    "texto": "de Software (FGA0313) (seta cheia); o fluxograma também liga Métodos de Desenvolvimento de Software (FGA0312) a Testes de Software por seta tracejada. - Para cursar Gerência de Configuração e Evolução de Software (FGA0317), é preciso ter cursado antes: Testes de Software (FGA0314). - Para cursar Engenharia de Produto de Software (FGA0316), é preciso ter cursado antes: Técnicas de Programação em Plataformas Emergentes (FGA0242). - Para cursar Estruturas de Dados 2 (FGA0030), é preciso ter cursado antes: Estruturas de Dados 1 (FGA0146). - Para cursar Projeto e Análise de Algoritmos (FGA0124), é "
+    "texto": "preciso ter cursado antes (pré-requisito alternativo OU): Métodos de Desenvolvimento de Software (MDS) (FGA0312) ou Requisitos de Software (FGA0313). - Para cursar Gerência de Configuração e Evolução de Software (FGA0317), é preciso ter cursado antes: Testes de Software (FGA0314). - Para cursar Engenharia de Produto de Software (FGA0316), é preciso ter cursado antes: Técnicas de Programação em Plataformas Emergentes (FGA0242). - Para cursar Estruturas de Dados 2 (FGA0030), é preciso ter cursado antes: Estruturas de Dados 1 (FGA0146). - Para cursar Projeto e Análise de Algoritmos (FGA0124), é p"
    },
    {
     "chunk_id": "F16-0011",
@@ -282,7 +282,7 @@ window.RUMO_DEMO = [
     "similaridade": 0.6668,
     "nota_rrf": 0.03252,
     "url": "https://software.unb.br/wp-content/uploads/2026/02/grade_curricular_esw.jpg",
-    "texto": "Pré-requisitos de cada disciplina de Engenharia de Software (lidos das setas do fluxograma)\nSeta cheia = pré-requisito indicado no fluxograma. Seta tracejada = ligação indicada de forma tracejada no fluxograma (confirmar no SIGAA se é pré-requisito ou correquisito). - Para cursar Cálculo 2 (MAT0026), é preciso ter cursado antes: Cálculo 1 (MAT0025). - Para cursar Métodos Numéricos para Engenharia (FGA0160), é preciso ter cursado antes: Cálculo 2 (MAT0026). - Para cursar Gestão da Produção e Qualidade (FGA0307), é preciso ter cursado antes: Engenharia Econômica (FGA0133). - Para cursar Orientaç"
+    "texto": "Pré-requisitos de cada disciplina de Engenharia de Software (lidos das setas do fluxograma)\nSeta cheia = pré-requisito indicado no fluxograma. Seta tracejada = ligação indicada de forma tracejada no fluxograma (confirmar no SIGAA se é pré-requisito ou correquisito). Pré-requisito alternativo (OU) = basta ter cursado qualquer uma das disciplinas indicadas. - Para cursar Cálculo 2 (MAT0026), é preciso ter cursado antes: Cálculo 1 (MAT0025). - Para cursar Métodos Numéricos para Engenharia (FGA0160), é preciso ter cursado antes: Cálculo 2 (MAT0026). - Para cursar Gestão da Produção e Qualidade (FG"
    },
    {
     "chunk_id": "F16-0013",
