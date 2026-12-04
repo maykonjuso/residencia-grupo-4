@@ -9,6 +9,7 @@ A **Tabela 1** apresenta o histórico de versões e entregas publicadas nesta Gi
 | 3.0 | 13/11/2026 | [Entrega 3 · Respostas baseadas em evidências](../entrega-3/index.md) | Comparação empírica com e sem RAG nas 32 perguntas-ouro, fidelidade, alucinação, análise de falha e reescrita de consulta |
 | 4.0 | 20/11/2026 | [Entrega 4 · Primeiro Protótipo Multiagente](../entrega-4/index.md) | Orquestrador, Agente RU, Agente Fluxo, Agente Validador, Sintetizador, paralelismo, estudo comparativo de roteamento, integração do cardápio semanal com alergênicos e API v1.0 multiagente |
 | 5.0 | 30/11/2026 | [Entrega 5 · Assistente de IA Multimodal](../entrega-5/index.md) | Modalidades (Texto, PDF e ícones de alergênicos), política bloqueante LGPD para documentos pessoais (`#59`), oferta pública SIGAA (`F59` / `oferta_turmas`), limitações, casos de falha e demonstração |
+| 6.0 | 07/12/2026 *(em andamento)* | [Entrega 6 · Aplicação Funcional End-to-End](../entrega-6/index.md) | Arquitetura de alto nível, stack tecnológica, monitoramento e tratamento de erros, execução/implantação e templates de UX e demonstração end-to-end |
 
 <p class="legenda">Tabela 1. Histórico de versões desta GitPage.</p>
 
@@ -28,6 +29,7 @@ Ao clicar no botão, o script [`rumo.js`](../javascripts/rumo.js) lê automatica
    - **Entrega 3:** [`/entrega-3/`](../entrega-3/index.md)
    - **Entrega 4:** [`/entrega-4/`](../entrega-4/index.md)
    - **Entrega 5:** [`/entrega-5/`](../entrega-5/index.md)
+   - **Entrega 6:** [`/entrega-6/`](../entrega-6/index.md)
 2. Role até o final da página e clique no botão **📄 Gerar PDF consolidado desta Entrega (A4)**.
 3. Na janela de impressão do navegador, confirme:
    - **Destino:** Salvar como PDF
