@@ -406,17 +406,22 @@ def test_repositorio_cobre_todos_os_5_cursos_fcte_com_dags_validos():
     assert cursos_slug == {"software", "aeroespacial", "eletronica", "automotiva", "energia"}
     assert {
         "software-2024-2",
+        "software-2017-2024",
         "aeroespacial-2025",
         "eletronica-2023",
         "automotiva-2018-2026",
         "automotiva-2027",
         "energia-2024",
+        "energia-2018",
     } <= ids
 
     for cid, grafo in repo.curriculos.items():
         assert nx.is_directed_acyclic_graph(grafo.grafo), cid
-        assert grafo.vigencia["inicio"]
-        assert grafo.vigencia["descricao"]
+        assert grafo.vigencia["inicio"], cid
+        assert grafo.vigencia["descricao"], cid
+        assert all(d.codigo_oficial for d in grafo.disciplinas.values()), cid
+        assert grafo.cobertura_prerequisitos == "completa", cid
+        assert grafo.cobertura_equivalencias == "completa", cid
 
 
 def test_aeroespacial_e_eletronica_respondem_prerequisitos_corequisitos_e_gargalos():
@@ -443,7 +448,7 @@ def test_aeroespacial_e_eletronica_respondem_prerequisitos_corequisitos_e_gargal
     assert "PPC 2023" in res_el["texto"]
 
 
-def test_automotiva_coexiste_com_duas_vigencias_e_recusa_prerequisitos_sem_inventar():
+def test_automotiva_coexiste_com_duas_vigencias_e_prerequisitos_oficiais_sigaa():
     from rumo_rag.grafo_curricular import carregar_repositorio_grafos
 
     repo = carregar_repositorio_grafos()
@@ -452,11 +457,19 @@ def test_automotiva_coexiste_com_duas_vigencias_e_recusa_prerequisitos_sem_inven
         "Quais os pré-requisitos de Dinâmica de Veículos em Automotiva 2027?"
     )
     assert res_2027 is not None
-    assert res_2027["tipo_consulta"] == "prerequisitos_indisponiveis"
+    assert res_2027["tipo_consulta"] == "prerequisitos"
     assert res_2027["dados"]["curriculo_id"] == "automotiva-2027"
-    assert res_2027["dados"]["cobertura_prerequisitos"] == "indisponivel_na_base"
+    assert res_2027["dados"]["cobertura_prerequisitos"] == "completa"
+    assert res_2027["dados"]["disciplina"]["codigo"] == "FGA0230"
+    assert [c["codigo"] for c in res_2027["dados"]["confirmados"]] == ["FGA0102"]
     assert any(o["curriculo_id"] == "automotiva-2018-2026" for o in res_2027["dados"]["outras_vigencias"])
-    assert res_2027["fonte"]["doc_id"] == "F19"
+    assert res_2027["fonte"]["doc_id"] == "F60"
+
+    # Preserva expressão CNF complexa (AND/OR) em Eletrônica Veicular (FGA0226)
+    g27 = repo.por_id("automotiva-2027")
+    conf_226, _ = g27.prerequisitos("FGA0226")
+    assert len(conf_226) == 4
+    assert all(a.alternativas for a in conf_226)
 
     res_2018 = repo.consultar_estruturado(
         "Disciplinas do 3º nível de Engenharia Automotiva para ingressantes de 2020"
@@ -464,19 +477,79 @@ def test_automotiva_coexiste_com_duas_vigencias_e_recusa_prerequisitos_sem_inven
     assert res_2018 is not None
     assert res_2018["tipo_consulta"] == "vigencia_curriculo"
     assert res_2018["dados"]["curriculo_id"] == "automotiva-2018-2026"
-    assert any("Ergonomia" in d["nome"] or "Ondulatória" in d["nome"] for d in res_2018["dados"]["disciplinas"])
-    assert all(not d["codigo_oficial"] for d in res_2018["dados"]["disciplinas"])
+    assert any(d["codigo"] == "FGA0090" for d in res_2018["dados"]["disciplinas"])
+    assert all(d["codigo_oficial"] for d in res_2018["dados"]["disciplinas"])
 
 
-def test_energia_responde_grade_e_nao_inventa_prerequisitos():
+def test_energia_coexiste_em_duas_vigencias_sigaa_e_responde_prerequisitos_oficiais():
     from rumo_rag.grafo_curricular import carregar_repositorio_grafos
 
     repo = carregar_repositorio_grafos()
-    res_pre = repo.consultar_estruturado("Quais os pré-requisitos de Biorrefinarias em Engenharia de Energia?")
-    assert res_pre is not None
-    assert res_pre["tipo_consulta"] == "prerequisitos_indisponiveis"
-    assert res_pre["dados"]["curriculo_id"] == "energia-2024"
-    assert res_pre["fonte"]["doc_id"] == "F23"
+
+    # Matriz ativa 6289/2 (2024/2+)
+    res_2024 = repo.consultar_estruturado(
+        "Quais os pré-requisitos de Sistemas Hidroelétricos em Engenharia de Energia?"
+    )
+    assert res_2024 is not None
+    assert res_2024["tipo_consulta"] == "prerequisitos"
+    assert res_2024["dados"]["curriculo_id"] == "energia-2024"
+    assert res_2024["dados"]["disciplina"]["codigo"] == "FGA0329"
+    assert [c["codigo"] for c in res_2024["dados"]["confirmados"]] == ["FGA0091"]
+    assert res_2024["fonte"]["doc_id"] == "F60"
+
+    # Disciplina obrigatória da matriz anterior 6289/1 (2018/1 a 2024/1): Biorrefinarias (FGA0236)
+    res_bio = repo.consultar_estruturado(
+        "Quais os pré-requisitos de Biorrefinarias em Engenharia de Energia?"
+    )
+    assert res_bio is not None
+    assert res_bio["tipo_consulta"] == "prerequisitos"
+    assert res_bio["dados"]["curriculo_id"] == "energia-2018"
+    assert res_bio["dados"]["disciplina"]["codigo"] == "FGA0236"
+    assert {c["codigo"] for c in res_bio["dados"]["confirmados"]} == {"ENM0068", "FGA0156", "FGA0204"}
+    assert res_bio["fonte"]["doc_id"] == "F60"
+
+
+def test_software_coexiste_pre_e_pos_2024_2_com_vigencias_distintas():
+    from rumo_rag.grafo_curricular import carregar_repositorio_grafos
+
+    repo = carregar_repositorio_grafos()
+    sw_novo = repo.por_id("software-2024-2")
+    sw_antigo = repo.por_id("software-2017-2024")
+    assert sw_novo.vigencia["inicio"] == "2024/2"
+    assert sw_novo.vigencia["fim"] is None
+    assert sw_novo.metadados["total_creditos"] == 235
+    assert sw_antigo.vigencia["inicio"] == "2017/1"
+    assert sw_antigo.vigencia["fim"] == "2024/1"
+    assert sw_antigo.metadados["total_creditos"] == 232
+
+    res_antigo = repo.consultar_estruturado(
+        "Quais os pré-requisitos de Testes de Software no currículo antigo de Engenharia de Software?"
+    )
+    assert res_antigo is not None
+    assert res_antigo["tipo_consulta"] == "prerequisitos"
+    assert res_antigo["dados"]["curriculo_id"] == "software-2017-2024"
+    assert res_antigo["dados"]["disciplina"]["codigo"] == "FGA0238"
+    assert [c["codigo"] for c in res_antigo["dados"]["confirmados"]] == ["FGA0138"]
+    assert any(o["curriculo_id"] == "software-2024-2" for o in res_antigo["dados"]["outras_vigencias"])
+
+    res_vig_antes = repo.consultar_estruturado(
+        "Qual o currículo de Engenharia de Software antes de 2024/2?"
+    )
+    assert res_vig_antes is not None
+    assert res_vig_antes["tipo_consulta"] == "vigencia_curriculo"
+    assert res_vig_antes["dados"]["curriculo_id"] == "software-2017-2024"
+    assert "232 créditos" in res_vig_antes["texto"]
+
+
+def test_fallback_sem_sigaa_recusa_prerequisitos_sem_inventar():
+    from rumo_rag import config
+
+    f23 = (config.DADOS / "curados" / "F23_matriz_energia.md").read_text(encoding="utf-8")
+    grafo_f23 = GrafoCurricular.de_matriz_energia(f23)
+    assert grafo_f23.cobertura_prerequisitos == "indisponivel_na_base"
+    res = grafo_f23.consultar_estruturado("Quais os pré-requisitos de Biorrefinarias?")
+    assert res is not None
+    assert res["tipo_consulta"] == "prerequisitos_indisponiveis"
 
 
 def test_equivalencias_e_resolucao_por_codigo_antigo():
@@ -496,6 +569,18 @@ def test_equivalencias_e_resolucao_por_codigo_antigo():
     assert res_eq_el["dados"]["curriculo_id"] == "eletronica-2023"
     assert res_eq_el["dados"]["equivalencias"][0]["equivalentes"] == ["FGA0096"]
     assert res_eq_el["fonte"]["doc_id"] == "F21"
+
+    # Equivalência oficial SIGAA em Engenharia de Energia (FGA0302 <-> FGA0161) e Automotiva (FGA0194 <-> FGA0193)
+    res_eq_en = repo.consultar_estruturado("Qual a equivalência de FGA0161 em Engenharia de Energia?")
+    assert res_eq_en is not None
+    assert res_eq_en["tipo_consulta"] == "equivalencias"
+    assert res_eq_en["dados"]["curriculo_id"] == "energia-2024"
+    assert any(eq["codigo"] == "FGA0302" for eq in res_eq_en["dados"]["equivalencias"])
+
+    res_eq_au = repo.consultar_estruturado("Qual a equivalência de FGA0194 em Engenharia Automotiva 2027?")
+    assert res_eq_au is not None
+    assert res_eq_au["dados"]["curriculo_id"] == "automotiva-2027"
+    assert any("FGA0193" in eq["equivalentes"] for eq in res_eq_au["dados"]["equivalencias"])
 
     # Perguntar pré-requisitos usando código antigo (FGA0238 -> FGA0314 Testes de Software)
     res_antigo = repo.consultar_estruturado("Quais os pré-requisitos de FGA0238?")

@@ -16,6 +16,20 @@ fontes_de_coleta:
     formato: "HTML com um link por semana (texto \"ISM – dd/mm/aaaa A dd/mm/aaaa\") para PDF com a tabela do cardápio"
     data: "2026-11-18"   # verificação da URL e do formato
     coletor: "rumo_rag.coleta.scraper (issue #50)"
+  - id: componentes-sigaa
+    titulo: "Fichas públicas dos componentes curriculares da UnB"
+    orgao: "UnB · SIGAA (consulta pública)"
+    url: "https://sigaa.unb.br/sigaa/public/componentes/busca_componentes.jsf"
+    formato: "Ficha por código SIGAA, com pré-requisitos, correquisitos, equivalências e currículos"
+    data: "2026-12-02"
+    coletor: "rumo_rag.coleta.sigaa.coletar_componente (issue #82)"
+  - id: estruturas-sigaa
+    titulo: "Estruturas curriculares públicas dos cursos de graduação da FCTE"
+    orgao: "UnB · SIGAA (consulta pública)"
+    url: "https://sigaa.unb.br/sigaa/public/curso/curriculo.jsf"
+    formato: "Relatório da Estrutura Curricular por matriz (níveis, códigos SIGAA, cargas horárias e vigência)"
+    data: "2026-12-02"
+    coletor: "rumo_rag.coleta.sigaa.coletar_estrutura_curricular (issue #82)"
 
 documentos:
   # ------------------------------------------------------------------ RU
@@ -526,3 +540,12 @@ documentos:
     url: "https://sigaa.unb.br/sigaa/public/turmas/listar.jsf"
     arquivo: curados/oferta_turmas_fcte_2026-2.md
     coletado_em: "2026-12-02"  # python -m rumo_rag.coleta turmas (#56)
+  - id: F60
+    titulo: "Estruturas curriculares e fichas de componentes da FCTE — SIGAA (consulta pública)"
+    orgao: "UnB · SIGAA (consulta pública)"
+    eixo: fluxo
+    tipo: matriz
+    data: "2026-12-02"
+    url: "https://sigaa.unb.br/sigaa/public/curso/curriculo.jsf"
+    arquivo: curados/F60_sigaa_estruturas_fcte.md
+    coletado_em: "2026-12-02"  # python -m rumo_rag.coleta estrutura + componente (#82)
