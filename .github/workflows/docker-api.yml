@@ -14,7 +14,7 @@ on:
         type: boolean
         default: true
       deploy_azure:
-        description: "Atualizar Azure Container App automaticamente (exige secret AZURE_CREDENTIALS)"
+        description: "Atualizar Azure Container App automaticamente (exige OIDC ou AZURE_CREDENTIALS)"
         required: false
         type: boolean
         default: true
@@ -99,28 +99,44 @@ jobs:
     needs: build-and-push
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.deploy_azure == false) }}
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
-      - name: Verificar se o secret AZURE_CREDENTIALS está configurado
+      - name: Verificar credenciais da Azure (OIDC ou AZURE_CREDENTIALS)
         id: check
         env:
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
         run: |
-          if [ -n "$AZURE_CREDENTIALS" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$CLIENT_ID" ] && [ -n "$TENANT_ID" ] && [ -n "$SUBSCRIPTION_ID" ]; then
+            echo "mode=oidc" >> "$GITHUB_OUTPUT"
+          elif [ -n "$AZURE_CREDENTIALS" ]; then
+            echo "mode=creds" >> "$GITHUB_OUTPUT"
           else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "AZURE_CREDENTIALS não configurado; pulando deploy automático na Azure (imagem já publicada no GHCR)."
+            echo "mode=none" >> "$GITHUB_OUTPUT"
+            echo "Credenciais da Azure não configuradas; pulando deploy automático (imagem já publicada no GHCR)."
           fi
 
-      - name: Autenticar na Azure
-        if: steps.check.outputs.configured == 'true'
+      - name: Autenticar na Azure (OIDC sem senha)
+        if: steps.check.outputs.mode == 'oidc'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Autenticar na Azure (AZURE_CREDENTIALS legado)
+        if: steps.check.outputs.mode == 'creds'
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Atualizar revisão da Azure Container App
-        if: steps.check.outputs.configured == 'true'
+        if: steps.check.outputs.mode != 'none'
         env:
           APP_NAME: ${{ vars.AZURE_CONTAINER_APP || 'rumo-api' }}
           RG_NAME: ${{ vars.AZURE_RESOURCE_GROUP || 'rg-rumo' }}
