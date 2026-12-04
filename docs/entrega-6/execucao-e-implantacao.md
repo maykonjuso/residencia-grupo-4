@@ -143,6 +143,24 @@ az containerapp logs show --name rumo-api --resource-group rg-rumo --follow
 
 *(Opcional: adicione `--secrets rumo-api-token="<TOKEN>"` e `RUMO_API_TOKEN=secretref:rumo-api-token` para exigir autenticação Bearer em `POST /perguntar`. Caso prefira não usar GHCR, também é possível compilar com `az acr build` em um Azure Container Registry Basic usando o mesmo `Dockerfile`.)*
 
+- **Atualização contínua do contêiner após mudanças na `main`:**
+  - **CD automático (recomendado):** o workflow [`.github/workflows/docker-api.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-api.yml) possui um job condicional `deploy-azure` que atualiza automaticamente a Azure Container App com a tag imutável `sha-<7chars>` sempre que o secret **`AZURE_CREDENTIALS`** estiver cadastrado em *Settings → Secrets and variables → Actions* (com nomes opcionais nas *Variables* `AZURE_RESOURCE_GROUP`, padrão `rg-rumo`, e `AZURE_CONTAINER_APP`, padrão `rumo-api`). Para gerar o JSON do secret uma única vez no Azure Cloud Shell:
+
+```bash
+SUB_ID=$(az account show --query id -o tsv)
+az ad sp create-for-rbac --name "rumo-github-deploy" --role Contributor \
+  --scopes "/subscriptions/$SUB_ID/resourceGroups/rg-rumo" --sdk-auth
+```
+
+  - **Atualização manual (sem secret no GitHub):** após o workflow publicar a nova imagem no GHCR, basta criar uma nova revisão apontando para a tag do commit (ou forçar `:latest` com `--revision-suffix`):
+
+```bash
+az containerapp update \
+  --name rumo-api \
+  --resource-group rg-rumo \
+  --image ghcr.io/maykonjuso/residencia-grupo-4-api:sha-<7chars>
+```
+
 ### 5.2. Vercel (Front-end React + Vite e fallback leve da API)
 
 - **Uso principal na Entrega 6:** hospedar a interface web *mobile-first* apontando `VITE_API_URL` para o domínio HTTPS da Azure Container App (`https://rumo-api.<regiao>.azurecontainerapps.io`).
@@ -184,3 +202,4 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
     | 02/12/2026 | 1.0 | Guia de execução local, testes automatizados, deploy no Render/Vercel e template de validação pós-deploy da Entrega 6 | Grupo 04 |
     | 04/12/2026 | 1.1 | Arquitetura de deploy final: Hugging Face Spaces Docker (16 GB RAM, busca híbrida + `LiquidAI/d1-omni-600M`) para o back-end e Vercel para o front-end (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.2 | Migração do deploy gratuito do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB, GHCR, sem cartão) após restrição PRO no HF Spaces Docker (PR #127) | Grupo 04 |
+    | 04/12/2026 | 1.3 | Documentação da rotina de atualização contínua da Azure Container App (CD automático via `AZURE_CREDENTIALS` e `az containerapp update` manual) | Grupo 04 |
