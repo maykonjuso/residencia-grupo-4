@@ -10,11 +10,14 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 ## 1. Visão geral, ciclo de vida, autenticação e CORS
 
 - **Aplicação FastAPI:** `rumo_rag.api:app` (`title="RUmo · Grupo 04"`, `version="1.0.0"`).
-- **Ciclo de vida (`lifespan`):** quando `RUMO_CARDAPIO_AUTO_FETCH` está ativo (padrão `1`) e `VERCEL` não está definida, inicia a tarefa assíncrona `_loop_sincronizacao_cardapio()`, que sincroniza `cardapio_semanal.json` periodicamente sem bloquear o servidor.
+- **Ciclo de vida (`lifespan`):**
+  - Quando `RUMO_CARDAPIO_AUTO_FETCH` está ativo (padrão `1`) e `VERCEL` não está definida, inicia `_loop_sincronizacao_cardapio()` em segundo plano.
+  - Quando `RUMO_USAR_D1=1` e `RUMO_PREAQUECER_D1=1`, inicia `_preaquecer_classificador_d1()` em segundo plano para carregar o `LiquidAI/d1-omni-600M` sem travar o *health check* de startup.
+- **Logs estruturados JSON sem PII:** middleware HTTP gera/propaga o cabeçalho `X-Request-Id` e registra 1 linha JSON em `rumo.api` por requisição (`timestamp`, `request_id`, `method`, `path`, `status_code`, `latencia_ms`, `backend_efetivo`, `degradado`, `erro_tipo`), sem jamais registrar `pergunta`, `perfil`, PDF ou `Authorization` (`RN-05` / `#60`).
 - **Autenticação (`RUMO_API_TOKEN`):**
   - Quando a variável está vazia (padrão local), nenhuma rota exige token.
   - Quando definida, **`POST /perguntar`** e **`POST /cardapio/atualizar`** exigem o cabeçalho `Authorization: Bearer <token>`, validado em tempo constante via `secrets.compare_digest`. Em caso de falha, a API responde **`HTTP 401`** com cabeçalho `WWW-Authenticate: Bearer` e corpo `{"detail": "Token ausente ou inválido."}`.
-- **CORS:** origens configuradas por `RUMO_CORS_ORIGINS` (lista separada por vírgulas; padrão `*`), com `allow_credentials=False`, métodos `GET`, `POST`, `OPTIONS` e cabeçalhos `Authorization`, `Content-Type`.
+- **CORS:** origens configuradas por `RUMO_CORS_ORIGINS` (lista separada por vírgulas; padrão `*`), com `allow_credentials=False`, métodos `GET`, `POST`, `OPTIONS`, cabeçalhos permitidos `Authorization`, `Content-Type`, `X-Request-Id` e cabeçalho exposto `X-Request-Id`.
 
 ### Variáveis de ambiente
 
@@ -32,7 +35,8 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | `RUMO_OPENAI_MODEL` | `gpt-4o-mini` | Modelo usado no backend `openai` |
 | `RUMO_OPENAI_TIMEOUT` | `180` | Timeout em segundos para chamadas ao backend `openai` |
 | `RUMO_EMBEDDING` | `BAAI/bge-m3` | Modelo de embeddings (define o diretório do ChromaDB) |
-| `RUMO_USAR_D1` | `1` | Habilita o classificador de consultas compostas (`0` desliga) |
+| `RUMO_USAR_D1` | `1` | Habilita o classificador `LiquidAI/d1-omni-600M` (`0` desliga) |
+| `RUMO_PREAQUECER_D1` | `0` | Quando `1` (e `RUMO_USAR_D1=1`), pré-carrega o `d1-omni-600M` em segundo plano no startup (`Dockerfile` HF Spaces) |
 | `RUMO_DECISION_MODEL` | `LiquidAI/d1-omni-600M` | Modelo do Estágio 1 de decisão de decomposição |
 | `RUMO_DECISION_THRESHOLD` | `0.39` | Limiar de probabilidade para acionar decomposição |
 | `RUMO_DECOMP_MODEL` | valor de `RUMO_OLLAMA_MODEL` | Modelo usado na decomposição de perguntas compostas |
@@ -54,6 +58,10 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | `GET` | `/` | Não | Descoberta do serviço, status e lista de rotas ativas |
 | `GET` | `/saude` | Não | Diagnóstico operacional (busca, backend, chunks, agentes e cardápio) |
 | `POST` | `/perguntar` | Opcional (`TOKEN`) | Consulta principal multiagente (contrato v1.0 com o Grupo 09) |
+| `GET` | `/grafo` | Não | Lista os 5 cursos (8 currículos SIGAA) ou retorna o grafo completo de um currículo |
+| `POST` | `/grafo/progresso` | Não | Cálculo stateless de progresso, matérias liberadas (`OU`) e `destrava_com_cursando` |
+| `GET` | `/turmas` | Não | Consulta filtrável à oferta pública de turmas da FCTE (`fcte_2026-2.json`, `#56`) |
+| `POST` | `/proativo` | Não | Cartão único contextual determinístico do Milton (Issue `#65`, sem LLM) |
 | `GET` | `/cardapio` | Não | Consulta determinística ao cardápio estruturado (`F56` + histórico) |
 | `POST` | `/cardapio/atualizar` | Opcional (`TOKEN`) | Força sincronização imediata do cardápio da semana corrente |
 | `GET` | `/precos` | Não | Tabela oficial de preços do RU por grupo (`I`–`IV`) com procedência (`#66`) |
@@ -83,6 +91,10 @@ Identificação básica do serviço e descoberta de rotas.
       "rotas": [
         "/saude",
         "/perguntar",
+        "/grafo",
+        "/grafo/progresso",
+        "/turmas",
+        "/proativo",
         "/calendario",
         "/precos",
         "/cardapio",
@@ -107,10 +119,16 @@ Health check oficial (utilizado pelo Render em `render.yaml` e pela tela **Perfi
     {
       "status": "ok",
       "grupo": "grupo04",
-      "busca": "bm25",
-      "backend": "extrativo",
+      "busca": "hibrido",
+      "busca_hibrida_disponivel": true,
+      "backend": "openai",
       "token": false,
-      "modelo": null,
+      "modelo": "nvidia/nemotron-3.5-lightning:free",
+      "classificador": {
+        "ativo": true,
+        "modelo": "LiquidAI/d1-omni-600M",
+        "carregado": true
+      },
       "chunks": 2001,
       "multiagente": true,
       "agentes": [
@@ -539,6 +557,55 @@ Monta a grade semanal de **segunda-feira a sábado** a partir do perfil sanitiza
 
 ---
 
+### `GET /grafo`
+
+Lista os **5 cursos e 8 currículos** da FCTE (`versao_schema: "2.0"`) quando chamada sem parâmetros, ou retorna o grafo estruturado completo de um currículo específico (`?curriculo_id=software-2024-2` ou `?curso=software&vigencia=2024/2`) com `nos`, `arestas` (incluindo cláusulas `alternativas` OU e `incerta`), `equivalencias`, `gargalos`, `caminho_critico`, `outras_vigencias` e `fonte`. Retorna `HTTP 404` se o currículo não existir.
+
+---
+
+### `POST /grafo/progresso`
+
+Cálculo determinístico e *stateless* (`persistido_em_servidor: false`, `enviado_llm_externo: false`) do progresso no fluxograma e das disciplinas liberadas a partir de `aprovadas` e `cursando`:
+
+- **Modo completo (com `aprovadas`):** calcula `liberadas_confirmadas`, `liberadas_incertas` e percentuais de conclusão (disciplinas e créditos).
+- **Modo "só Comprovante" (`aprovadas: []`, `cursando: [...]`):** nunca presume pré-requisitos anteriores; retorna `destrava_com_cursando` listando apenas o que as disciplinas em curso destravam diretamente.
+
+=== "Requisição"
+
+    ```json
+    {
+      "curriculo_id": "software-2024-2",
+      "aprovadas": ["MAT0025", "CIC0004", "FGA0312"],
+      "cursando": ["FGA0313"]
+    }
+    ```
+
+---
+
+### `GET /turmas`
+
+Consulta filtrável sobre a oferta pública de turmas do SIGAA (`fcte_2026-2.json`, fonte `F59`):
+
+| Query param | Tipo | Padrão / Limites | Descrição |
+|---|---|---|---|
+| `codigo` | `string` | `null` | Código SIGAA (resolve equivalentes conhecidos, ex.: `FGA0314`) |
+| `dia` | `string` | `null` | Dia da semana (`segunda`..`domingo`; `422` se inválido) |
+| `busca` | `string` | `null` | Filtro case/acento-insensível em código, nome da disciplina e sala/local |
+| `limite` | `integer` | `100` (`1..500`) | Máximo de turmas retornadas |
+
+---
+
+### `POST /proativo`
+
+Motor determinístico do **Milton Proativo** ([Issue #65](https://github.com/maykonjuso/residencia-grupo-4/issues/65), sem LLM e sem persistência): retorna no máximo **um cartão** contextual por abertura (`cartao` ou `null`), sempre dispensável (`chave_dispensa`) e com `fontes` oficiais citadas:
+
+1. Feriado ou período fora de aulas (`calendario_academico.json`);
+2. Próxima aula do perfil sanitizado (+ horário de café da manhã do RU `F03`);
+3. Janela de refeição do RU Gama (`F03` + prato da trilha e alerta de alergênicos do cardápio `F56` + `tempo_caminhada_ru_min` opcional);
+4. Publicação do cardápio da próxima semana na sexta-feira à tarde.
+
+---
+
 ### `GET /web/*`
 
 Montagem estática (`StaticFiles(directory=rag/web, html=True)`) servida automaticamente pela API quando `rag/web/` existe:
@@ -548,19 +615,19 @@ Montagem estática (`StaticFiles(directory=rag/web, html=True)`) servida automat
 
 ---
 
-## 4. Extensões planejadas na Entrega 6 (Template — ainda não expostas)
+## 4. Extensões concluídas no PR `#127` e postura LGPD da Entrega 6
 
-!!! info "Rotas planejadas para a interface unificada"
-    Conforme especificado em [Arquitetura e stack (seção 3.5)](arquitetura-e-stack.md#fluxo-de-navegacao-e-experiencia-do-usuario-template), as extensões abaixo estão previstas para sustentar integralmente as 5 abas do app *mobile-first* e serão documentadas aqui à medida que forem implementadas:
+As extensões planejadas na especificação da Entrega 6 foram implementadas no PR `#127`:
 
-| Extensão planejada | Objetivo | Status |
+| Extensão | Status | Observação |
 |---|---|---|
-| `GET /grafo` *(e cálculo stateless de progresso)* | Expor cursos, currículos, nós, arestas (`OU`/tracejadas), gargalos e matérias liberadas para a aba **Fluxograma** | `[A implementar]` |
-| `GET /turmas` | Consulta filtrável da oferta `fcte_2026-2.json` (`codigo`, `dia`, `busca`) para o *bottom-sheet* de disciplinas e seletor de turmas | `[A implementar]` |
-| Revisão controlada da `#60` (Histórico Escolar efêmero) | Extrair em RAM somente `{aprovadas, cursando}` (descartando notas, menções, IRA, reprovações e PII) sem envio a LLM externo | `[A implementar]` |
-| Middleware de logs JSON sem PII | Registrar `request_id`, `method`, `path`, `status_code`, `latencia_ms` e `backend_efetivo` em `stdout` (ver [Monitoramento e erros](monitoramento-e-erros.md)) | `[A implementar]` |
+| `GET /grafo` e `POST /grafo/progresso` | **Implementado** (`PR #127`) | Cobre os 5 cursos / 8 currículos SIGAA (`#82`) e o comportamento progressivo da aba Fluxograma |
+| `GET /turmas` | **Implementado** (`PR #127`) | Consulta filtrável sobre `fcte_2026-2.json` (`F59`) |
+| `POST /proativo` (`#65`) | **Implementado** (`PR #127`) | Cartão único determinístico sem LLM, com dispensa por dia e fonte obrigatória |
+| Middleware de logs JSON sem PII | **Implementado** (`PR #127`) | Emite JSON estruturado em `rumo.api` + cabeçalho `X-Request-Id` sem dados pessoais |
+| Histórico Escolar para o Fluxograma (`#60`) | **Mantido 100% no navegador** | `POST /privacidade/extrair` preserva a recusa estrita de `historico_escolar` no servidor por LGPD |
 
-<p class="legenda">Tabela 3. Extensões planejadas do back-end para o fechamento da Entrega 6.</p>
+<p class="legenda">Tabela 3. Status das extensões do back-end para o fechamento da Entrega 6.</p>
 
 ---
 
@@ -569,3 +636,4 @@ Montagem estática (`StaticFiles(directory=rag/web, html=True)`) servida automat
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Referência completa da API HTTP atual (`rag/rumo_rag/api.py`), variáveis de ambiente, contratos de requisição/resposta e mapeamento das extensões planejadas da Entrega 6 | Grupo 04 |
+    | 04/12/2026 | 1.1 | Documentação dos novos endpoints `GET /grafo`, `POST /grafo/progresso`, `GET /turmas`, `POST /proativo`, middleware JSON sem PII (`X-Request-Id`) e `classificador` em `GET /saude` (PR #127) | Grupo 04 |

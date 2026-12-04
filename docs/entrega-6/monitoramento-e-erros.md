@@ -23,33 +23,30 @@ Cada execução multiagente registra um `Trace` completo (`rag/rumo_rag/agentes/
 - `etapas` e `interacoes` entre `Orquestrador`, `Agente RU`, `Agente Fluxo`, `Agente Validador` e `Sintetizador`;
 - `valores_sem_fonte`, `degradado` e lista de `avisos` (por exemplo, acionamento de fallback de backend ou bloqueio de LLM externo por privacidade).
 
-### 1.3. Logs de servidor (`logging` Python)
+### 1.3. Logs estruturados JSON por requisição (`middleware_log_estruturado`)
 
-O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.cardapio`) para registrar:
+O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.cardapio`) com o middleware HTTP `middleware_log_estruturado` em [`rag/rumo_rag/api.py`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/rag/rumo_rag/api.py) (PR `#127`):
 
-- falhas no backend LLM configurado e acionamento do fallback determinístico (`log.warning` em `_executar_com_fallback()`);
-- resultados e exceções do agendador periódico de sincronização do cardápio (`_loop_sincronizacao_cardapio()` e `sincronizar_semana_atual()`).
-- Em conformidade com `RN-05`, o serviço roda no Render com `--no-access-log` padrão e **nunca** grava texto bruto de comprovantes, CPF, matrícula ou perfil pessoal em disco.
+- **1 linha JSON por requisição em `stdout`:** `timestamp`, `request_id` (também devolvido no cabeçalho `X-Request-Id`), `method`, `path`, `status_code`, `latencia_ms`, `backend_efetivo`, `degradado` e `erro_tipo` (apenas o nome da classe de exceção);
+- **Bloqueio estrito de PII (`RN-05` / `#60`):** nunca registra `pergunta`, `contexto.perfil`, bytes/texto de PDF enviados a `/privacidade/extrair` nem o cabeçalho `Authorization` (validado em teste automatizado em `test_api.py`);
+- registra ainda acionamento do fallback determinístico (`_executar_com_fallback()`), pré-aquecimento do `d1-omni-600M` e status do agendador do cardápio (`_loop_sincronizacao_cardapio()`).
 
 ---
 
-## 2. Logs de monitoramento da aplicação (Template — a expandir)
+## 2. Evidências de monitoramento em produção (Template — a preencher pós-deploy)
 
 !!! warning "Seção em desenvolvimento — Template a preencher"
-    Os itens abaixo definem o formato-alvo para o middleware estruturado de monitoramento de requisições HTTP da Entrega 6 (sem PII) e o espaço para anexar exemplos reais de execução.
+    O middleware de logs JSON sem PII já está implementado (`PR #127`). Anexar abaixo uma amostra real coletada no ambiente publicado (Hugging Face Spaces) e preencher os indicadores medidos na jornada end-to-end.
 
-### 2.1. Formato-alvo de log estruturado por requisição
+### 2.1. Amostra real de logs em execução
 
-- **Campos planejados (JSON por linha em `stdout`):** `timestamp`, `request_id`, `method`, `path`, `status_code`, `latencia_ms`, `backend_efetivo`, `degradado`, `erro_tipo` (apenas nome da classe de exceção, nunca payload pessoal).
-- **Campos explicitamente proibidos em log (`RN-05` / `#60`):** `pergunta` com dados identificáveis, `contexto.perfil`, bytes ou texto de PDF enviado a `/privacidade/extrair`, cabeçalho `Authorization`.
-
-### 2.2. Amostra real de logs em execução
-
-```text
-[A preencher após ativar o middleware de monitoramento e executar a jornada end-to-end]
+```json
+{"timestamp": "2026-12-04T12:15:00+00:00", "request_id": "req-teste-001", "method": "POST", "path": "/perguntar", "status_code": 200, "latencia_ms": 48, "backend_efetivo": "extrativo", "degradado": false, "erro_tipo": null}
 ```
 
-### 2.3. Métricas operacionais acompanhadas
+*(Substituir acima pela amostra capturada no Hugging Face Spaces após a publicação final.)*
+
+### 2.2. Métricas operacionais acompanhadas
 
 | Indicador | Fonte do dado | Valor de referência / meta | Evidência na entrega |
 |---|---|---|---|
@@ -104,3 +101,4 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Documentação dos logs atuais, matriz de tratamento de erros do back-end e templates de monitoramento/UI da Entrega 6 | Grupo 04 |
     | 02/12/2026 | 1.1 | Alinhamento do retorno de `ImportError` em `/privacidade/extrair` (`HTTP 503` / `leitor_pdf_indisponivel`) com `api.py` e link para `api-backend.md` | Grupo 04 |
+    | 04/12/2026 | 1.2 | Documentação do middleware de logs estruturados JSON sem PII (`X-Request-Id`) implementado no PR #127 | Grupo 04 |

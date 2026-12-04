@@ -92,26 +92,31 @@ mkdocs build --strict
 
 ## 5. Implantação em nuvem (Deploy)
 
-### 5.1. Render (recomendado para API contínua com sincronização do cardápio)
+A arquitetura recomendada de produção na Entrega 6 separa o **back-end completo em Hugging Face Spaces (Docker · 16 GB RAM CPU)** — permitindo rodar a **busca híbrida completa (`ChromaDB` + `BAAI/bge-m3` + `BM25`)** e o classificador real **`LiquidAI/d1-omni-600M`** — do **front-end React + Vite hospedado na Vercel**.
 
-O manifesto [`render.yaml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/render.yaml) na raiz do repositório já configura o serviço web `rumo-api` no plano gratuito (`512 MB` RAM):
+### 5.1. Hugging Face Spaces (Docker · Back-end completo recomendado)
 
-- **Build command:** `pip install -r requirements-api.txt`
-- **Start command:** `cd rag && uvicorn rumo_rag.api:app --host 0.0.0.0 --port $PORT --no-access-log`
-- **Health check:** `/saude`
-- **Variáveis de ambiente principais:** `PYTHON_VERSION=3.12.8`, `RUMO_BUSCA=bm25`, `RUMO_LLM_BACKEND=openai`, `RUMO_OPENAI_URL=https://openrouter.ai/api/v1`, `RUMO_OPENAI_MODEL`, `RUMO_OPENAI_TIMEOUT=25`, `RUMO_USAR_D1=0`, além dos segredos configurados apenas no painel (`RUMO_OPENAI_KEY` e `RUMO_API_TOKEN`).
-- Por rodar em processo contínuo, o loop periódico de sincronização de `cardapio_semanal.json` permanece ativo (a cada `3600 s`).
+O repositório inclui [`Dockerfile`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/Dockerfile), [`.dockerignore`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.dockerignore) e [`requirements-hf-space.txt`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/requirements-hf-space.txt) calibrados para o plano gratuito do Hugging Face Spaces (**2 vCPU, 16 GB RAM, 50 GB disco, SDK Docker**):
 
-### 5.2. Vercel (deploy serverless leve)
+- **Porta e usuário:** `EXPOSE 7860` executando como UID `1000` (não-root, exigência do HF Spaces) com escrita liberada em `rag/dados/` para a sincronização periódica de `cardapio_semanal.json`.
+- **Dependências CPU-only:** instala `torch` e `torchvision` do índice CPU da PyTorch + `libsndfile1` (necessário para `soundfile` do `LiquidAI/d1-omni-600M`), `chromadb`, `sentence-transformers`, `pdfplumber` e `pillow`.
+- **Pré-indexação no build:** `ARG PREINDEXAR_CHROMA=1` gera `rag/dados/chroma_bge-m3` automaticamente no build da imagem (use `--build-arg PREINDEXAR_CHROMA=0` para modo somente `BM25`); `RUMO_PREAQUECER_D1=1` pré-carrega o `d1-omni-600M` em segundo plano no `lifespan` sem atrasar o *health check*.
+- **Variables e Secrets recomendados no Space:**
+  - `RUMO_BUSCA=hibrido`, `RUMO_USAR_D1=1`, `RUMO_PREAQUECER_D1=1`, `RUMO_CARDAPIO_AUTO_FETCH=1`
+  - `RUMO_LLM_BACKEND=openai`, `RUMO_OPENAI_URL=https://openrouter.ai/api/v1`, `RUMO_OPENAI_MODEL=nvidia/nemotron-3.5-lightning:free`, `RUMO_OPENAI_TIMEOUT=25`
+  - `RUMO_CORS_ORIGINS=https://<seu-front>.vercel.app`
+  - **Secrets:** `RUMO_OPENAI_KEY` (e opcionalmente `RUMO_API_TOKEN`)
 
-O manifesto [`rag/vercel.json`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/rag/vercel.json) + `rag/requirements.txt` configura o deploy serverless apontando para `/api/index.py`:
+### 5.2. Vercel (Front-end React + Vite e fallback leve da API)
 
-- **Root Directory:** `rag`
-- **Timeout da função:** `60 s` (`maxDuration: 60`)
-- **Exclusões de bundle:** `testes/**`, `avaliacao/**`, `dados/texto/**`, `dados/curados/**`, `dados/originais/**`, `dados/brutos/**`, `dados/chroma*/**`.
-- **Observação operacional:** quando `VERCEL` está definido no ambiente, o agendador em segundo plano do cardápio é desativado automaticamente em `api.py` por se tratar de ambiente serverless com disco efêmero.
+- **Uso principal na Entrega 6:** hospedar a interface web *mobile-first* apontando `VITE_API_URL` para a URL pública do Space (`https://<usuario>-<space>.hf.space`).
+- **Fallback serverless leve da API (sem `d1-omni` nem `ChromaDB`):** o manifesto [`rag/vercel.json`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/rag/vercel.json) + `rag/requirements.txt` continua disponível para deploy leve somente `BM25` (`RUMO_BUSCA=bm25`, `RUMO_USAR_D1=0`, `RUMO_CARDAPIO_AUTO_FETCH=0`), respeitando o limite de 250 MB da Vercel.
 
-### 5.3. GitPage (GitHub Pages)
+### 5.3. Render (alternativa leve contínua — 512 MB RAM)
+
+O manifesto [`render.yaml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/render.yaml) na raiz do repositório mantém o perfil leve (`512 MB` RAM, `RUMO_BUSCA=bm25`, `RUMO_USAR_D1=0`, `healthCheckPath: /saude`) com sincronização contínua do cardápio.
+
+### 5.4. GitPage (GitHub Pages)
 
 Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/pages.yml) a cada push na branch `main`, executando `mkdocs build --strict`.
 
@@ -141,3 +146,4 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Guia de execução local, testes automatizados, deploy no Render/Vercel e template de validação pós-deploy da Entrega 6 | Grupo 04 |
+    | 04/12/2026 | 1.1 | Arquitetura de deploy final: Hugging Face Spaces Docker (16 GB RAM, busca híbrida + `LiquidAI/d1-omni-600M`) para o back-end e Vercel para o front-end (PR #127) | Grupo 04 |

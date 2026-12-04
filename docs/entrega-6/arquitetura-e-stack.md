@@ -57,6 +57,10 @@ A **Tabela 1** resume todas as rotas reais disponíveis em `rag/rumo_rag/api.py`
 | `/` | `GET` | Descoberta do serviço e lista de rotas ativas | Diagnóstico / verificação de conectividade |
 | `/saude` | `GET` | Estado da API, backend ativo, quantidade de chunks e sincronização do cardápio | Indicador de status / monitoramento operacional |
 | `/perguntar` | `POST` | Consulta em linguagem natural via `Orquestrador` (contrato v1.0, `trace` opcional) | Tela principal de chat/assistente com selos de fonte `[n]` |
+| `/grafo` | `GET` | Lista os 5 cursos (8 currículos SIGAA) ou retorna o grafo completo (`nos`, `arestas`, `gargalos`, `caminho_critico`) | Aba **Fluxograma** e seletor de curso/currículo no onboarding |
+| `/grafo/progresso` | `POST` | Cálculo stateless de progresso, matérias liberadas (`OU`) e `destrava_com_cursando` | Filtros progressivos da aba **Fluxograma** sem persistir dados |
+| `/turmas` | `GET` | Consulta filtrável (`codigo`, `dia`, `busca`) sobre a oferta SIGAA `2026.2` (`F59`) | *Bottom-sheet* de turmas e seletor de turma na *Minha Semana* |
+| `/proativo` | `POST` | Cartão contextual único determinístico do Milton (Issue `#65`, sem LLM, dispensável) | *Now Bar* contextual na tela **Início** |
 | `/cardapio` | `GET` | Cardápio estruturado por data e refeição com trilhas e alergênicos (`F56` + histórico) | Tela/cartão de Cardápio do Dia e filtro por trilha/alergênico |
 | `/cardapio/atualizar` | `POST` | Disparo autenticado (`Bearer`) de sincronização manual do cardápio da semana | Ação administrativa / manutenção |
 | `/precos` | `GET` | Tabela oficial de preços do RU por grupo (`I`–`IV`) com procedência | Cálculo local de preço personalizado no navegador (`rumo-perfil.js`) |
@@ -142,12 +146,12 @@ Como o **Comprovante de Matrícula** informa apenas as turmas em curso (sem hist
 
 <p class="legenda">Tabela 4. Especificação de telas, contratos consumidos e status de implementação da Entrega 6.</p>
 
-Para sustentar integralmente as telas acima, estão planejadas 4 extensões incrementais no back-end antes/durante a prototipação:
+Todas as extensões de back-end necessárias para sustentar as 5 abas foram implementadas no PR `#127`:
 
-1. **`GET /grafo` (e cálculo stateless de progresso/liberadas):** expor cursos, currículos, nós, arestas, gargalos e disciplinas liberadas para a aba **Fluxograma**.
-2. **`GET /turmas`:** consulta filtrável sobre `fcte_2026-2.json` (`codigo`, `dia`, `busca`) para o *bottom-sheet* de disciplinas e o seletor de turmas.
-3. **Revisão controlada da `#60` para Histórico Escolar efêmero:** extrair em RAM exclusivamente `{ aprovadas: [...], cursando: [...] }` (descartando notas, menções, IRA, reprovações e PII), mantendo bloqueio total de envio a LLM externo.
-4. **Middleware de logs estruturados JSON sem PII** em `rag/rumo_rag/api.py` (consolidando o monitoramento descrito em [Monitoramento e erros](monitoramento-e-erros.md)).
+1. **`GET /grafo` e `POST /grafo/progresso`:** expõem os 5 cursos / 8 currículos oficiais SIGAA (`#82`), gargalos, caminho crítico, matérias liberadas (`OU`) e `destrava_com_cursando`.
+2. **`GET /turmas`:** consulta filtrável sobre `fcte_2026-2.json` (`codigo`, `dia`, `busca`, `limite`).
+3. **`POST /proativo` (`#65`):** cartão contextual único determinístico sem LLM, com dispensa por dia e procedência oficial.
+4. **Middleware de logs estruturados JSON sem PII** (`X-Request-Id`) + **`Dockerfile` para Hugging Face Spaces (16 GB RAM)** rodando busca híbrida (`ChromaDB` + `BAAI/bge-m3` + `BM25`) e `LiquidAI/d1-omni-600M`, mantendo a extração de Histórico Escolar estritamente no navegador conforme `#60`.
 
 ---
 
@@ -166,7 +170,7 @@ A **Tabela 5** consolida todas as tecnologias empregadas na aplicação end-to-e
 | **Processamento multimodal e dados** | `pypdf`, `pdfplumber`, `Pillow`, `NetworkX`, `jsonschema`, `PyYAML` | `pypdf>=5`, `pdfplumber>=0.11`, `pillow>=10`, `networkx>=3.0`, `jsonschema>=4` | Extração de PDFs oficiais e comprovantes efêmeros em RAM, detecção visual de alergênicos (`24×24 px`), grafo curricular e validação de schemas |
 | **Observabilidade e logs** | `logging` (stdlib Python) + `Trace` estruturado | `rumo.api`, `GET /saude`, `?trace=true` | Registro de eventos, latências, validação factual e degradação graciosa (em expansão com middleware JSON sem PII) |
 | **Testes e CI** | `pytest`, `httpx` (`TestClient`), `node --test`, GitHub Actions | `pytest>=8.0`, `httpx>=0.27`, Python `3.12` | Suíte automatizada sem rede/GPU (`376+` testes) e build da GitPage |
-| **Documentação e hospedagem** | MkDocs Material, GitHub Pages, Render, Vercel | `mkdocs.yml`, `render.yaml`, `rag/vercel.json` | Documentação pública com exportação A4 e deploy leve da API |
+| **Documentação e hospedagem** | MkDocs Material, GitHub Pages, Hugging Face Spaces (Docker), Vercel, Render | `mkdocs.yml`, `Dockerfile`, `requirements-hf-space.txt`, `render.yaml`, `rag/vercel.json` | Back-end completo (híbrido + `d1-omni`) no HF Spaces 16 GB RAM, front-end na Vercel e GitPage no GitHub Pages |
 
 <p class="legenda">Tabela 5. Stack tecnológica consolidada da aplicação RUmo.</p>
 
@@ -179,3 +183,4 @@ A **Tabela 5** consolida todas as tecnologias empregadas na aplicação end-to-e
     | 02/12/2026 | 1.0 | Arquitetura de alto nível, mapa de endpoints, template de fluxo de navegação/UX e stack tecnológica da Entrega 6 | Grupo 04 |
     | 02/12/2026 | 1.1 | Especificação completa do fluxo de navegação mobile-first (React + Vite, startup pulável, Now Bar/Now Brief, 5 abas, aprimoramento progressivo do Fluxograma/Semana e Issue #125) | Grupo 04 |
     | 02/12/2026 | 1.2 | Referência cruzada para a documentação detalhada da API HTTP do back-end (`api-backend.md`) | Grupo 04 |
+    | 04/12/2026 | 1.3 | Atualização do mapa de rotas (`/grafo`, `/grafo/progresso`, `/turmas`, `/proativo`), middleware JSON e hospedagem HF Spaces Docker 16 GB + Vercel (PR #127) | Grupo 04 |
