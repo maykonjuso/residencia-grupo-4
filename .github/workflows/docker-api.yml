@@ -1,0 +1,149 @@
+name: Publicar imagem Docker da API (GHCR + Azure CD)
+
+on:
+  workflow_dispatch:
+    inputs:
+      prebaixar_modelos:
+        description: "Pré-baixar BAAI/bge-m3 e LiquidAI/d1-omni-600M na imagem (elimina download no cold start)"
+        required: false
+        type: boolean
+        default: true
+      preindexar_chroma:
+        description: "Pré-indexar dados/chroma_bge-m3 na imagem (busca híbrida pronta no startup)"
+        required: false
+        type: boolean
+        default: true
+      deploy_azure:
+        description: "Atualizar Azure Container App automaticamente (exige OIDC ou AZURE_CREDENTIALS)"
+        required: false
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - requirements-docker.txt
+      - rag/rumo_rag/**
+      - rag/dados/chunks.jsonl
+      - rag/dados/grafo_curricular.json
+      - rag/dados/turmas/**
+      - rag/dados/calendario_academico.json
+      - .github/workflows/docker-api.yml
+
+concurrency:
+  group: docker-api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_ref: ${{ steps.ref.outputs.image_ref }}
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco no runner para modelos PyTorch/HF
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+          df -h
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Autenticar no GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Gerar tags e metadados da imagem
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}-api
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Build (linux/amd64) e push para GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            PREBAIXAR_MODELOS=${{ (github.event_name == 'workflow_dispatch' && inputs.prebaixar_modelos == false) && '0' || '1' }}
+            PREINDEXAR_CHROMA=${{ (github.event_name == 'workflow_dispatch' && inputs.preindexar_chroma == false) && '0' || '1' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Registrar tag imutável da imagem
+        id: ref
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          TAG=$(printf '%s\n' "$TAGS" | grep ':sha-' | head -n 1)
+          echo "image_ref=${TAG}" >> "$GITHUB_OUTPUT"
+
+  deploy-azure:
+    needs: build-and-push
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.deploy_azure == false) }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Verificar credenciais da Azure (OIDC ou AZURE_CREDENTIALS)
+        id: check
+        env:
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+        run: |
+          if [ -n "$CLIENT_ID" ] && [ -n "$TENANT_ID" ] && [ -n "$SUBSCRIPTION_ID" ]; then
+            echo "mode=oidc" >> "$GITHUB_OUTPUT"
+          elif [ -n "$AZURE_CREDENTIALS" ]; then
+            echo "mode=creds" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=none" >> "$GITHUB_OUTPUT"
+            echo "Credenciais da Azure não configuradas; pulando deploy automático (imagem já publicada no GHCR)."
+          fi
+
+      - name: Autenticar na Azure (OIDC sem senha)
+        if: steps.check.outputs.mode == 'oidc'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Autenticar na Azure (AZURE_CREDENTIALS legado)
+        if: steps.check.outputs.mode == 'creds'
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Atualizar revisão da Azure Container App
+        if: steps.check.outputs.mode != 'none'
+        env:
+          APP_NAME: ${{ vars.AZURE_CONTAINER_APP || 'rumo-api' }}
+          RG_NAME: ${{ vars.AZURE_RESOURCE_GROUP || 'rg-rumo' }}
+          IMAGE_REF: ${{ needs.build-and-push.outputs.image_ref }}
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update \
+            --name "$APP_NAME" \
+            --resource-group "$RG_NAME" \
+            --image "$IMAGE_REF"

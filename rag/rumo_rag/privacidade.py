@@ -365,6 +365,8 @@ def extrair_texto_pdf_em_memoria(conteudo: bytes) -> str:
 
         with pdfplumber.open(buf_fallback) as pdf:
             texto = "\n".join((p.extract_text() or "") for p in pdf.pages).strip()
+    except ImportError:
+        texto = ""
     finally:
         buf_fallback.close()
     return texto

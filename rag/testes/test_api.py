@@ -293,3 +293,169 @@ def test_perguntar_composta_com_hoje_e_contexto_data_devolve_duas_partes_e_citac
         citados = {int(n) for n in re.findall(r"\[(\d+)\]", dados["resposta"])}
         assert citados and citados <= set(ns)
         assert docs_esperados <= {f["doc_id"] for f in dados["fontes"]}
+
+
+def test_saude_expoe_diagnostico_do_classificador_e_busca_hibrida(client):
+    r = client.get("/saude")
+    assert r.status_code == 200
+    dados = r.json()
+    assert "classificador" in dados
+    assert dados["classificador"]["ativo"] is False
+    assert dados["classificador"]["modelo"] is None
+    assert isinstance(dados["busca_hibrida_disponivel"], bool)
+
+
+def test_grafo_lista_curriculos_e_retorna_detalhe_completo(client):
+    r_lista = client.get("/grafo")
+    assert r_lista.status_code == 200
+    lista = r_lista.json()
+    assert lista["versao_schema"] == "2.0"
+    assert lista["total_curriculos"] >= 8
+    ids = {c["curriculo_id"] for c in lista["curriculos"]}
+    assert {"software-2024-2", "software-2017-2024", "automotiva-2027", "energia-2024"} <= ids
+
+    r_det = client.get("/grafo", params={"curriculo_id": "software-2024-2"})
+    assert r_det.status_code == 200
+    det = r_det.json()
+    assert det["curriculo_id"] == "software-2024-2"
+    assert det["cobertura_prerequisitos"] == "completa"
+    assert det["gargalos"]
+    assert det["caminho_critico"]
+    assert any(o["curriculo_id"] == "software-2017-2024" for o in det["outras_vigencias"])
+
+    r_404 = client.get("/grafo", params={"curriculo_id": "inexistente-9999"})
+    assert r_404.status_code == 404
+
+
+def test_grafo_progresso_stateless_com_ou_e_modo_so_comprovante(client):
+    # Com aprovadas: MDS (FGA0312) abre Requisitos (FGA0313) e Testes (FGA0314, regra OU)
+    r = client.post(
+        "/grafo/progresso",
+        json={
+            "curriculo_id": "software-2024-2",
+            "aprovadas": ["MAT0025", "CIC0004", "FGA0312"],
+            "cursando": ["FGA0313"],
+        },
+    )
+    assert r.status_code == 200
+    dados = r.json()
+    assert dados["persistido_em_servidor"] is False
+    assert dados["enviado_llm_externo"] is False
+    abertas = {d["codigo"] for d in dados["liberadas_confirmadas"]}
+    assert {"MAT0026", "FGA0158", "FGA0314"} <= abertas
+    assert "FGA0313" not in abertas  # já está em cursando
+    assert dados["resumo"]["concluidas"] == 3
+    assert dados["resumo"]["cursando"] == 1
+
+    # Modo "só Comprovante" (sem histórico de aprovadas): não presume pré-requisitos
+    r_comp = client.post(
+        "/grafo/progresso",
+        json={
+            "curriculo_id": "software-2024-2",
+            "aprovadas": [],
+            "cursando": ["MAT0025"],
+        },
+    )
+    assert r_comp.status_code == 200
+    comp = r_comp.json()
+    assert comp["aprovadas"] == []
+    assert comp["liberadas_confirmadas"] == []
+    assert any(d["codigo"] == "MAT0026" for d in comp["destrava_com_cursando"])
+
+
+def test_turmas_filtra_por_codigo_dia_e_busca(client):
+    r_cod = client.get("/turmas", params={"codigo": "FGA0314"})
+    assert r_cod.status_code == 200
+    dados = r_cod.json()
+    assert dados["ano_periodo"] == "2026.2"
+    assert dados["total_encontradas"] >= 1
+    assert all(t["codigo"] == "FGA0314" for t in dados["turmas"])
+    assert dados["fonte"]["doc_id"] == "F59"
+
+    r_busca = client.get("/turmas", params={"busca": "Compiladores", "dia": "segunda"})
+    assert r_busca.status_code == 200
+    assert r_busca.json()["retornadas"] <= r_busca.json()["total_encontradas"]
+
+    r_invalido = client.get("/turmas", params={"dia": "dia-invalido"})
+    assert r_invalido.status_code == 422
+
+
+def test_middleware_log_estruturado_json_sem_pii_e_request_id(client, caplog):
+    import json
+    import logging
+
+    with caplog.at_level(logging.INFO, logger="rumo.api"):
+        r = client.post(
+            "/perguntar",
+            headers={
+                "X-Request-Id": "req-teste-001",
+                "Authorization": "Bearer segredo-nao-logar",
+            },
+            json={
+                "pergunta": "Quais os pré-requisitos de Testes de Software? CPF 123.456.789-00",
+                "contexto": {
+                    "campus": "gama",
+                    "perfil": {"nome": "Fulano Secreto", "disciplinas": []},
+                },
+            },
+        )
+    assert r.status_code == 200
+    assert r.headers.get("X-Request-Id") == "req-teste-001"
+
+    logs_json = []
+    for rec in caplog.records:
+        msg = rec.getMessage()
+        assert "segredo-nao-logar" not in msg
+        assert "123.456.789-00" not in msg
+        assert "Fulano Secreto" not in msg
+        try:
+            logs_json.append(json.loads(msg))
+        except json.JSONDecodeError:
+            pass
+
+    assert any(
+        ev.get("request_id") == "req-teste-001"
+        and ev.get("path") == "/perguntar"
+        and ev.get("status_code") == 200
+        and ev.get("backend_efetivo") == "extrativo"
+        and isinstance(ev.get("latencia_ms"), int)
+        for ev in logs_json
+    )
+
+
+def test_proativo_endpoint_responde_cartao_com_fonte_e_dispensa(client):
+    # 11h40 em dia letivo com cardápio oficial (18/11/2026 = quarta-feira, semana F56)
+    r = client.post(
+        "/proativo",
+        json={
+            "data": "2026-11-18",
+            "hora": "11:40",
+            "trilha": "vegano",
+            "no_campus": True,
+            "tempo_caminhada_ru_min": 6,
+        },
+    )
+    assert r.status_code == 200
+    dados = r.json()
+    assert dados["persistido_em_servidor"] is False
+    assert dados["enviado_llm_externo"] is False
+    cartao = dados["cartao"]
+    assert cartao is not None
+    assert cartao["tipo"] == "ru_almoco"
+    assert cartao["dispensavel"] is True
+    assert "6 min" in cartao["mensagem"]
+    assert {f["doc_id"] for f in cartao["fontes"]} >= {"F03", "F56"}
+
+    # Ao dispensar a chave, o cartão não volta no mesmo dia
+    r_disp = client.post(
+        "/proativo",
+        json={
+            "data": "2026-11-18",
+            "hora": "11:40",
+            "trilha": "vegano",
+            "no_campus": True,
+            "dispensados": [cartao["chave_dispensa"]],
+        },
+    )
+    assert r_disp.status_code == 200
+    assert r_disp.json()["cartao"] is None
