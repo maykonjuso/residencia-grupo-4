@@ -48,6 +48,10 @@
   .rumo-semana__insights { margin: 8px 0 0; padding-left: 18px; font-size: 13px; display: grid; gap: 6px; }
   .rumo-semana__insight.alerta { color: #9b1c1c; font-weight: 600; }
   .rumo-semana__insight.atencao { color: #8a5300; }
+  .rumo-personas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+                   font-size: 13px; color: #5b6770; }
+  .rumo-personas select { font: inherit; padding: 2px 6px; }
+  .rumo-personas__descricao { flex-basis: 100%; }
   #log { font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; max-height: 520px; overflow: auto; }
   @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -55,6 +59,7 @@
 <body>
 <main>
   <h1>Milton · demonstração do perfil leve (#66)</h1>
+  <div id="personas"></div>
   <div id="painel"></div>
 
   <div style="display:grid; gap:20px">
@@ -108,6 +113,7 @@
 
 <script type="module">
   import * as perfil from "./rumo-perfil.js";
+  import * as personas from "./rumo-personas.js";
 
   const $ = (s) => document.querySelector(s);
   const log = $("#log");
@@ -255,6 +261,7 @@
   });
 
   const painel = perfil.montarPainel($("#painel"));  // salvar/apagar disparam rumo:perfil
+  personas.montarSeletor($("#personas"));            // #125: troca de persona também dispara rumo:perfil
   const minhaSemanaUI = perfil.montarMinhaSemana($("#minha-semana"));
 
   async function sincronizarCalendarioSemana() {
