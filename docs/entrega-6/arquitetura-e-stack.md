@@ -151,7 +151,7 @@ Todas as extensões de back-end necessárias para sustentar as 5 abas foram impl
 1. **`GET /grafo` e `POST /grafo/progresso`:** expõem os 5 cursos / 8 currículos oficiais SIGAA (`#82`), gargalos, caminho crítico, matérias liberadas (`OU`) e `destrava_com_cursando`.
 2. **`GET /turmas`:** consulta filtrável sobre `fcte_2026-2.json` (`codigo`, `dia`, `busca`, `limite`).
 3. **`POST /proativo` (`#65`):** cartão contextual único determinístico sem LLM, com dispensa por dia e procedência oficial.
-4. **Middleware de logs estruturados JSON sem PII** (`X-Request-Id`) + **`Dockerfile` para Hugging Face Spaces (16 GB RAM)** rodando busca híbrida (`ChromaDB` + `BAAI/bge-m3` + `BM25`) e `LiquidAI/d1-omni-600M`, mantendo a extração de Histórico Escolar estritamente no navegador conforme `#60`.
+4. **Middleware de logs estruturados JSON sem PII** (`X-Request-Id` em `stdout`) + **`Dockerfile` + workflow GHCR para Azure Container Apps (`4 vCPU / 8 GiB RAM`, Azure for Students)** rodando busca híbrida (`ChromaDB` + `BAAI/bge-m3` + `BM25`) e `LiquidAI/d1-omni-600M`, mantendo a extração de Histórico Escolar estritamente no navegador conforme `#60`.
 
 ---
 
@@ -170,7 +170,7 @@ A **Tabela 5** consolida todas as tecnologias empregadas na aplicação end-to-e
 | **Processamento multimodal e dados** | `pypdf`, `pdfplumber`, `Pillow`, `NetworkX`, `jsonschema`, `PyYAML` | `pypdf>=5`, `pdfplumber>=0.11`, `pillow>=10`, `networkx>=3.0`, `jsonschema>=4` | Extração de PDFs oficiais e comprovantes efêmeros em RAM, detecção visual de alergênicos (`24×24 px`), grafo curricular e validação de schemas |
 | **Observabilidade e logs** | `logging` (stdlib Python) + `Trace` estruturado | `rumo.api`, `GET /saude`, `?trace=true` | Registro de eventos, latências, validação factual e degradação graciosa (em expansão com middleware JSON sem PII) |
 | **Testes e CI** | `pytest`, `httpx` (`TestClient`), `node --test`, GitHub Actions | `pytest>=8.0`, `httpx>=0.27`, Python `3.12` | Suíte automatizada sem rede/GPU (`376+` testes) e build da GitPage |
-| **Documentação e hospedagem** | MkDocs Material, GitHub Pages, Hugging Face Spaces (Docker), Vercel, Render | `mkdocs.yml`, `Dockerfile`, `requirements-hf-space.txt`, `render.yaml`, `rag/vercel.json` | Back-end completo (híbrido + `d1-omni`) no HF Spaces 16 GB RAM, front-end na Vercel e GitPage no GitHub Pages |
+| **Documentação e hospedagem** | MkDocs Material, GitHub Pages, Azure Container Apps (Docker / GHCR), Vercel, Render | `mkdocs.yml`, `Dockerfile`, `requirements-docker.txt`, `.github/workflows/docker-api.yml`, `render.yaml`, `rag/vercel.json` | Back-end completo (híbrido + `d1-omni`) na Azure Container Apps (`8 GiB` via Azure for Students), front-end na Vercel e GitPage no GitHub Pages |
 
 <p class="legenda">Tabela 5. Stack tecnológica consolidada da aplicação RUmo.</p>
 
@@ -184,3 +184,4 @@ A **Tabela 5** consolida todas as tecnologias empregadas na aplicação end-to-e
     | 02/12/2026 | 1.1 | Especificação completa do fluxo de navegação mobile-first (React + Vite, startup pulável, Now Bar/Now Brief, 5 abas, aprimoramento progressivo do Fluxograma/Semana e Issue #125) | Grupo 04 |
     | 02/12/2026 | 1.2 | Referência cruzada para a documentação detalhada da API HTTP do back-end (`api-backend.md`) | Grupo 04 |
     | 04/12/2026 | 1.3 | Atualização do mapa de rotas (`/grafo`, `/grafo/progresso`, `/turmas`, `/proativo`), middleware JSON e hospedagem HF Spaces Docker 16 GB + Vercel (PR #127) | Grupo 04 |
+    | 04/12/2026 | 1.4 | Atualização da hospedagem gratuita do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB + GHCR) no lugar de HF Spaces Docker (PR #127) | Grupo 04 |

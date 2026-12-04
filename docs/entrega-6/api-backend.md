@@ -36,7 +36,7 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | `RUMO_OPENAI_TIMEOUT` | `180` | Timeout em segundos para chamadas ao backend `openai` |
 | `RUMO_EMBEDDING` | `BAAI/bge-m3` | Modelo de embeddings (define o diretório do ChromaDB) |
 | `RUMO_USAR_D1` | `1` | Habilita o classificador `LiquidAI/d1-omni-600M` (`0` desliga) |
-| `RUMO_PREAQUECER_D1` | `0` | Quando `1` (e `RUMO_USAR_D1=1`), pré-carrega o `d1-omni-600M` em segundo plano no startup (`Dockerfile` HF Spaces) |
+| `RUMO_PREAQUECER_D1` | `0` | Quando `1` (e `RUMO_USAR_D1=1`), pré-carrega o `d1-omni-600M` em segundo plano no startup (`Dockerfile` Azure Container Apps) |
 | `RUMO_DECISION_MODEL` | `LiquidAI/d1-omni-600M` | Modelo do Estágio 1 de decisão de decomposição |
 | `RUMO_DECISION_THRESHOLD` | `0.39` | Limiar de probabilidade para acionar decomposição |
 | `RUMO_DECOMP_MODEL` | valor de `RUMO_OLLAMA_MODEL` | Modelo usado na decomposição de perguntas compostas |
@@ -624,7 +624,7 @@ As extensões planejadas na especificação da Entrega 6 foram implementadas no 
 | `GET /grafo` e `POST /grafo/progresso` | **Implementado** (`PR #127`) | Cobre os 5 cursos / 8 currículos SIGAA (`#82`) e o comportamento progressivo da aba Fluxograma |
 | `GET /turmas` | **Implementado** (`PR #127`) | Consulta filtrável sobre `fcte_2026-2.json` (`F59`) |
 | `POST /proativo` (`#65`) | **Implementado** (`PR #127`) | Cartão único determinístico sem LLM, com dispensa por dia e fonte obrigatória |
-| Middleware de logs JSON sem PII | **Implementado** (`PR #127`) | Emite JSON estruturado em `rumo.api` + cabeçalho `X-Request-Id` sem dados pessoais |
+| Middleware de logs JSON sem PII | **Implementado** (`PR #127`) | Emite JSON estruturado em `rumo.api` (`stdout`) + cabeçalho `X-Request-Id` sem dados pessoais |
 | Histórico Escolar para o Fluxograma (`#60`) | **Mantido 100% no navegador** | `POST /privacidade/extrair` preserva a recusa estrita de `historico_escolar` no servidor por LGPD |
 
 <p class="legenda">Tabela 3. Status das extensões do back-end para o fechamento da Entrega 6.</p>
@@ -637,3 +637,4 @@ As extensões planejadas na especificação da Entrega 6 foram implementadas no 
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Referência completa da API HTTP atual (`rag/rumo_rag/api.py`), variáveis de ambiente, contratos de requisição/resposta e mapeamento das extensões planejadas da Entrega 6 | Grupo 04 |
     | 04/12/2026 | 1.1 | Documentação dos novos endpoints `GET /grafo`, `POST /grafo/progresso`, `GET /turmas`, `POST /proativo`, middleware JSON sem PII (`X-Request-Id`) e `classificador` em `GET /saude` (PR #127) | Grupo 04 |
+    | 04/12/2026 | 1.2 | Atualização da referência de pré-aquecimento (`Dockerfile` Azure Container Apps) e emissão dos logs JSON em `stdout` | Grupo 04 |

@@ -3,7 +3,7 @@
 **Semana 6 do Challenge 2.** Foco desta etapa, segundo o enunciado: *construção da primeira Aplicação Funcional End-to-End, integrando os componentes desenvolvidos ao longo do desafio em uma solução única e utilizável, com foco em integração, estabilidade e demonstração de ponta a ponta*, com envio para a pasta da equipe no Teams (canal **`4_Second Challenge`**) até **segunda-feira (07/12/2026), às 8h00**.
 
 !!! info "Status desta documentação"
-    Os componentes de back-end, RAG, banco vetorial, multiagente multimodal, privacidade, logs estruturados JSON sem PII e empacotamento Docker para nuvem (Hugging Face Spaces) já implementados estão documentados com base no estado real do repositório (incluindo a PR #127). Os itens ainda em desenvolvimento nesta semana — em especial a **interface React + Vite na Vercel**, as **amostras reais de logs em produção** e as **evidências finais da jornada ponta a ponta** — estão estruturados como **template (`[A preencher]`)** para atualização progressiva até a entrega.
+    Os componentes de back-end, RAG, banco vetorial, multiagente multimodal, privacidade, logs estruturados JSON sem PII e empacotamento Docker para nuvem (Azure Container Apps via Azure for Students) já implementados estão documentados com base no estado real do repositório (incluindo a PR #127). Os itens ainda em desenvolvimento nesta semana — em especial a **interface React + Vite na Vercel**, as **amostras reais de logs em produção** e as **evidências finais da jornada ponta a ponta** — estão estruturados como **template (`[A preencher]`)** para atualização progressiva até a entrega.
 
 ---
 
@@ -24,7 +24,7 @@
 - [x] **Arquitetura de alto nível da solução:** visão ponta a ponta conectando interface, API HTTP, orquestrador multiagente multimodal, ferramentas determinísticas, banco vetorial e LLM. ([Ver arquitetura e stack](arquitetura-e-stack.md))
 - [x] **Referência da API do back-end:** contrato completo de todas as 15 rotas HTTP em `rag/rumo_rag/api.py` (incluindo `/grafo`, `/grafo/progresso`, `/turmas` e `/proativo` da PR #127), autenticação Bearer, CORS (`X-Request-Id`), variáveis de ambiente e payloads de requisição/resposta. ([Ver API do back-end](api-backend.md))
 - [x] **Stack tecnológica utilizada:** inventário consolidado de bibliotecas, modelos, persistência, testes e hospedagem. ([Ver stack tecnológica](arquitetura-e-stack.md#stack-tecnologica-utilizada))
-- [x] **Instruções para execução e implantação:** passo a passo reproduzível para ambiente local (leve e completo), testes automatizados e deploy do back-end completo em **Hugging Face Spaces (Docker · 16 GB RAM)** + front-end na **Vercel** (além da alternativa leve no Render), com seção template para URLs e smoke tests do ambiente final. ([Ver execução e implantação](execucao-e-implantacao.md))
+- [x] **Instruções para execução e implantação:** passo a passo reproduzível para ambiente local (leve e completo), testes automatizados e deploy do back-end completo em **Azure Container Apps (Azure for Students · `4 vCPU / 8 GiB`, *scale to zero*, sem cartão)** + front-end na **Vercel** (além da alternativa leve no Render), com seção template para URLs e smoke tests do ambiente final. ([Ver execução e implantação](execucao-e-implantacao.md))
 
 ### Demonstração
 
@@ -39,10 +39,10 @@
 |---|---|---|---|
 | **Interface** | **Em andamento (template)** | SDK local `rag/web/rumo-perfil.js` + protótipo `rag/web/demo-perfil.html` (`/web`) | Projetar fluxo de navegação e implementar telas/experiência unificada consumindo a API |
 | **Pipeline RAG** | **Implementado** | `extracao.py`, `chunking.py`, `indice.py`, `reescrita.py`, `geracao.py` | Conectar na interface final e registrar evidências na demonstração |
-| **Banco vetorial** | **Implementado** | `ChromaDB` (`BAAI/bge-m3`) + `BM25` (`RRF`) sobre `2.001` chunks (`56` fontes) | Empacotado no `Dockerfile` do HF Spaces (pré-indexação no build + fallback seguro para `BM25`) |
+| **Banco vetorial** | **Implementado** | `ChromaDB` (`BAAI/bge-m3`) + `BM25` (`RRF`) sobre `2.001` chunks (`56` fontes) | Empacotado no `Dockerfile` / GHCR para Azure Container Apps (pré-indexação no build + fallback seguro para `BM25`) |
 | **Integração com LLM** | **Implementado** | `hf`, `ollama`, `openai`/OpenRouter + fallback `extrativo` + bloqueio LGPD | Validar latência e estabilidade no ambiente implantado |
 | **Workflow multiagente multimodal** | **Implementado** | `Orquestrador` (`LiquidAI/d1-omni-600M`), `Agente RU`, `Agente Fluxo`, `Agente Validador`, `Sintetizador`, alergênicos, SIGAA (`/turmas`), calendário, `#59`/`#60`, `/grafo` e Milton Proativo (`/proativo`) | Exercitar todas as jornadas via interface unificada |
-| **Logs de monitoramento** | **Implementado (back-end) / Template (amostras)** | Middleware JSON sem PII (`X-Request-Id`), `GET /saude` (`classificador` + `busca_hibrida_disponivel`) e `Trace` em `/perguntar?trace=true` | Anexar amostras reais coletadas após subir o back-end no HF Spaces |
+| **Logs de monitoramento** | **Implementado (back-end) / Template (amostras)** | Middleware JSON sem PII (`X-Request-Id` em `stdout`), `GET /saude` (`classificador` + `busca_hibrida_disponivel`) e `Trace` em `/perguntar?trace=true` | Anexar amostras reais coletadas via `az containerapp logs show` na Azure |
 | **Tratamento básico de erros** | **Implementado (back-end) / Template (UI)** | Fallback de LLM, degradação graciosa, `401`/`422`, recusa segura, validação PDF | Implementar estados visuais de erro/loading/recusa na nova interface |
 
 <p class="legenda">Tabela 1. Diagnóstico de maturidade dos componentes obrigatórios da Entrega 6.</p>
@@ -54,7 +54,7 @@
 1. [Arquitetura e stack tecnológica](arquitetura-e-stack.md): Arquitetura de alto nível end-to-end, mapa de endpoints do back-end, fluxo de navegação/UX e stack tecnológica completa.
 2. [Referência da API do back-end](api-backend.md): Especificação completa dos 15 endpoints HTTP (`FastAPI`), schemas de entrada/saída, autenticação, CORS (`X-Request-Id`), variáveis de ambiente e logs estruturados.
 3. [Monitoramento e tratamento de erros](monitoramento-e-erros.md): Telemetria (`GET /saude`), traces, middleware de logs estruturados JSON sem PII e matriz de tratamento de falhas no back-end e na interface.
-4. [Execução e implantação](execucao-e-implantacao.md): Guias de execução local (modo leve e completo), testes automatizados, deploy Docker no Hugging Face Spaces (16 GB RAM), front-end na Vercel, alternativa Render e template de validação em produção.
+4. [Execução e implantação](execucao-e-implantacao.md): Guias de execução local (modo leve e completo), testes automatizados, deploy Docker na Azure Container Apps (Azure for Students · `4 vCPU / 8 GiB` + GHCR), front-end na Vercel, alternativa Render e template de validação em produção.
 5. [Demonstração end-to-end](demonstracao.md): Template da jornada completa do usuário, vídeo demonstrativo e matriz de evidências integrando as Entregas 1 a 6.
 
 ---
@@ -66,3 +66,4 @@
     | 02/12/2026 | 1.0 | Estrutura inicial da Entrega 6 (Aplicação Funcional End-to-End), consolidando componentes prontos e templates para UX, logs e demonstração | Grupo 04 |
     | 02/12/2026 | 1.1 | Adição da página de referência completa da API HTTP do back-end (`api-backend.md`) na Entrega 6 | Grupo 04 |
     | 04/12/2026 | 1.2 | Sincronização do checklist, panorama de maturidade e navegação com as 15 rotas da API, middleware JSON sem PII e deploy Docker no Hugging Face Spaces (PR #127) | Grupo 04 |
+    | 04/12/2026 | 1.3 | Atualização do provedor gratuito do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB + GHCR) (PR #127) | Grupo 04 |

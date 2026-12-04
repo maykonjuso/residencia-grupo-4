@@ -92,24 +92,60 @@ mkdocs build --strict
 
 ## 5. Implantação em nuvem (Deploy)
 
-A arquitetura recomendada de produção na Entrega 6 separa o **back-end completo em Hugging Face Spaces (Docker · 16 GB RAM CPU)** — permitindo rodar a **busca híbrida completa (`ChromaDB` + `BAAI/bge-m3` + `BM25`)** e o classificador real **`LiquidAI/d1-omni-600M`** — do **front-end React + Vite hospedado na Vercel**.
+A arquitetura recomendada de produção na Entrega 6 separa o **back-end completo em Azure Container Apps (Azure for Students · perfil Consumption `4 vCPU / 8 GiB RAM`, *scale to zero*, sem cartão de crédito)** — rodando a **busca híbrida completa (`ChromaDB` + `BAAI/bge-m3` + `BM25`)** e o classificador real **`LiquidAI/d1-omni-600M`** — do **front-end React + Vite hospedado na Vercel**. *(Nota: o Hugging Face Spaces passou a exigir assinatura paga PRO para novos Spaces Docker/Gradio a partir de julho de 2026; o Azure for Students mantém custo zero via e-mail acadêmico da UnB.)*
 
-### 5.1. Hugging Face Spaces (Docker · Back-end completo recomendado)
+### 5.1. Azure Container Apps via Azure for Students (Back-end completo recomendado)
 
-O repositório inclui [`Dockerfile`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/Dockerfile), [`.dockerignore`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.dockerignore) e [`requirements-hf-space.txt`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/requirements-hf-space.txt) calibrados para o plano gratuito do Hugging Face Spaces (**2 vCPU, 16 GB RAM, 50 GB disco, SDK Docker**):
+O repositório inclui [`Dockerfile`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/Dockerfile), [`.dockerignore`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.dockerignore), [`requirements-docker.txt`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/requirements-docker.txt) e o workflow [`.github/workflows/docker-api.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-api.yml), calibrados para o perfil **Consumption (`4 vCPU / 8 GiB RAM`)** da Azure Container Apps (limite de imagem de `8 GB`, *scale to zero*, cota gratuita mensal de `180k` vCPU-s / `360k` GiB-s / `2M` requisições + US$ 100 de crédito estudantil sem cartão):
 
-- **Porta e usuário:** `EXPOSE 7860` executando como UID `1000` (não-root, exigência do HF Spaces) com escrita liberada em `rag/dados/` para a sincronização periódica de `cardapio_semanal.json`.
+- **Porta, usuário e healthcheck:** respeita `$PORT` (padrão `8000`), executa como UID `1000` (não-root) com escrita liberada em `rag/dados/` (para sincronização do `cardapio_semanal.json`) e inclui `HEALTHCHECK` em `/saude`.
 - **Dependências CPU-only:** instala `torch` e `torchvision` do índice CPU da PyTorch + `libsndfile1` (necessário para `soundfile` do `LiquidAI/d1-omni-600M`), `chromadb`, `sentence-transformers`, `pdfplumber` e `pillow`.
-- **Pré-indexação no build:** `ARG PREINDEXAR_CHROMA=1` gera `rag/dados/chroma_bge-m3` automaticamente no build da imagem (use `--build-arg PREINDEXAR_CHROMA=0` para modo somente `BM25`); `RUMO_PREAQUECER_D1=1` pré-carrega o `d1-omni-600M` em segundo plano no `lifespan` sem atrasar o *health check*.
-- **Variables e Secrets recomendados no Space:**
-  - `RUMO_BUSCA=hibrido`, `RUMO_USAR_D1=1`, `RUMO_PREAQUECER_D1=1`, `RUMO_CARDAPIO_AUTO_FETCH=1`
-  - `RUMO_LLM_BACKEND=openai`, `RUMO_OPENAI_URL=https://openrouter.ai/api/v1`, `RUMO_OPENAI_MODEL=nvidia/nemotron-3.5-lightning:free`, `RUMO_OPENAI_TIMEOUT=25`
-  - `RUMO_CORS_ORIGINS=https://<seu-front>.vercel.app`
-  - **Secrets:** `RUMO_OPENAI_KEY` (e opcionalmente `RUMO_API_TOKEN`)
+- **Cache de modelos e índice no build:** `ARG PREBAIXAR_MODELOS=1` pré-baixa `BAAI/bge-m3` e `LiquidAI/d1-omni-600M` antes de copiar `rag/` (aproveitando o cache de camadas do Docker e eliminando downloads de rede nos *cold starts* do *scale to zero*), e `ARG PREINDEXAR_CHROMA=1` gera `rag/dados/chroma_bge-m3` caso não esteja presente. `RUMO_PREAQUECER_D1=1` pré-carrega o classificador em segundo plano no `lifespan` sem atrasar a sonda de saúde.
+- **Publicação gratuita da imagem (`ghcr.io`):** ao fazer merge na `main` (ou disparar manualmente em *Actions → Publicar imagem Docker da API (GHCR)*), o GitHub Actions gera a imagem `linux/amd64` e publica em `ghcr.io/maykonjuso/residencia-grupo-4-api:latest` sem custo de *Azure Container Registry*.
+- **Provisionamento pela Azure CLI (ou Azure Cloud Shell no navegador):**
+
+```bash
+# 1. Login na conta Azure for Students (sem cartão de crédito)
+az login
+az extension add --name containerapp --upgrade
+
+# 2. Grupo de recursos e ambiente Container Apps (perfil Consumption suporta até 4 vCPU / 8 GiB)
+az group create --name rg-rumo --location brazilsouth
+az containerapp env create --name env-rumo --resource-group rg-rumo --location brazilsouth
+
+# 3. Criar o container da API puxando a imagem pública do GHCR (scale to zero: min-replicas 0)
+az containerapp create \
+  --name rumo-api \
+  --resource-group rg-rumo \
+  --environment env-rumo \
+  --image ghcr.io/maykonjuso/residencia-grupo-4-api:latest \
+  --workload-profile-name Consumption \
+  --cpu 4 --memory 8Gi \
+  --min-replicas 0 --max-replicas 1 \
+  --ingress external --target-port 8000 \
+  --secrets rumo-openai-key="<SUA_CHAVE_OPENROUTER>" \
+  --env-vars \
+    RUMO_BUSCA=hibrido \
+    RUMO_USAR_D1=1 \
+    RUMO_PREAQUECER_D1=1 \
+    RUMO_CARDAPIO_AUTO_FETCH=1 \
+    RUMO_LLM_BACKEND=openai \
+    RUMO_OPENAI_URL=https://openrouter.ai/api/v1 \
+    RUMO_OPENAI_MODEL=nvidia/nemotron-3.5-lightning:free \
+    RUMO_OPENAI_TIMEOUT=25 \
+    RUMO_OPENAI_KEY=secretref:rumo-openai-key \
+    RUMO_CORS_ORIGINS=https://<seu-front>.vercel.app
+
+# 4. Consultar a URL HTTPS pública gerada e acompanhar os logs JSON em stdout
+az containerapp show --name rumo-api --resource-group rg-rumo --query properties.configuration.ingress.fqdn -o tsv
+az containerapp logs show --name rumo-api --resource-group rg-rumo --follow
+```
+
+*(Opcional: adicione `--secrets rumo-api-token="<TOKEN>"` e `RUMO_API_TOKEN=secretref:rumo-api-token` para exigir autenticação Bearer em `POST /perguntar`. Caso prefira não usar GHCR, também é possível compilar com `az acr build` em um Azure Container Registry Basic usando o mesmo `Dockerfile`.)*
 
 ### 5.2. Vercel (Front-end React + Vite e fallback leve da API)
 
-- **Uso principal na Entrega 6:** hospedar a interface web *mobile-first* apontando `VITE_API_URL` para a URL pública do Space (`https://<usuario>-<space>.hf.space`).
+- **Uso principal na Entrega 6:** hospedar a interface web *mobile-first* apontando `VITE_API_URL` para o domínio HTTPS da Azure Container App (`https://rumo-api.<regiao>.azurecontainerapps.io`).
 - **Fallback serverless leve da API (sem `d1-omni` nem `ChromaDB`):** o manifesto [`rag/vercel.json`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/rag/vercel.json) + `rag/requirements.txt` continua disponível para deploy leve somente `BM25` (`RUMO_BUSCA=bm25`, `RUMO_USAR_D1=0`, `RUMO_CARDAPIO_AUTO_FETCH=0`), respeitando o limite de 250 MB da Vercel.
 
 ### 5.3. Render (alternativa leve contínua — 512 MB RAM)
@@ -131,7 +167,7 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
 |---|---|
 | **URL pública da aplicação (Interface)** | `[A preencher]` |
 | **URL pública da API (`/saude`)** | `[A preencher]` |
-| **Provedor utilizado** | `[A preencher: ex. Render / Vercel / GitHub Pages]` |
+| **Provedor utilizado** | `[A preencher: Azure Container Apps + Vercel + GitHub Pages]` |
 | **Data e commit do deploy validado** | `[A preencher]` |
 | **Smoke test `GET /saude`** | `[A preencher: HTTP 200, status ok, chunks = ...]` |
 | **Smoke test `POST /perguntar`** | `[A preencher: resposta com [n] e valores_sem_fonte = []]` |
@@ -147,3 +183,4 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Guia de execução local, testes automatizados, deploy no Render/Vercel e template de validação pós-deploy da Entrega 6 | Grupo 04 |
     | 04/12/2026 | 1.1 | Arquitetura de deploy final: Hugging Face Spaces Docker (16 GB RAM, busca híbrida + `LiquidAI/d1-omni-600M`) para o back-end e Vercel para o front-end (PR #127) | Grupo 04 |
+    | 04/12/2026 | 1.2 | Migração do deploy gratuito do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB, GHCR, sem cartão) após restrição PRO no HF Spaces Docker (PR #127) | Grupo 04 |

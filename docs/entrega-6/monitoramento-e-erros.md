@@ -36,7 +36,7 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
 ## 2. Evidências de monitoramento em produção (Template — a preencher pós-deploy)
 
 !!! warning "Seção em desenvolvimento — Template a preencher"
-    O middleware de logs JSON sem PII já está implementado (`PR #127`). Anexar abaixo uma amostra real coletada no ambiente publicado (Hugging Face Spaces) e preencher os indicadores medidos na jornada end-to-end.
+    O middleware de logs JSON sem PII já está implementado (`PR #127`, emitindo 1 linha JSON por requisição em `stdout`). Anexar abaixo uma amostra real coletada no ambiente publicado (`az containerapp logs show` na Azure Container Apps) e preencher os indicadores medidos na jornada end-to-end.
 
 ### 2.1. Amostra real de logs em execução
 
@@ -44,7 +44,7 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
 {"timestamp": "2026-12-04T12:15:00+00:00", "request_id": "req-teste-001", "method": "POST", "path": "/perguntar", "status_code": 200, "latencia_ms": 48, "backend_efetivo": "extrativo", "degradado": false, "erro_tipo": null}
 ```
 
-*(Substituir acima pela amostra capturada no Hugging Face Spaces após a publicação final.)*
+*(Substituir acima pela amostra capturada via `az containerapp logs show` após a publicação final na Azure.)*
 
 ### 2.2. Métricas operacionais acompanhadas
 
@@ -102,3 +102,4 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
     | 02/12/2026 | 1.0 | Documentação dos logs atuais, matriz de tratamento de erros do back-end e templates de monitoramento/UI da Entrega 6 | Grupo 04 |
     | 02/12/2026 | 1.1 | Alinhamento do retorno de `ImportError` em `/privacidade/extrair` (`HTTP 503` / `leitor_pdf_indisponivel`) com `api.py` e link para `api-backend.md` | Grupo 04 |
     | 04/12/2026 | 1.2 | Documentação do middleware de logs estruturados JSON sem PII (`X-Request-Id`) implementado no PR #127 | Grupo 04 |
+    | 04/12/2026 | 1.3 | Atualização da coleta de amostras de logs em produção (`stdout` / `az containerapp logs show` na Azure Container Apps) | Grupo 04 |
