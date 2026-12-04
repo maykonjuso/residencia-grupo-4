@@ -110,8 +110,11 @@ az login
 az extension add --name containerapp --upgrade
 
 # 2. Grupo de recursos e ambiente Container Apps (perfil Consumption suporta até 4 vCPU / 8 GiB)
-az group create --name rg-rumo --location brazilsouth
-az containerapp env create --name env-rumo --resource-group rg-rumo --location brazilsouth
+# Obs.: assinaturas Azure for Students restringem regiões via política "Allowed resource deployment regions"
+# (consulte com `az policy assignment list`). Ex.: chilecentral ou northcentralus.
+REGIAO="chilecentral"
+az group create --name rg-rumo --location "$REGIAO"
+az containerapp env create --name env-rumo --resource-group rg-rumo --location "$REGIAO"
 
 # 3. Criar o container da API puxando a imagem pública do GHCR (scale to zero: min-replicas 0)
 az containerapp create \
@@ -144,12 +147,32 @@ az containerapp logs show --name rumo-api --resource-group rg-rumo --follow
 *(Opcional: adicione `--secrets rumo-api-token="<TOKEN>"` e `RUMO_API_TOKEN=secretref:rumo-api-token` para exigir autenticação Bearer em `POST /perguntar`. Caso prefira não usar GHCR, também é possível compilar com `az acr build` em um Azure Container Registry Basic usando o mesmo `Dockerfile`.)*
 
 - **Atualização contínua do contêiner após mudanças na `main`:**
-  - **CD automático (recomendado):** o workflow [`.github/workflows/docker-api.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-api.yml) possui um job condicional `deploy-azure` que atualiza automaticamente a Azure Container App com a tag imutável `sha-<7chars>` sempre que o secret **`AZURE_CREDENTIALS`** estiver cadastrado em *Settings → Secrets and variables → Actions* (com nomes opcionais nas *Variables* `AZURE_RESOURCE_GROUP`, padrão `rg-rumo`, e `AZURE_CONTAINER_APP`, padrão `rumo-api`). Para gerar o JSON do secret uma única vez no Azure Cloud Shell:
+  - **CD automático via OIDC sem senha (recomendado):** o workflow [`.github/workflows/docker-api.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-api.yml) possui um job condicional `deploy-azure` que atualiza automaticamente a Azure Container App com a tag imutável `sha-<7chars>` quando os 3 secrets **`AZURE_CLIENT_ID`**, **`AZURE_TENANT_ID`** e **`AZURE_SUBSCRIPTION_ID`** estiverem cadastrados em *Settings → Secrets and variables → Actions* (com suporte opcional às *Variables* `AZURE_RESOURCE_GROUP`, padrão `rg-rumo`, e `AZURE_CONTAINER_APP`, padrão `rumo-api`, e fallback para `AZURE_CREDENTIALS`). Para criar a Managed Identity + credencial federada uma única vez no Azure Cloud Shell:
 
 ```bash
+REGIAO="chilecentral"
 SUB_ID=$(az account show --query id -o tsv)
-az ad sp create-for-rbac --name "rumo-github-deploy" --role Contributor \
-  --scopes "/subscriptions/$SUB_ID/resourceGroups/rg-rumo" --sdk-auth
+TENANT_ID=$(az account show --query tenantId -o tsv)
+
+az identity create --name id-rumo-github-deploy --resource-group rg-rumo --location "$REGIAO"
+CLIENT_ID=$(az identity show --name id-rumo-github-deploy --resource-group rg-rumo --query clientId -o tsv)
+PRINCIPAL_ID=$(az identity show --name id-rumo-github-deploy --resource-group rg-rumo --query principalId -o tsv)
+
+az role assignment create \
+  --assignee-object-id "$PRINCIPAL_ID" \
+  --assignee-principal-type ServicePrincipal \
+  --role Contributor \
+  --scope "/subscriptions/$SUB_ID/resourceGroups/rg-rumo"
+
+az identity federated-credential create \
+  --name github-main \
+  --identity-name id-rumo-github-deploy \
+  --resource-group rg-rumo \
+  --issuer "https://token.actions.githubusercontent.com" \
+  --subject "repo:maykonjuso/residencia-grupo-4:ref:refs/heads/main" \
+  --audiences "api://AzureADTokenExchange"
+
+printf "AZURE_CLIENT_ID=%s\nAZURE_TENANT_ID=%s\nAZURE_SUBSCRIPTION_ID=%s\n" "$CLIENT_ID" "$TENANT_ID" "$SUB_ID"
 ```
 
   - **Atualização manual (sem secret no GitHub):** após o workflow publicar a nova imagem no GHCR, basta criar uma nova revisão apontando para a tag do commit (ou forçar `:latest` com `--revision-suffix`):
@@ -203,3 +226,4 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
     | 04/12/2026 | 1.1 | Arquitetura de deploy final: Hugging Face Spaces Docker (16 GB RAM, busca híbrida + `LiquidAI/d1-omni-600M`) para o back-end e Vercel para o front-end (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.2 | Migração do deploy gratuito do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB, GHCR, sem cartão) após restrição PRO no HF Spaces Docker (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.3 | Documentação da rotina de atualização contínua da Azure Container App (CD automático via `AZURE_CREDENTIALS` e `az containerapp update` manual) | Grupo 04 |
+    | 04/12/2026 | 1.4 | Atualização do CD automático para OIDC sem senha (`id-rumo-github-deploy`) e região `chilecentral` compatível com política Azure for Students | Grupo 04 |
