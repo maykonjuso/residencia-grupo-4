@@ -1,4 +1,4 @@
-name: Publicar imagem Docker da API (GHCR)
+name: Publicar imagem Docker da API (GHCR + Azure CD)
 
 on:
   workflow_dispatch:
@@ -10,6 +10,11 @@ on:
         default: true
       preindexar_chroma:
         description: "Pré-indexar dados/chroma_bge-m3 na imagem (busca híbrida pronta no startup)"
+        required: false
+        type: boolean
+        default: true
+      deploy_azure:
+        description: "Atualizar Azure Container App automaticamente (exige secret AZURE_CREDENTIALS)"
         required: false
         type: boolean
         default: true
@@ -36,6 +41,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      image_ref: ${{ steps.ref.outputs.image_ref }}
 
     steps:
       - name: Checkout do repositório
@@ -79,3 +86,48 @@ jobs:
             PREINDEXAR_CHROMA=${{ (github.event_name == 'workflow_dispatch' && inputs.preindexar_chroma == false) && '0' || '1' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Registrar tag imutável da imagem
+        id: ref
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          TAG=$(printf '%s\n' "$TAGS" | grep ':sha-' | head -n 1)
+          echo "image_ref=${TAG}" >> "$GITHUB_OUTPUT"
+
+  deploy-azure:
+    needs: build-and-push
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.deploy_azure == false) }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verificar se o secret AZURE_CREDENTIALS está configurado
+        id: check
+        env:
+          AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+        run: |
+          if [ -n "$AZURE_CREDENTIALS" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "AZURE_CREDENTIALS não configurado; pulando deploy automático na Azure (imagem já publicada no GHCR)."
+          fi
+
+      - name: Autenticar na Azure
+        if: steps.check.outputs.configured == 'true'
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Atualizar revisão da Azure Container App
+        if: steps.check.outputs.configured == 'true'
+        env:
+          APP_NAME: ${{ vars.AZURE_CONTAINER_APP || 'rumo-api' }}
+          RG_NAME: ${{ vars.AZURE_RESOURCE_GROUP || 'rg-rumo' }}
+          IMAGE_REF: ${{ needs.build-and-push.outputs.image_ref }}
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update \
+            --name "$APP_NAME" \
+            --resource-group "$RG_NAME" \
+            --image "$IMAGE_REF"
