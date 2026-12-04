@@ -3,8 +3,12 @@
   uvicorn rumo_rag.api:app --port 8002      # dentro de rag/
 
   GET  /            saudação e status da API multiagente
-  GET  /saude       backend de geração, modo de busca, chunks e status multiagente
+  GET  /saude       backend de geração, modo de busca, chunks, classificador d1-omni e cardápio
   POST /perguntar   {"pergunta": "...", "contexto": {"campus": "gama", "data": "2026-11-20"}, "max_trechos": 5}
+  GET  /grafo       lista os currículos da FCTE ou retorna o grafo completo de um currículo
+  POST /grafo/progresso  cálculo stateless de progresso e disciplinas liberadas no grafo
+  GET  /turmas      consulta filtrável à oferta pública de turmas da FCTE (SIGAA #56)
+  POST /proativo    cartão contextual determinístico do Milton (Issue #65)
   GET  /precos      tabela de preços por grupo, com fonte (o perfil escolhe o valor no navegador, #66)
   GET  /cardapio    cardápio estruturado da semana atual (#54)
   GET  /privacidade/documento   política e aviso pré-upload para documentos pessoais (#59)
@@ -15,28 +19,31 @@ O orquestrador do portal (FcteMapping) e o OpenClaw chamam esta rota. A base, o 
 prompts dos agentes continuam exclusivos do Grupo 04.
 """
 import asyncio
+import json
 import logging
 import os
 import re
 import secrets
 import time
+import uuid
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime, timezone
 
 from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import config, indice, minha_semana, privacidade
+from . import config, indice, minha_semana, privacidade, proativo, reescrita
 from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas
 from .coleta import cardapio
 from .coleta import precos as tabela_precos
-from .texto import DIAS_SEMANA as DIAS
-from .turmas import carregar_oferta_turmas
+from .grafo_curricular import carregar_repositorio_grafos
+from .texto import DIAS_SEMANA as DIAS, normalizar_texto as _norm_txt
+from .turmas import carregar_oferta_turmas, normalizar_dia_turma
 
 log = logging.getLogger("rumo.api")
 SEM_BASE = "Não encontrei essa informação nas fontes da base."
@@ -48,6 +55,9 @@ _CORS_ORIGINS = [
     o.strip() for o in os.getenv("RUMO_CORS_ORIGINS", "*").split(",") if o.strip()
 ] or ["*"]
 
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
 async def _loop_sincronizacao_cardapio() -> None:
     """Mantém o cardápio da semana sincronizado em segundo plano sem bloquear o servidor."""
     while True:
@@ -58,15 +68,26 @@ async def _loop_sincronizacao_cardapio() -> None:
         await asyncio.sleep(max(60, config.CARDAPIO_VERIFICAR_INTERVALO_SEGUNDOS))
 
 
+async def _preaquecer_classificador_d1() -> None:
+    """Pré-carrega o classificador LiquidAI/d1-omni-600M sem travar o health check do startup."""
+    try:
+        await asyncio.to_thread(reescrita._carregar_decisor)
+        log.info("Classificador d1-omni pré-carregado: %s", config.MODELO_DECISAO)
+    except Exception as exc:
+        log.warning("Falha ao pré-carregar classificador d1-omni (%s): %s", type(exc).__name__, exc)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    task: asyncio.Task | None = None
+    tarefas: list[asyncio.Task] = []
     if config.CARDAPIO_AUTO_FETCH and not os.getenv("VERCEL"):
-        task = asyncio.create_task(_loop_sincronizacao_cardapio())
+        tarefas.append(asyncio.create_task(_loop_sincronizacao_cardapio()))
+    if config.USAR_D1 and config.PREAQUECER_D1:
+        tarefas.append(asyncio.create_task(_preaquecer_classificador_d1()))
     try:
         yield
     finally:
-        if task is not None:
+        for task in tarefas:
             task.cancel()
             try:
                 await task
@@ -80,8 +101,43 @@ app.add_middleware(
     allow_origins=_CORS_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-Id"],
+    expose_headers=["X-Request-Id"],
 )
+
+
+@app.middleware("http")
+async def middleware_log_estruturado(request: Request, call_next):
+    """Emite 1 linha JSON por requisição sem PII (RN-05 / Entrega 6)."""
+    raw_id = (request.headers.get("X-Request-Id") or "").strip()
+    request_id = raw_id if _REQUEST_ID_RE.fullmatch(raw_id) else uuid.uuid4().hex[:12]
+    request.state.request_id = request_id
+    request.state.log_meta = {}
+    inicio = time.monotonic()
+    status_code = 500
+    erro_tipo: str | None = None
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-Id"] = request_id
+        return response
+    except Exception as exc:
+        erro_tipo = type(exc).__name__
+        raise
+    finally:
+        meta = getattr(request.state, "log_meta", None) or {}
+        evento = {
+            "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "request_id": request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": status_code,
+            "latencia_ms": int((time.monotonic() - inicio) * 1000),
+            "backend_efetivo": meta.get("backend_efetivo"),
+            "degradado": meta.get("degradado"),
+            "erro_tipo": erro_tipo,
+        }
+        log.info(json.dumps(evento, ensure_ascii=False))
 WEB = Path(__file__).resolve().parent.parent / "web"
 if WEB.is_dir():
     app.mount("/web", StaticFiles(directory=WEB, html=True), name="web")
@@ -112,6 +168,28 @@ class EntradaMinhaSemana(BaseModel):
     data: date | None = None
     origem: str = Field(default="portaria", max_length=60)
     margem_seguranca_min: int = Field(default=4, ge=0, le=60)
+
+
+class EntradaProgressoGrafo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    curriculo_id: str | None = Field(default=None, max_length=60)
+    curso: str | None = Field(default=None, max_length=60)
+    vigencia: str | None = Field(default=None, max_length=20)
+    aprovadas: list[str] = Field(default_factory=list, max_length=150)
+    cursando: list[str] = Field(default_factory=list, max_length=40)
+
+
+class EntradaProativo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    data: date | None = None
+    hora: str | None = Field(default=None, max_length=10)
+    trilha: str = Field(default="padrao", max_length=40)
+    alergenicos_evitar: list[str] = Field(default_factory=list, max_length=20)
+    perfil: dict | None = None
+    no_campus: bool = True
+    origem: str = Field(default="portaria", max_length=60)
+    tempo_caminhada_ru_min: int | None = Field(default=None, ge=0, le=120)
+    dispensados: list[str] = Field(default_factory=list, max_length=50)
 
 
 from .calendario import carregar_calendario, verificar_vigencia_catalogo
@@ -147,6 +225,9 @@ def com_data(pergunta: str, contexto: Contexto) -> str:
 
 def _criar_orquestrador() -> Orquestrador:
     modo = config.BUSCA if config.BUSCA in ("denso", "bm25", "hibrido") else "bm25"
+    if modo in ("hibrido", "denso") and not config.CHROMA.exists():
+        log.warning("Índice ChromaDB ausente em %s; usando modo bm25.", config.CHROMA)
+        modo = "bm25"
     return Orquestrador(
         agente_ru=AgenteRU(modo=modo),
         agente_fluxo=AgenteFluxo(modo=modo),
@@ -197,6 +278,10 @@ def raiz():
         "rotas": [
             "/saude",
             "/perguntar",
+            "/grafo",
+            "/grafo/progresso",
+            "/turmas",
+            "/proativo",
             "/calendario",
             "/precos",
             "/cardapio",
@@ -237,6 +322,7 @@ def saude():
         "status": "ok",
         "grupo": "grupo04",
         "busca": config.BUSCA,
+        "busca_hibrida_disponivel": config.CHROMA.exists(),
         "backend": config.BACKEND,
         "token": bool(TOKEN),
         "modelo": {
@@ -244,6 +330,11 @@ def saude():
             "ollama": config.MODELO_OLLAMA,
             "openai": config.OPENAI_MODEL,
         }.get(config.BACKEND),
+        "classificador": {
+            "ativo": bool(config.USAR_D1),
+            "modelo": config.MODELO_DECISAO if config.USAR_D1 else None,
+            "carregado": bool(reescrita._carregar_decisor.cache_info().currsize),
+        },
         "chunks": len(chunks),
         "multiagente": True,
         "agentes": list(AGENTES_ATIVOS),
@@ -282,6 +373,7 @@ def exigir_token(authorization: str | None) -> None:
 @app.post("/perguntar")
 def perguntar(
     entrada: Pergunta,
+    request: Request,
     trace: bool = False,
     authorization: str | None = Header(default=None),
 ):
@@ -304,6 +396,11 @@ def perguntar(
         curriculo_id=entrada.contexto.curriculo_id,
         vigencia=entrada.contexto.vigencia,
     )
+    if hasattr(request.state, "log_meta"):
+        request.state.log_meta.update({
+            "backend_efetivo": backend,
+            "degradado": bool(resultado.get("degradado", False)),
+        })
 
     # O contrato v1.0 tem uma lista só de fontes, com `n` único. Com várias partes, o
     # orquestrador entrega a versão renumerada em resposta_contrato/fontes_contrato (#91).
@@ -407,3 +504,178 @@ def obter_minha_semana(entrada: EntradaMinhaSemana):
         origem_deslocamento=entrada.origem,
         margem_seguranca_min=entrada.margem_seguranca_min,
     )
+
+
+def _selecionar_grafo_api(
+    curriculo_id: str | None,
+    curso: str | None,
+    vigencia: str | None,
+):
+    repo = carregar_repositorio_grafos()
+    if curriculo_id:
+        try:
+            return repo, repo.por_id(curriculo_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"Currículo não encontrado: {curriculo_id!r}.") from exc
+    if curso:
+        candidatos = repo.selecionar("", curso=curso, vigencia=vigencia)
+        if not candidatos:
+            raise HTTPException(404, f"Nenhum currículo encontrado para o curso {curso!r}.")
+        return repo, candidatos[0]
+    return repo, repo.por_id("software-2024-2")
+
+
+@app.get("/grafo")
+def obter_grafo(
+    curriculo_id: str | None = None,
+    curso: str | None = None,
+    vigencia: str | None = None,
+):
+    """Lista os currículos da FCTE ou devolve o grafo estruturado completo de um currículo."""
+    repo = carregar_repositorio_grafos()
+    if not curriculo_id and not curso:
+        curriculos = repo.listar_curriculos()
+        return {
+            "versao_schema": "2.0",
+            "total_curriculos": len(curriculos),
+            "curriculos": curriculos,
+        }
+    _, grafo = _selecionar_grafo_api(curriculo_id, curso, vigencia)
+    dados = grafo.para_dict()
+    dados["gargalos"] = [
+        {**grafo._no_resumo(d.codigo), "grau_saida": grau}
+        for d, grau in grafo.gargalos()
+    ]
+    dados["caminho_critico"] = [grafo._no_resumo(c) for c in grafo.caminho_critico()]
+    dados["outras_vigencias"] = [
+        {"curriculo_id": g.curriculo_id, "vigencia": dict(g.vigencia)}
+        for g in repo.curriculos.values()
+        if g.curso_slug == grafo.curso_slug and g.curriculo_id != grafo.curriculo_id
+    ]
+    return dados
+
+
+@app.post("/grafo/progresso")
+def calcular_progresso_grafo(entrada: EntradaProgressoGrafo):
+    """Calcula progresso e disciplinas liberadas de forma stateless, sem persistência nem LLM."""
+    _, grafo = _selecionar_grafo_api(
+        entrada.curriculo_id, entrada.curso, entrada.vigencia
+    )
+    cods_aprov, nao_rec_aprov, amb_aprov = grafo.resolver_itens_aprovadas(entrada.aprovadas)
+    cods_curs, nao_rec_curs, amb_curs = grafo.resolver_itens_aprovadas(entrada.cursando)
+
+    set_aprov = set(cods_aprov)
+    set_curs = set(cods_curs) - set_aprov
+
+    abertas_conf, abertas_inc = grafo.disciplinas_que_abrem(set_aprov)
+    abertas_conf = [c for c in abertas_conf if c not in set_curs]
+    abertas_inc = [c for c in abertas_inc if c not in set_curs]
+
+    destrava_cursando: list[str] = []
+    if set_curs:
+        apos_conf, _ = grafo.disciplinas_que_abrem(set_aprov | set_curs)
+        ja_abertas = set(abertas_conf) | set_aprov | set_curs
+        destrava_cursando = [c for c in apos_conf if c not in ja_abertas]
+
+    total_discs = len(grafo.disciplinas)
+    total_cred_nos = sum(d.creditos for d in grafo.disciplinas.values())
+    cred_concluidos = sum(grafo.disciplinas[c].creditos for c in set_aprov if c in grafo.disciplinas)
+
+    ambiguas_out = {
+        item: [grafo._no_resumo(d.codigo) for d in cands]
+        for item, cands in {**amb_aprov, **amb_curs}.items()
+    }
+    nao_rec_out = list(dict.fromkeys([*nao_rec_aprov, *nao_rec_curs]))
+
+    return {
+        "curriculo_id": grafo.curriculo_id,
+        "curso": grafo.curso,
+        "vigencia": dict(grafo.vigencia),
+        "aprovadas": [grafo._no_resumo(c) for c in sorted(set_aprov)],
+        "cursando": [grafo._no_resumo(c) for c in sorted(set_curs)],
+        "liberadas_confirmadas": [grafo._no_resumo(c) for c in abertas_conf],
+        "liberadas_incertas": [grafo._no_resumo(c) for c in abertas_inc],
+        "destrava_com_cursando": [grafo._no_resumo(c) for c in destrava_cursando],
+        "resumo": {
+            "total_disciplinas_matriz": total_discs,
+            "concluidas": len(set_aprov),
+            "cursando": len(set_curs),
+            "percentual_disciplinas": round((len(set_aprov) / total_discs) * 100, 1) if total_discs else 0.0,
+            "creditos_concluidos": cred_concluidos,
+            "creditos_matriz": total_cred_nos,
+            "percentual_creditos": round((cred_concluidos / total_cred_nos) * 100, 1) if total_cred_nos else 0.0,
+        },
+        "nao_reconhecidas": nao_rec_out,
+        "ambiguas": ambiguas_out,
+        "fonte": grafo._fonte_dict(),
+        "persistido_em_servidor": False,
+        "enviado_llm_externo": False,
+    }
+
+
+@app.get("/turmas")
+def consultar_turmas(
+    codigo: str | None = None,
+    dia: str | None = None,
+    busca: str | None = None,
+    limite: int = Query(default=100, ge=1, le=500),
+):
+    """Consulta filtrável à oferta pública de turmas da FCTE (SIGAA #56)."""
+    try:
+        oferta = carregar_oferta_turmas()
+    except FileNotFoundError as exc:
+        raise HTTPException(503, f"Oferta de turmas indisponível: {exc}") from exc
+
+    dia_norm = normalizar_dia_turma(dia) if dia else None
+    if dia and dia_norm is None:
+        raise HTTPException(422, f"Dia inválido: {dia!r}. Use segunda..domingo.")
+
+    if codigo:
+        filtradas = oferta.por_codigo(codigo.strip().upper(), dia=dia_norm)
+    else:
+        filtradas = list(oferta.turmas)
+        if dia_norm:
+            filtradas = [t for t in filtradas if any(a.get("dia") == dia_norm for a in t.aulas)]
+
+    if busca and busca.strip():
+        termo = _norm_txt(busca)
+        filtradas = [
+            t for t in filtradas
+            if termo in _norm_txt(t.codigo)
+            or termo in _norm_txt(t.nome)
+            or termo in _norm_txt(t.local or "")
+            or any(termo in _norm_txt(s) for s in t.salas)
+        ]
+
+    pagina = filtradas[:limite]
+    return {
+        "ano_periodo": oferta.ano_periodo,
+        "total_encontradas": len(filtradas),
+        "retornadas": len(pagina),
+        "turmas": [t.para_dict() for t in pagina],
+        "fonte": oferta.fonte_dict(),
+    }
+
+
+@app.post("/proativo")
+def obter_cartao_proativo(entrada: EntradaProativo):
+    """Cartão contextual determinístico do Milton (Issue #65 — sem LLM, sem persistência)."""
+    try:
+        oferta = carregar_oferta_turmas()
+    except FileNotFoundError:
+        oferta = None
+    try:
+        return proativo.gerar_cartao_proativo(
+            data_referencia=entrada.data,
+            hora=entrada.hora,
+            trilha=entrada.trilha,
+            alergenicos_evitar=entrada.alergenicos_evitar,
+            perfil=entrada.perfil,
+            no_campus=entrada.no_campus,
+            origem=entrada.origem,
+            tempo_caminhada_ru_min=entrada.tempo_caminhada_ru_min,
+            dispensados=entrada.dispensados,
+            oferta=oferta,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc

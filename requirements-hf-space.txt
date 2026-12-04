@@ -1,0 +1,29 @@
+# Dependências do back-end completo do RUmo para Hugging Face Spaces (Docker · 16 GB RAM CPU).
+# Inclui busca híbrida (ChromaDB + BAAI/bge-m3 + BM25 + RRF), classificador LiquidAI/d1-omni-600M,
+# cardápio/alergênicos (pdfplumber + pillow), grafo curricular e LLM via API (OpenRouter) ou extrativo.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# API HTTP
+fastapi>=0.110
+uvicorn>=0.29
+
+# Busca híbrida (ChromaDB + BAAI/bge-m3 + BM25)
+chromadb>=1.0
+sentence-transformers>=3
+rank_bm25>=0.2
+
+# Classificador System-1 (LiquidAI/d1-omni-600M em CPU)
+torch>=2.4
+torchvision>=0.19
+transformers>=4.45
+accelerate>=1.0
+soundfile>=0.12
+
+# Dados estruturados, PDFs e alergênicos
+pyyaml>=6
+networkx>=3.0
+jsonschema>=4
+pypdf>=5
+pdfplumber>=0.11
+pillow>=10.0
+certifi>=2024.0.0
