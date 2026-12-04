@@ -24,6 +24,7 @@ import logging
 import os
 import re
 import secrets
+import sys
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -46,6 +47,11 @@ from .texto import DIAS_SEMANA as DIAS, normalizar_texto as _norm_txt
 from .turmas import carregar_oferta_turmas, normalizar_dia_turma
 
 log = logging.getLogger("rumo.api")
+log.setLevel(logging.INFO)
+if not log.handlers:
+    _stdout_handler = logging.StreamHandler(sys.stdout)
+    _stdout_handler.setFormatter(logging.Formatter("%(message)s"))
+    log.addHandler(_stdout_handler)
 SEM_BASE = "Não encontrei essa informação nas fontes da base."
 AGENTES_ATIVOS = ("Agente RU", "Agente Fluxo", "Agente Validador", "Sintetizador")
 # Publicada na internet, a API gastaria a cota do LLM de quem chamasse. Com RUMO_API_TOKEN definido,

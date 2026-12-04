@@ -1,4 +1,4 @@
-# Dependências do back-end completo do RUmo para Hugging Face Spaces (Docker · 16 GB RAM CPU).
+# Dependências do back-end completo do RUmo em Docker (Azure Container Apps · 4 vCPU / 8 GiB RAM CPU).
 # Inclui busca híbrida (ChromaDB + BAAI/bge-m3 + BM25 + RRF), classificador LiquidAI/d1-omni-600M,
 # cardápio/alergênicos (pdfplumber + pillow), grafo curricular e LLM via API (OpenRouter) ou extrativo.
 --extra-index-url https://download.pytorch.org/whl/cpu
