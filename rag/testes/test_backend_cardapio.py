@@ -169,6 +169,7 @@ class TestApiCardapioEndpoints(unittest.TestCase):
 
     def test_saude_e_cardapio_e_atualizar_com_token(self):
         hoje = date.today()
+        dia_util = hoje - timedelta(days=hoje.weekday())  # segunda-feira da semana atual (coberta pelo fixture seg–sex)
         with tempfile.TemporaryDirectory() as tmp:
             destino = Path(tmp) / "cardapio_semanal.json"
             cardapio.salvar_semana_json(_resultado_fake(hoje), doc_id="F99", destino=destino)
@@ -186,11 +187,11 @@ class TestApiCardapioEndpoints(unittest.TestCase):
                     self.assertIn("cardapio", body_saude)
                     self.assertTrue(body_saude["cardapio"]["atualizado"])
 
-                    r_card = client.get(f"/cardapio?data={hoje.isoformat()}&refeicao=almoco")
+                    r_card = client.get(f"/cardapio?data={dia_util.isoformat()}&refeicao=almoco")
                     self.assertEqual(r_card.status_code, 200)
                     body_card = r_card.json()
                     self.assertTrue(body_card["sucesso"])
-                    self.assertEqual(body_card["dados"]["data"], hoje.isoformat())
+                    self.assertEqual(body_card["dados"]["data"], dia_util.isoformat())
 
                     r_unauth = client.post("/cardapio/atualizar")
                     self.assertEqual(r_unauth.status_code, 401)
