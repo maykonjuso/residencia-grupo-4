@@ -60,6 +60,7 @@ Sem perfil, tudo funciona como antes.
 |---|---|
 | `rag/web/rumo-perfil.js` | módulo ES sem dependências: guardar/apagar o perfil, resposta de preço, ordenação do cardápio, cliente da API que nunca envia o perfil, faixa do perfil e oferta do grupo |
 | `rag/web/demo-perfil.html` | demonstração no estilo do chat do Milton, com o registro de tudo o que foi enviado ao servidor |
+| `rag/web/rumo-personas.js` | três personas fictícias para demonstração e banca (`#125`): aplicar, detectar a ativa e voltar ao modo anônimo, usando só os campos do perfil |
 | `rag/rumo_rag/coleta/precos.py` | tabela de preços por grupo extraída dos chunks do F04, com doc_id, página e chunk de cada valor |
 | `rag/rumo_rag/api.py` | rotas `GET /precos`, `GET /cardapio`, `GET /privacidade/documento`, `POST /privacidade/extrair` (PDF em RAM sem disco) e `/web/` (arquivos estáticos) |
 
@@ -113,12 +114,29 @@ http://localhost:8001/web/demo-perfil.html
 3. **Comprovante de Matrícula (SIGAA · `#59`):** leia o aviso LGPD exibido acima do seletor, selecione o PDF do Comprovante/Atestado de Matrícula e clique em **Extrair turmas (em memória)**. Apenas `codigo`, `turma`, `horario` e `sala` ficam salvos no `localStorage`; clique em **"minhas aulas (segunda)"** para consultar a agenda sem enviar dados pessoais (e note que Histórico Escolar é recusado).
 4. **Apagar perfil:** a resposta volta ao comportamento genérico e remove também as turmas salvas no navegador.
 5. **Transparência:** o quadro **"O que foi enviado ao servidor"** mostra cada requisição; `grupo`, `trilha`, `curso`, `semestre` e dados pessoais nunca aparecem.
+6. **Personas (`#125`):** no seletor **Demonstração**, no topo, escolha uma persona e veja a faixa do perfil, o cardápio e a Minha Semana mudarem na hora. **Limpar perfil / modo anônimo** volta ao estado genérico.
 
-Testes automáticos dos quatro critérios:
+### Personas de demonstração
+
+Para apresentar o RUmo sem login e sem enviar um PDF de verdade, há três perfis fictícios.
+As turmas são da oferta pública de 2026.2 da FCTE; a combinação delas é inventada, e nenhuma
+persona tem nome, matrícula, CPF ou nota.
+
+| Persona | Curso e semestre | Grupo | Trilha | Turmas | O que ela exercita |
+|---|---|---|---|---|---|
+| A · perfil completo | Eng. de Software, 6º | II (R$ 4,50) | vegetariano estrito | 5 | preço do grupo, destaque vegano, intervalo apertado e janela de RU |
+| B · só comprovante | Eng. de Energia, 4º | I (isento) | padrão | 3 | refeição gratuita, quinta e sexta sem aula |
+| C · sem documentos | Eng. Aeroespacial | IV (R$ 2,50) | ovolactovegetariano | — | Minha Semana vazia, cardápio ovolacto |
+
+O histórico de aprovadas (Fluxograma) e as restrições de alergênicos ainda não têm campo no
+perfil; estão anotados em `pendente` em cada persona e entram quando essas telas tiverem onde
+guardá-los.
+
+Testes automáticos:
 
 ```bash
 cd rag
-node --test web/rumo-perfil.test.mjs               # módulo do navegador (Node 18+)
+node --test web/rumo-perfil.test.mjs web/rumo-personas.test.mjs   # módulo do navegador (Node 18+)
 python -m unittest testes.test_perfil_api -v       # tabela de preços e rotas
 ```
 
@@ -130,3 +148,4 @@ python -m unittest testes.test_perfil_api -v       # tabela de preços e rotas
     | :---: | :---: | --- | --- |
     | 18/11/2026 | 1.0 | Perfil leve no navegador: armazenamento local, preço por grupo, destaque da trilha e rotas de dados (#66) | Kyara Esteves |
     | 30/11/2026 | 1.1 | Integração com extração efêmera de turmas do Comprovante de Matrícula SIGAA (`POST /privacidade/extrair`, `#59`) e conciliação com `GET /cardapio` multiagente | Gabriel Maciel |
+    | 04/12/2026 | 1.2 | Personas fictícias pré-configuradas e modo anônimo para demonstração (`#125`) | Kyara Esteves |
