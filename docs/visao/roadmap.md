@@ -9,7 +9,7 @@ A **Tabela 1** apresenta o cronograma oficial do Challenge 2 (deck *Challenge 2 
 | 3 | Comparação LLM × RAG | Respostas baseadas em evidências | [Entrega 3](../entrega-3/index.md): comparação com e sem RAG em 38 perguntas, fidelidade factual, estudo de ablação e reescrita multi-hop | <span class="selo selo--verde">entregue</span> |
 | 4 | Sistema multiagentes | Primeiro sistema multiagentes | [Entrega 4](../entrega-4/index.md): Agente RU, Agente Fluxo, Agente Validador, Sintetizador e Orquestrador | <span class="selo selo--verde">entregue</span> |
 | 5 | Multimodalidade | Agentes multimodais | [Entrega 5](../entrega-5/index.md): texto, PDF e ícones de alergênicos do cardápio; preparação LGPD e tratamento efêmero de documentos pessoais (`#59`) | <span class="selo selo--verde">entregue</span> |
-| 6 | Integração completa | Aplicação funcional | Portal único com o Grupo 09; atualização semanal automática do cardápio | <span class="selo selo--laranja">em andamento</span> |
+| 6 | Integração completa | Aplicação funcional | [Entrega 6](../entrega-6/index.md): aplicação funcional end-to-end (interface, RAG, banco vetorial, LLM, multiagente multimodal, logs e tratamento de erros) | <span class="selo selo--laranja">em andamento</span> |
 | 7 | Testes e refinamento | Relatório final + apresentação | Teste com estudantes, relatório e apresentação ao lado do Grupo 09 | <span class="selo selo--cinza">planejada</span> |
 
 <p class="legenda">Tabela 1. Roadmap do Challenge 2 e plano do Grupo 04.</p>
