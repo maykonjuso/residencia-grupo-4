@@ -147,7 +147,16 @@ async def lifespan(_app: FastAPI):
                 pass
 
 
-app = FastAPI(title="RUmo · Grupo 04", version="1.0.0", lifespan=lifespan)
+_DOCS_ATIVO = os.getenv("RUMO_DOCS_ATIVO", "1") != "0"
+
+app = FastAPI(
+    title="RUmo · Grupo 04",
+    version="1.0.0",
+    lifespan=lifespan,
+    docs_url="/docs" if _DOCS_ATIVO else None,
+    redoc_url="/redoc" if _DOCS_ATIVO else None,
+    openapi_url="/openapi.json" if _DOCS_ATIVO else None,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_CORS_ORIGINS,
@@ -171,7 +180,17 @@ async def middleware_log_estruturado(request: Request, call_next):
     try:
         if request.method == "POST" and request.url.path != "/privacidade/extrair":
             cl = request.headers.get("Content-Length")
-            if cl and cl.isdigit() and int(cl) > _MAX_JSON_BYTES:
+            excedeu = bool(cl and cl.isdigit() and int(cl) > _MAX_JSON_BYTES)
+            if not excedeu:
+                lido = bytearray()
+                async for pedaco in request.stream():
+                    lido.extend(pedaco)
+                    if len(lido) > _MAX_JSON_BYTES:
+                        excedeu = True
+                        break
+                if not excedeu:
+                    request._body = bytes(lido)
+            if excedeu:
                 response = JSONResponse(
                     status_code=413,
                     content={"detail": "Corpo da requisição excede o limite máximo permitido."},

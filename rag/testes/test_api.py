@@ -539,6 +539,20 @@ def test_payload_json_gigante_retorna_413(client, monkeypatch):
     )
     assert r.status_code == 413
 
+    # Também bloqueia streaming/chunked sem cabeçalho Content-Length
+    def _gerador_chunked():
+        yield b'{"perfil":{"lixo":"'
+        for _ in range(20):
+            yield b"x" * 50
+        yield b'"}}'
+
+    r_chunked = client.post(
+        "/minha-semana",
+        content=_gerador_chunked(),
+        headers={"Content-Type": "application/json"},
+    )
+    assert r_chunked.status_code == 413
+
 
 def test_pii_no_texto_da_pergunta_bloqueia_llm_externo(client, monkeypatch):
     from rumo_rag import api, config, geracao

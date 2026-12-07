@@ -15,4 +15,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.getenv(\"PORT\", \"8000\")}/saude', timeout=5)"
 
-CMD ["sh", "-c", "uvicorn rumo_rag.api:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]
+CMD ["sh", "-c", "uvicorn rumo_rag.api:app --host 0.0.0.0 --port ${PORT:-8000} --limit-concurrency ${RUMO_LIMIT_CONCURRENCY:-32} --timeout-keep-alive 15 --no-access-log"]
