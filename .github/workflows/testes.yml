@@ -29,8 +29,16 @@ jobs:
             requirements-dev.txt
       - name: Instalar dependências leves e de teste
         run: pip install -r requirements-api.txt -r requirements-dev.txt
-      - name: Executar suíte de testes (sem rede e sem GPU)
+      - name: Executar suíte de testes Python (sem rede e sem GPU)
         working-directory: rag
         env:
           RUMO_CARDAPIO_AUTO_FETCH: "0"
         run: pytest -q
+
+      - name: Configurar Node.js para testes da camada web
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Executar suíte de testes JS (perfil e personas)
+        run: node --test rag/web/*.test.mjs
