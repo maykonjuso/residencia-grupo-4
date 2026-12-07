@@ -268,3 +268,24 @@ def test_agente_ru_politica_alimentar_e_calorias_consultam_rag(monkeypatch):
 def test_agente_ru_rejeita_modo_invalido():
     with pytest.raises(ValueError):
         AgenteRU(modo="invalido")
+
+
+def test_bm25_tokenizar_normaliza_sinonimos_de_preco():
+    assert "valor" in indice.tokenizar("qual o preço e quanto custa?")
+    assert "valor" in indice.tokenizar("valores atuais")
+    assert "refeição" in indice.tokenizar("Valores das refeições")
+    assert "estudante" in indice.tokenizar("estudantes de graduação")
+
+
+def test_bm25_recupera_grupo_ii_e_agente_ru_recupera_grupo_i():
+    trechos = indice.buscar(
+        "qual o preço da refeição no RU para estudantes de graduação?",
+        modo="bm25",
+        decompor_pergunta=False,
+    )
+    assert "F04-0002" in [t["chunk_id"] for t in trechos]
+
+    res_g1 = AgenteRU(modo="bm25").pesquisar(
+        "Qual é o preço do almoço no RU para estudante do grupo I?"
+    )
+    assert "F04-0000" in [t["chunk_id"] for t in res_g1["trechos"]]
