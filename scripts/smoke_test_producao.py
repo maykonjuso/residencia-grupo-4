@@ -10,6 +10,7 @@ Uso:
 from __future__ import annotations
 
 import json
+import os
 import ssl
 import sys
 import time
@@ -69,6 +70,8 @@ def _req(
 
 def main() -> int:
     base = sys.argv[1] if len(sys.argv) > 1 else BASE_PADRAO
+    token = os.getenv("RUMO_API_TOKEN", "").strip()
+    auth = {"Authorization": f"Bearer {token}"} if token else {}
     falhas: list[str] = []
 
     def verificar(nome: str, cond: bool, detalhe: str = "") -> None:
@@ -93,15 +96,18 @@ def main() -> int:
     verificar("Header X-Content-Type-Options=nosniff", h_lc.get("x-content-type-options") == "nosniff", str(h_lc.get("x-content-type-options")))
 
     # 2. Rotas estruturadas principais
+    if token:
+        st_sem, _, _, _ = _req(base, "GET", "/grafo")
+        verificar("GET /grafo sem token -> 401", st_sem == 401, f"status={st_sem}")
     for rota in ("/cardapio", "/precos", "/calendario", "/grafo", "/turmas?limite=3", "/privacidade/documento"):
-        st, ms, hdrs, _ = _req(base, "GET", rota)
+        st, ms, hdrs, _ = _req(base, "GET", rota, headers=auth)
         verificar(f"GET {rota}", st == 200, f"status={st} ({ms}ms)")
         if rota == "/privacidade/documento":
             hl = {k.lower(): v for k, v in hdrs.items()}
             verificar("Cache-Control: no-store em /privacidade/documento", hl.get("cache-control") == "no-store", str(hl.get("cache-control")))
 
     # 3. Milton Proativo
-    st, ms, _, d = _req(base, "POST", "/proativo", body={"hora": "11:45", "no_campus": True})
+    st, ms, _, d = _req(base, "POST", "/proativo", body={"hora": "11:45", "no_campus": True}, headers=auth)
     verificar("POST /proativo", st == 200 and isinstance(d, dict), f"status={st} ({ms}ms)")
 
     # 4. Pergunta composta RU (Grupo I + almoço) com LLM real + trace
@@ -110,6 +116,7 @@ def main() -> int:
         "POST",
         "/perguntar?trace=true",
         body={"pergunta": "Qual o preço do almoço no RU para estudante do grupo I e o que tem no almoço de hoje?"},
+        headers=auth,
     )
     ok_q1 = st == 200 and isinstance(d, dict) and d.get("backend") == "openai" and d.get("valores_sem_fonte") == []
     verificar(
@@ -119,15 +126,15 @@ def main() -> int:
     )
 
     # 5. Pergunta Fluxo (FGA0314)
-    st, ms, _, d = _req(base, "POST", "/perguntar", body={"pergunta": "Quais os pré-requisitos de FGA0314?"})
+    st, ms, _, d = _req(base, "POST", "/perguntar", body={"pergunta": "Quais os pré-requisitos de FGA0314?"}, headers=auth)
     ok_q2 = st == 200 and isinstance(d, dict) and d.get("valores_sem_fonte") == [] and "FGA0312" in (d.get("resposta") or "")
     verificar("POST /perguntar (Fluxo FGA0314)", ok_q2, f"status={st} ({ms}ms)")
 
     # 6. Hardening / casos negativos
-    st, _, _, _ = _req(base, "POST", "/perguntar", body={"pergunta": "    "})
+    st, _, _, _ = _req(base, "POST", "/perguntar", body={"pergunta": "    "}, headers=auth)
     verificar("POST /perguntar só espaços -> 422", st == 422, f"status={st}")
 
-    st, _, _, _ = _req(base, "GET", "/grafo?curso=medicina")
+    st, _, _, _ = _req(base, "GET", "/grafo?curso=medicina", headers=auth)
     verificar("GET /grafo?curso=medicina -> 404", st == 404, f"status={st}")
 
     st, _, _, d = _req(
@@ -135,7 +142,7 @@ def main() -> int:
         "POST",
         "/privacidade/extrair",
         raw_bytes=b"%PDF-1.4 lixo corrompido",
-        headers={"Content-Type": "application/pdf"},
+        headers={"Content-Type": "application/pdf", **auth},
     )
     ok_pdf = st == 200 and isinstance(d, dict) and d.get("recusado") is True and d.get("motivo") == "pdf_invalido"
     verificar("POST /privacidade/extrair PDF corrompido -> recusa sem 500", ok_pdf, f"status={st}")

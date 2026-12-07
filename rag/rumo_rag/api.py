@@ -69,6 +69,16 @@ _MAX_JSON_BYTES = int(os.getenv("RUMO_MAX_JSON_BYTES", str(256 * 1024)))
 _RATE_JANELA_S = 60.0
 _RATE_BUCKETS: dict[tuple[str, str], deque[float]] = {}
 _ROTAS_NO_STORE = ("/privacidade/", "/minha-semana", "/grafo/progresso", "/proativo")
+_ROTAS_PUBLICAS = ("/", "/saude")
+
+
+def _token_valido(authorization: str | None) -> bool:
+    if not TOKEN:
+        return True
+    esquema, _, valor = (authorization or "").partition(" ")
+    return esquema.lower() == "bearer" and secrets.compare_digest(
+        valor.strip().encode(), TOKEN.encode()
+    )
 
 
 def _ip_cliente(request: Request) -> str:
@@ -178,6 +188,20 @@ async def middleware_log_estruturado(request: Request, call_next):
     status_code = 500
     erro_tipo: str | None = None
     try:
+        if (
+            TOKEN
+            and request.method != "OPTIONS"
+            and request.url.path not in _ROTAS_PUBLICAS
+            and not _token_valido(request.headers.get("Authorization"))
+        ):
+            response = JSONResponse(
+                status_code=401,
+                content={"detail": "Token ausente ou inválido."},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+            status_code = 401
+            _aplicar_headers_seguranca(response, request.url.path, request_id)
+            return response
         if request.method == "POST" and request.url.path != "/privacidade/extrair":
             cl = request.headers.get("Content-Length")
             excedeu = bool(cl and cl.isdigit() and int(cl) > _MAX_JSON_BYTES)
@@ -460,10 +484,7 @@ async def atualizar_cardapio(authorization: str | None = Header(default=None)):
 
 
 def exigir_token(authorization: str | None) -> None:
-    if not TOKEN:
-        return
-    esquema, _, valor = (authorization or "").partition(" ")
-    if esquema.lower() != "bearer" or not secrets.compare_digest(valor.strip().encode(), TOKEN.encode()):
+    if not _token_valido(authorization):
         raise HTTPException(401, "Token ausente ou inválido.", headers={"WWW-Authenticate": "Bearer"})
 
 
