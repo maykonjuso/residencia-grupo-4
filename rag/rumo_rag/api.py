@@ -27,6 +27,7 @@ import secrets
 import sys
 import time
 import uuid
+from collections import deque
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 
@@ -62,6 +63,51 @@ _CORS_ORIGINS = [
 ] or ["*"]
 
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_RATE_LIMIT_PERGUNTAR = int(os.getenv("RUMO_RATE_LIMIT_PERGUNTAR", "30"))
+_RATE_LIMIT_PDF = int(os.getenv("RUMO_RATE_LIMIT_PDF", "10"))
+_MAX_JSON_BYTES = int(os.getenv("RUMO_MAX_JSON_BYTES", str(256 * 1024)))
+_RATE_JANELA_S = 60.0
+_RATE_BUCKETS: dict[tuple[str, str], deque[float]] = {}
+_ROTAS_NO_STORE = ("/privacidade/", "/minha-semana", "/grafo/progresso", "/proativo")
+
+
+def _ip_cliente(request: Request) -> str:
+    xff = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    if xff and len(xff) <= 64:
+        return xff
+    return (request.client.host if request.client else "") or "desconhecido"
+
+
+def _verificar_rate_limit(request: Request, rota: str, limite: int) -> None:
+    """Limita rajadas por IP em janela deslizante de 60s (OWASP API4:2023)."""
+    if limite <= 0:
+        return
+    agora = time.monotonic()
+    if len(_RATE_BUCKETS) > 2000:
+        _RATE_BUCKETS.clear()
+    chave = (_ip_cliente(request), rota)
+    fila = _RATE_BUCKETS.setdefault(chave, deque())
+    corte = agora - _RATE_JANELA_S
+    while fila and fila[0] < corte:
+        fila.popleft()
+    if len(fila) >= limite:
+        raise HTTPException(
+            429,
+            "Limite de requisições excedido. Tente novamente em instantes.",
+            headers={"Retry-After": "60"},
+        )
+    fila.append(agora)
+
+
+def _aplicar_headers_seguranca(response, path: str, request_id: str) -> None:
+    """Anexa cabeçalhos OWASP API8:2023 e Cache-Control no-store em rotas sensíveis."""
+    response.headers["X-Request-Id"] = request_id
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    if any(path.startswith(p) for p in _ROTAS_NO_STORE):
+        response.headers["Cache-Control"] = "no-store"
 
 
 async def _loop_sincronizacao_cardapio() -> None:
@@ -123,9 +169,19 @@ async def middleware_log_estruturado(request: Request, call_next):
     status_code = 500
     erro_tipo: str | None = None
     try:
+        if request.method == "POST" and request.url.path != "/privacidade/extrair":
+            cl = request.headers.get("Content-Length")
+            if cl and cl.isdigit() and int(cl) > _MAX_JSON_BYTES:
+                response = JSONResponse(
+                    status_code=413,
+                    content={"detail": "Corpo da requisição excede o limite máximo permitido."},
+                )
+                status_code = 413
+                _aplicar_headers_seguranca(response, request.url.path, request_id)
+                return response
         response = await call_next(request)
         status_code = response.status_code
-        response.headers["X-Request-Id"] = request_id
+        _aplicar_headers_seguranca(response, request.url.path, request_id)
         return response
     except Exception as exc:
         erro_tipo = type(exc).__name__
@@ -367,6 +423,11 @@ def obter_cardapio(data: str | None = None, refeicao: str | None = None):
 
 @app.post("/cardapio/atualizar")
 async def atualizar_cardapio(authorization: str | None = Header(default=None)):
+    if not TOKEN:
+        raise HTTPException(
+            403,
+            "Sincronização manual desabilitada sem RUMO_API_TOKEN configurado.",
+        )
     exigir_token(authorization)
     dados, info = await asyncio.to_thread(cardapio.sincronizar_semana_atual, forcar=True)
     return {
@@ -395,6 +456,7 @@ def perguntar(
     authorization: str | None = Header(default=None),
 ):
     exigir_token(authorization)
+    _verificar_rate_limit(request, "/perguntar", _RATE_LIMIT_PERGUNTAR)
     inicio = time.monotonic()
     pergunta = com_data(entrada.pergunta.strip(), entrada.contexto)
     if entrada.contexto.curso and entrada.contexto.curso.lower() not in pergunta.lower():
@@ -402,11 +464,15 @@ def perguntar(
 
     orq = _criar_orquestrador()
     perfil_sanitizado = privacidade.sanitizar_perfil_contexto(entrada.contexto.perfil)
+    backend_solicitado = config.BACKEND
+    if backend_solicitado == "openai" and privacidade.contem_pii_proibido(entrada.pergunta):
+        log.warning("PII detectado no texto da pergunta; bloqueando envio ao LLM externo.")
+        backend_solicitado = "extrativo"
     resultado, backend = _executar_com_fallback(
         orq,
         pergunta=pergunta,
         max_trechos=entrada.max_trechos,
-        backend=config.BACKEND,
+        backend=backend_solicitado,
         data=entrada.contexto.data.isoformat() if entrada.contexto.data else None,
         perfil=perfil_sanitizado,
         curso=entrada.contexto.curso,
@@ -466,6 +532,7 @@ def precos():
 @app.post("/privacidade/extrair")
 async def extrair_comprovante_matricula(request: Request):
     """Extrai em memória (sem disco nem banco) apenas 4 campos de Comprovante de Matrícula SIGAA (#59)."""
+    _verificar_rate_limit(request, "/privacidade/extrair", _RATE_LIMIT_PDF)
     limite = privacidade.MAX_BYTES_PDF
     buffer = bytearray()
     try:
@@ -645,7 +712,7 @@ def consultar_turmas(
     try:
         oferta = carregar_oferta_turmas()
     except FileNotFoundError as exc:
-        raise HTTPException(503, f"Oferta de turmas indisponível: {exc}") from exc
+        raise HTTPException(503, "Oferta de turmas indisponível no momento.") from exc
 
     dia_norm = normalizar_dia_turma(dia) if dia else None
     if dia and dia_norm is None:

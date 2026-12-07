@@ -483,3 +483,77 @@ def test_perguntar_rejeita_apenas_espacos_com_422(client):
 def test_grafo_curso_inexistente_retorna_404(client):
     r = client.get("/grafo", params={"curso": "medicina"})
     assert r.status_code == 404
+
+
+def test_headers_seguranca_owasp_e_no_store_em_rotas_sensiveis(client):
+    r_saude = client.get("/saude")
+    assert r_saude.status_code == 200
+    assert r_saude.headers.get("X-Content-Type-Options") == "nosniff"
+    assert r_saude.headers.get("X-Frame-Options") == "DENY"
+    assert r_saude.headers.get("Referrer-Policy") == "no-referrer"
+
+    r_priv = client.get("/privacidade/documento")
+    assert r_priv.status_code == 200
+    assert r_priv.headers.get("Cache-Control") == "no-store"
+
+
+def test_cardapio_atualizar_bloqueado_sem_token_configurado(client, monkeypatch):
+    from rumo_rag import api
+
+    monkeypatch.setattr(api, "TOKEN", "")
+    r = client.post("/cardapio/atualizar")
+    assert r.status_code == 403
+
+
+def test_rate_limit_perguntar_retorna_429(client, monkeypatch):
+    from rumo_rag import api
+
+    api._RATE_BUCKETS.clear()
+    monkeypatch.setattr(api, "_RATE_LIMIT_PERGUNTAR", 2)
+    try:
+        for _ in range(2):
+            r = client.post(
+                "/perguntar",
+                headers={"X-Forwarded-For": "198.51.100.10"},
+                json={"pergunta": "Quais os pré-requisitos de FGA0314?"},
+            )
+            assert r.status_code == 200
+        r_bloqueado = client.post(
+            "/perguntar",
+            headers={"X-Forwarded-For": "198.51.100.10"},
+            json={"pergunta": "Quais os pré-requisitos de FGA0314?"},
+        )
+        assert r_bloqueado.status_code == 429
+        assert r_bloqueado.headers.get("Retry-After") == "60"
+    finally:
+        api._RATE_BUCKETS.clear()
+
+
+def test_payload_json_gigante_retorna_413(client, monkeypatch):
+    from rumo_rag import api
+
+    monkeypatch.setattr(api, "_MAX_JSON_BYTES", 256)
+    r = client.post(
+        "/minha-semana",
+        json={"perfil": {"lixo": "x" * 1000}},
+    )
+    assert r.status_code == 413
+
+
+def test_pii_no_texto_da_pergunta_bloqueia_llm_externo(client, monkeypatch):
+    from rumo_rag import api, config, geracao
+
+    api._RATE_BUCKETS.clear()
+    monkeypatch.setattr(config, "BACKEND", "openai")
+
+    def _nao_deve_chamar(*_a, **_kw):
+        raise AssertionError("LLM externo não pode ser chamado quando a pergunta contém PII")
+
+    monkeypatch.setattr(geracao, "_gerar_openai", _nao_deve_chamar)
+    r = client.post(
+        "/perguntar",
+        headers={"X-Forwarded-For": "198.51.100.20"},
+        json={"pergunta": "Meu CPF é 123.456.789-00, qual o horário do RU?"},
+    )
+    assert r.status_code == 200
+    assert r.json()["backend"] == "extrativo"
