@@ -151,7 +151,7 @@ Todas as extensões de back-end necessárias para sustentar as 5 abas foram impl
 1. **`GET /grafo` e `POST /grafo/progresso`:** expõem os 5 cursos / 8 currículos oficiais SIGAA (`#82`), gargalos, caminho crítico, matérias liberadas (`OU`) e `destrava_com_cursando`.
 2. **`GET /turmas`:** consulta filtrável sobre `fcte_2026-2.json` (`codigo`, `dia`, `busca`, `limite`).
 3. **`POST /proativo` (`#65`):** cartão contextual único determinístico sem LLM, com dispensa por dia e procedência oficial.
-4. **Middleware de logs estruturados JSON sem PII** (`X-Request-Id` em `stdout`) + **`Dockerfile` + workflow GHCR para Azure Container Apps (`4 vCPU / 8 GiB RAM`, Azure for Students)** rodando busca híbrida (`ChromaDB` + `BAAI/bge-m3` + `BM25`) e `LiquidAI/d1-omni-600M`, mantendo a extração de Histórico Escolar estritamente no navegador conforme `#60`.
+4. **Middleware de logs estruturados JSON sem PII** (`X-Request-Id` em `stdout`), **autenticação Bearer global** (`RUMO_API_TOKEN`) + **hardening OWASP** (`429`/`413`/headers) + **imagem Docker em 2 camadas no GHCR** implantada em **VM Azure (`Standard_B2s_v2` · `2 vCPU / 8 GiB RAM`, Azure for Students) com Caddy HTTPS e Watchtower**, rodando busca híbrida (`ChromaDB` + `BAAI/bge-m3` + `BM25`) e `LiquidAI/d1-omni-600M`, mantendo a extração de Histórico Escolar estritamente no navegador conforme `#60`.
 
 ---
 
@@ -166,11 +166,11 @@ A **Tabela 5** consolida todas as tecnologias empregadas na aplicação end-to-e
 | **Interface e SDK cliente** | React + Vite (*mobile-first*, planejado para Entrega 6) + SDK `rumo-perfil.js` (`localStorage`) | ES Modules + `localStorage` (protótipo base em `rag/web/`) | Startup pulável, *Now Bar*, navegação em 5 abas, perfil local (LGPD), cálculo local de preço e extrator client-side SIGAA |
 | **Embeddings e busca vetorial** | `sentence-transformers` + `ChromaDB` | `BAAI/bge-m3` (`1.024` dim., HNSW cosseno) | Recuperação semântica no modo completo (`hibrido`/`denso`) |
 | **Busca léxica e fusão** | `rank_bm25` + RRF (`k=60`) | `rank_bm25>=0.2` | Recuperação exata de datas, códigos de disciplina e valores; operação leve sem GPU |
-| **LLMs (geração e decomposição)** | `transformers`/`bitsandbytes`, `Ollama`, API OpenAI-compatible (OpenRouter) | `Qwen2.5-7B-Instruct` (local), `nvidia/nemotron-3.5-lightning:free` (nuvem), `LiquidAI/d1-omni-600M` (roteamento/decomposição) | Redação ancorada em evidências com fallback `extrativo` determinístico |
+| **LLMs (geração e decomposição)** | `transformers`/`bitsandbytes`, `Ollama`, API OpenAI-compatible (Groq / OpenRouter) | `Qwen2.5-7B-Instruct` (local), `openai/gpt-oss-20b` (Groq em produção), `LiquidAI/d1-omni-600M` (roteamento/decomposição) | Redação ancorada em evidências com fallback `extrativo` determinístico |
 | **Processamento multimodal e dados** | `pypdf`, `pdfplumber`, `Pillow`, `NetworkX`, `jsonschema`, `PyYAML` | `pypdf>=5`, `pdfplumber>=0.11`, `pillow>=10`, `networkx>=3.0`, `jsonschema>=4` | Extração de PDFs oficiais e comprovantes efêmeros em RAM, detecção visual de alergênicos (`24×24 px`), grafo curricular e validação de schemas |
-| **Observabilidade e logs** | `logging` (stdlib Python) + `Trace` estruturado | `rumo.api`, `GET /saude`, `?trace=true` | Registro de eventos, latências, validação factual e degradação graciosa (em expansão com middleware JSON sem PII) |
-| **Testes e CI** | `pytest`, `httpx` (`TestClient`), `node --test`, GitHub Actions | `pytest>=8.0`, `httpx>=0.27`, Python `3.12` | Suíte automatizada sem rede/GPU (`376+` testes) e build da GitPage |
-| **Documentação e hospedagem** | MkDocs Material, GitHub Pages, Azure Container Apps (Docker / GHCR), Vercel, Render | `mkdocs.yml`, `Dockerfile`, `requirements-docker.txt`, `.github/workflows/docker-api.yml`, `render.yaml`, `rag/vercel.json` | Back-end completo (híbrido + `d1-omni`) na Azure Container Apps (`8 GiB` via Azure for Students), front-end na Vercel e GitPage no GitHub Pages |
+| **Observabilidade e logs** | `logging` (stdlib Python) + `Trace` estruturado | `rumo.api`, `GET /saude`, `?trace=true`, `X-Request-Id` | Logs estruturados JSON sem PII em `stdout`, latências, validação factual e degradação graciosa |
+| **Testes e CI** | `pytest`, `httpx` (`TestClient`), `node --test`, GitHub Actions | `pytest>=8.0`, `httpx>=0.27`, Python `3.12`, Node `22` | Suíte automatizada sem rede/GPU (`415` testes Python + Node) e `scripts/smoke_test_producao.py` (`22/22` em produção) |
+| **Documentação e hospedagem** | MkDocs Material, GitHub Pages, Azure VM + Caddy + Watchtower (Docker / GHCR 2 camadas), FcteMapping, Render, Vercel | `mkdocs.yml`, `Dockerfile.base`, `Dockerfile`, `.github/workflows/docker-api.yml`, `render.yaml`, `rag/vercel.json` | Back-end completo (híbrido + `d1-omni`) em VM Azure `Standard_B2s_v2` (`8 GiB`, Azure for Students) com HTTPS automático, integrado ao portal FcteMapping e GitPage no GitHub Pages |
 
 <p class="legenda">Tabela 5. Stack tecnológica consolidada da aplicação RUmo.</p>
 
@@ -185,3 +185,4 @@ A **Tabela 5** consolida todas as tecnologias empregadas na aplicação end-to-e
     | 02/12/2026 | 1.2 | Referência cruzada para a documentação detalhada da API HTTP do back-end (`api-backend.md`) | Grupo 04 |
     | 04/12/2026 | 1.3 | Atualização do mapa de rotas (`/grafo`, `/grafo/progresso`, `/turmas`, `/proativo`), middleware JSON e hospedagem HF Spaces Docker 16 GB + Vercel (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.4 | Atualização da hospedagem gratuita do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB + GHCR) no lugar de HF Spaces Docker (PR #127) | Grupo 04 |
+    | 07/12/2026 | 1.5 | Alinhamento da stack de produção com VM Azure (`Standard_B2s_v2` + Caddy + Watchtower + GHCR 2 camadas), Groq (`openai/gpt-oss-20b`), Bearer global e portal FcteMapping (#135) | Grupo 04 |

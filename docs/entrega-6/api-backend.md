@@ -15,15 +15,15 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
   - Quando `RUMO_USAR_D1=1` e `RUMO_PREAQUECER_D1=1`, inicia `_preaquecer_classificador_d1()` em segundo plano para carregar o `LiquidAI/d1-omni-600M` sem travar o *health check* de startup.
 - **Logs estruturados JSON sem PII:** middleware HTTP gera/propaga o cabeçalho `X-Request-Id` e registra 1 linha JSON em `rumo.api` por requisição (`timestamp`, `request_id`, `method`, `path`, `status_code`, `latencia_ms`, `backend_efetivo`, `degradado`, `erro_tipo`), sem jamais registrar `pergunta`, `perfil`, PDF ou `Authorization` (`RN-05` / `#60`).
 - **Autenticação (`RUMO_API_TOKEN`):**
-  - Quando a variável está vazia (padrão local), nenhuma rota exige token.
-  - Quando definida, **`POST /perguntar`** e **`POST /cardapio/atualizar`** exigem o cabeçalho `Authorization: Bearer <token>`, validado em tempo constante via `secrets.compare_digest`. Em caso de falha, a API responde **`HTTP 401`** com cabeçalho `WWW-Authenticate: Bearer` e corpo `{"detail": "Token ausente ou inválido."}`.
+  - Quando a variável está vazia (padrão local), nenhuma rota exige token — exceto `POST /cardapio/atualizar`, que responde **`HTTP 403`** por segurança quando `RUMO_API_TOKEN` não está configurado.
+  - Quando definida (padrão de produção), um middleware global exige `Authorization: Bearer <token>` (validado em tempo constante via `secrets.compare_digest`) em **todas** as rotas, exceto `GET /`, `GET /saude` e preflight `OPTIONS`. Em caso de falha, a API responde **`HTTP 401`** com cabeçalho `WWW-Authenticate: Bearer` e corpo `{"detail": "Token ausente ou inválido."}`.
 - **CORS:** origens configuradas por `RUMO_CORS_ORIGINS` (lista separada por vírgulas; padrão `*`), com `allow_credentials=False`, métodos `GET`, `POST`, `OPTIONS`, cabeçalhos permitidos `Authorization`, `Content-Type`, `X-Request-Id` e cabeçalho exposto `X-Request-Id`.
 
 ### Variáveis de ambiente
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `RUMO_API_TOKEN` | `""` (desligado) | Token Bearer exigido em `POST /perguntar` e `POST /cardapio/atualizar` |
+| `RUMO_API_TOKEN` | `""` (desligado) | Quando definido, exige `Authorization: Bearer <token>` em todas as rotas exceto `GET /`, `GET /saude` e `OPTIONS` |
 | `RUMO_CORS_ORIGINS` | `"*"` | Origens CORS permitidas, separadas por vírgula |
 | `RUMO_BUSCA` | `hibrido` (se Chroma existir) ou `bm25` | Modo de busca dos agentes (`hibrido`, `denso` ou `bm25`) |
 | `RUMO_LLM_BACKEND` | `hf` | Backend de geração (`hf`, `ollama`, `openai` ou `extrativo`) |
@@ -31,12 +31,12 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | `RUMO_HF_4BIT` | `1` | Ativa quantização 4 bits (`bitsandbytes`) no backend `hf` |
 | `RUMO_OLLAMA_MODEL` | `qwen2.5:7b` | Modelo usado quando `RUMO_LLM_BACKEND=ollama` |
 | `OLLAMA_URL` | `http://localhost:11434` | Endereço do servidor Ollama |
-| `RUMO_OPENAI_URL` | `https://api.openai.com/v1` | Endpoint compatível com API OpenAI (ex.: OpenRouter) |
+| `RUMO_OPENAI_URL` | `https://api.openai.com/v1` | Endpoint compatível com API OpenAI (em produção: Groq `https://api.groq.com/openai/v1`) |
 | `RUMO_OPENAI_MODEL` | `gpt-4o-mini` | Modelo usado no backend `openai` |
 | `RUMO_OPENAI_TIMEOUT` | `180` | Timeout em segundos para chamadas ao backend `openai` |
 | `RUMO_EMBEDDING` | `BAAI/bge-m3` | Modelo de embeddings (define o diretório do ChromaDB) |
 | `RUMO_USAR_D1` | `1` | Habilita o classificador `LiquidAI/d1-omni-600M` (`0` desliga) |
-| `RUMO_PREAQUECER_D1` | `0` | Quando `1` (e `RUMO_USAR_D1=1`), pré-carrega o `d1-omni-600M` em segundo plano no startup (`Dockerfile` Azure Container Apps) |
+| `RUMO_PREAQUECER_D1` | `0` | Quando `1` (e `RUMO_USAR_D1=1`), pré-carrega o `d1-omni-600M` em segundo plano no startup (`Dockerfile` em produção) |
 | `RUMO_DECISION_MODEL` | `LiquidAI/d1-omni-600M` | Modelo do Estágio 1 de decisão de decomposição |
 | `RUMO_DECISION_THRESHOLD` | `0.39` | Limiar de probabilidade para acionar decomposição |
 | `RUMO_DECOMP_MODEL` | valor de `RUMO_OLLAMA_MODEL` | Modelo usado na decomposição de perguntas compostas |
@@ -638,3 +638,4 @@ As extensões planejadas na especificação da Entrega 6 foram implementadas no 
     | 02/12/2026 | 1.0 | Referência completa da API HTTP atual (`rag/rumo_rag/api.py`), variáveis de ambiente, contratos de requisição/resposta e mapeamento das extensões planejadas da Entrega 6 | Grupo 04 |
     | 04/12/2026 | 1.1 | Documentação dos novos endpoints `GET /grafo`, `POST /grafo/progresso`, `GET /turmas`, `POST /proativo`, middleware JSON sem PII (`X-Request-Id`) e `classificador` em `GET /saude` (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.2 | Atualização da referência de pré-aquecimento (`Dockerfile` Azure Container Apps) e emissão dos logs JSON em `stdout` | Grupo 04 |
+    | 07/12/2026 | 1.3 | Atualização da política de autenticação Bearer global (`RUMO_API_TOKEN`, PR #148) e referência de produção Groq/VM Azure (#135) | Grupo 04 |
