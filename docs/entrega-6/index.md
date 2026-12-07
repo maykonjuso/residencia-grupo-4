@@ -11,7 +11,7 @@
 
 ### Componentes obrigatórios
 
-- [ ] **Interface (fluxo especificado — implementação em andamento):** protótipo técnico base disponível em `rag/web/demo-perfil.html` + `rag/web/rumo-perfil.js` (`/web`); fluxo de navegação *mobile-first* em **React + Vite** especificado (startup pulável em 3 passos, Home estilo *Now Bar*, 5 abas e comportamento progressivo do Fluxograma; personas de demonstração registradas na [Issue #125](https://github.com/maykonjuso/residencia-grupo-4/issues/125)). ([Ver fluxo de navegação](arquitetura-e-stack.md#fluxo-de-navegacao-e-experiencia-do-usuario-template))
+- [x] **Interface (FcteMapping):** o front-end do RUmo é o portal FcteMapping (React + Vite, *mobile-first*, sem login), ligado ao RUmo por uma ponte no back-end que mantém o token no servidor: Milton com fontes e `Trace`, cartão proativo, RU com Monta-Prato, Minha Semana com alertas, Fluxograma com oferta 2026.2 e personas (#125). Deploy final na [#135](https://github.com/maykonjuso/residencia-grupo-4/issues/135). ([Ver interface](interface-fctemapping.md))
 - [x] **Pipeline RAG:** extração de PDFs/HTMLs/tabelas (`extracao.py`), chunking estruturado (`chunking.py`), recuperação híbrida vetorial + léxica com fusão RRF (`indice.py`), reescrita/decomposição de consultas compostas (`reescrita.py`) e geração com verificador determinístico de fidelidade (`geracao.py`). ([Ver arquitetura](arquitetura-e-stack.md))
 - [x] **Banco vetorial:** `ChromaDB` (índice HNSW, distância cosseno) com embeddings `BAAI/bge-m3` (`1.024` dimensões) combinado a índice léxico `BM25` sobre `2.001` chunks de `56` fontes indexadas (`57` documentos oficiais cadastrados em `rag/catalogo.yaml`, mais `F56` em JSON estruturado). ([Ver arquitetura](arquitetura-e-stack.md))
 - [x] **Integração com LLM:** suporte unificado a execução local (`Qwen2.5-7B-Instruct` via `transformers`/`hf` ou `ollama`), API externa compatível com OpenAI/OpenRouter (`openai`) com bloqueio LGPD para dados pessoais e modo determinístico `extrativo` como fallback seguro. ([Ver stack](arquitetura-e-stack.md#stack-tecnologica-utilizada))
@@ -37,13 +37,13 @@
 
 | Componente obrigatório | Estado atual | Base já entregue no repositório | O que falta fechar na Entrega 6 |
 |---|---|---|---|
-| **Interface** | **Em andamento (template)** | SDK local `rag/web/rumo-perfil.js` + protótipo `rag/web/demo-perfil.html` (`/web`) | Projetar fluxo de navegação e implementar telas/experiência unificada consumindo a API |
+| **Interface** | **Implementado (FcteMapping)** | Portal FcteMapping + ponte `/api/rumo/*` ([Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6)); protótipo `rag/web/` mantido | Deploy em produção e evidências (#135) |
 | **Pipeline RAG** | **Implementado** | `extracao.py`, `chunking.py`, `indice.py`, `reescrita.py`, `geracao.py` | Conectar na interface final e registrar evidências na demonstração |
 | **Banco vetorial** | **Implementado** | `ChromaDB` (`BAAI/bge-m3`) + `BM25` (`RRF`) sobre `2.001` chunks (`56` fontes) | Empacotado no `Dockerfile` / GHCR para Azure Container Apps (pré-indexação no build + fallback seguro para `BM25`) |
 | **Integração com LLM** | **Implementado** | `hf`, `ollama`, `openai`/OpenRouter + fallback `extrativo` + bloqueio LGPD | Validar latência e estabilidade no ambiente implantado |
 | **Workflow multiagente multimodal** | **Implementado** | `Orquestrador` (`LiquidAI/d1-omni-600M`), `Agente RU`, `Agente Fluxo`, `Agente Validador`, `Sintetizador`, alergênicos, SIGAA (`/turmas`), calendário, `#59`/`#60`, `/grafo` e Milton Proativo (`/proativo`) | Exercitar todas as jornadas via interface unificada |
 | **Logs de monitoramento** | **Implementado (back-end) / Template (amostras)** | Middleware JSON sem PII (`X-Request-Id` em `stdout`), `GET /saude` (`classificador` + `busca_hibrida_disponivel`) e `Trace` em `/perguntar?trace=true` | Anexar amostras reais coletadas via `az containerapp logs show` na Azure |
-| **Tratamento básico de erros** | **Implementado (back-end) / Template (UI)** | Fallback de LLM, degradação graciosa, `401`/`422`, recusa segura, validação PDF | Implementar estados visuais de erro/loading/recusa na nova interface |
+| **Tratamento básico de erros** | **Implementado (back-end) / Template (UI)** | Fallback de LLM, degradação graciosa, `401`/`422`, recusa segura, validação PDF | Estados de erro, carregamento e recusa já no FcteMapping; falta registrar evidências (#135) |
 
 <p class="legenda">Tabela 1. Diagnóstico de maturidade dos componentes obrigatórios da Entrega 6.</p>
 
@@ -55,7 +55,8 @@
 2. [Referência da API do back-end](api-backend.md): Especificação completa dos 15 endpoints HTTP (`FastAPI`), schemas de entrada/saída, autenticação, CORS (`X-Request-Id`), variáveis de ambiente e logs estruturados.
 3. [Monitoramento e tratamento de erros](monitoramento-e-erros.md): Telemetria (`GET /saude`), traces, middleware de logs estruturados JSON sem PII e matriz de tratamento de falhas no back-end e na interface.
 4. [Execução e implantação](execucao-e-implantacao.md): Guias de execução local (modo leve e completo), testes automatizados, deploy Docker na Azure Container Apps (Azure for Students · `4 vCPU / 8 GiB` + GHCR), front-end na Vercel, alternativa Render e template de validação em produção.
-5. [Demonstração end-to-end](demonstracao.md): Template da jornada completa do usuário, vídeo demonstrativo e matriz de evidências integrando as Entregas 1 a 6.
+5. [Interface (FcteMapping)](interface-fctemapping.md): Decisão do E8, ponte com o RUmo e critérios de aceite das telas.
+6. [Demonstração end-to-end](demonstracao.md): Template da jornada completa do usuário, vídeo demonstrativo e matriz de evidências integrando as Entregas 1 a 6.
 
 ---
 
@@ -67,3 +68,4 @@
     | 02/12/2026 | 1.1 | Adição da página de referência completa da API HTTP do back-end (`api-backend.md`) na Entrega 6 | Grupo 04 |
     | 04/12/2026 | 1.2 | Sincronização do checklist, panorama de maturidade e navegação com as 15 rotas da API, middleware JSON sem PII e deploy Docker no Hugging Face Spaces (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.3 | Atualização do provedor gratuito do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB + GHCR) (PR #127) | Grupo 04 |
+    | 07/12/2026 | 1.4 | Interface: FcteMapping como front-end do RUmo (E8), checklist e panorama atualizados | Grupo 04 |
