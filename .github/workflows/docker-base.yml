@@ -1,0 +1,69 @@
+name: Publicar imagem-base Docker (PyTorch + modelos + Chroma)
+
+on:
+  workflow_dispatch:
+    inputs:
+      prebaixar_modelos:
+        description: "Pré-baixar BAAI/bge-m3 e LiquidAI/d1-omni-600M na imagem-base"
+        required: false
+        type: boolean
+        default: true
+      preindexar_chroma:
+        description: "Pré-indexar dados/chroma_bge-m3 na imagem-base"
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: docker-base-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-base:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco no runner para modelos PyTorch/HF
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+          df -h
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Autenticar no GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Gerar tags da imagem-base
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}-base
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Build (linux/amd64) e push da imagem-base para GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.base
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            PREBAIXAR_MODELOS=${{ inputs.prebaixar_modelos == false && '0' || '1' }}
+            PREINDEXAR_CHROMA=${{ inputs.preindexar_chroma == false && '0' || '1' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
