@@ -39,7 +39,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import config, indice, minha_semana, privacidade, proativo, reescrita
-from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas
+from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas, grafo_tool
 from .coleta import cardapio
 from .coleta import precos as tabela_precos
 from .grafo_curricular import carregar_repositorio_grafos
@@ -157,6 +157,9 @@ class Contexto(BaseModel):
     perfil: dict | None = None
     curriculo_id: str | None = Field(default=None, max_length=60)
     vigencia: str | None = Field(default=None, max_length=20)
+    # Disciplinas já cursadas, estruturadas pela interface (perfil local ou seletor, #110).
+    # Só nomes/códigos de disciplina: a API descarta itens com indício de dado pessoal.
+    aprovadas: list[str] | None = Field(default=None, max_length=150)
 
 
 class Pergunta(BaseModel):
@@ -401,6 +404,7 @@ def perguntar(
         curso=entrada.contexto.curso,
         curriculo_id=entrada.contexto.curriculo_id,
         vigencia=entrada.contexto.vigencia,
+        aprovadas=grafo_tool.sanitizar_aprovadas(entrada.contexto.aprovadas),
     )
     if hasattr(request.state, "log_meta"):
         request.state.log_meta.update({

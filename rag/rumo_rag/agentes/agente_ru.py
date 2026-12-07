@@ -69,6 +69,9 @@ def executar_ferramenta_estruturada(
     trace_ferr = res.para_trace()
     trace_ferr["redigido_por_llm"] = redigido_llm
     trace_ferr["llm_falhou"] = any("Redação via LLM falhou" in a for a in alertas_final)
+    if contexto.get("extracao_aprovadas"):
+        # De onde veio a lista de aprovadas (#110): contexto da interface, LLM pelo schema, ou texto (regex).
+        trace_ferr["extracao_aprovadas"] = contexto["extracao_aprovadas"]
     contexto["ferramenta_chamada"] = trace_ferr
     contexto["dado_estruturado"] = res.dados
     contexto["trechos_recuperados"] = list(res.trechos_evidencia)

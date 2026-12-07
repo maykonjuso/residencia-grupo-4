@@ -426,6 +426,7 @@ class Orquestrador:
         curso: str | None = None,
         curriculo_id: str | None = None,
         vigencia: str | None = None,
+        aprovadas: list[str] | None = None,
     ) -> tuple[int, Mensagem, Resposta, RespostaAgente]:
         ag = self.agentes[ag_id]
         nome_ag = getattr(ag, "nome", ag_id)
@@ -440,6 +441,8 @@ class Orquestrador:
             ctx_msg["curriculo_id"] = curriculo_id
         if vigencia is not None:
             ctx_msg["vigencia"] = vigencia
+        if aprovadas is not None:
+            ctx_msg["aprovadas"] = list(aprovadas)
         msg = Mensagem(
             remetente="Orquestrador",
             destinatario=nome_ag,
@@ -727,6 +730,7 @@ class Orquestrador:
         curso: str | None = None,
         curriculo_id: str | None = None,
         vigencia: str | None = None,
+        aprovadas: list[str] | None = None,
     ) -> dict:
         """Executa o fluxo multiagentes com contrato `Mensagem`/`Resposta` e registra o `Trace`."""
         trace_etapas: list[dict] = []
@@ -792,6 +796,7 @@ class Orquestrador:
                     curso,
                     curriculo_id,
                     vigencia,
+                    aprovadas,
                 )
                 for idx, sub, ag_id in tarefas
             ]

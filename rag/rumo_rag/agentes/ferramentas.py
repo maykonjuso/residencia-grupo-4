@@ -1402,18 +1402,44 @@ def extrair_chamada_fluxo(pergunta: str, contexto: dict[str, Any] | None = None)
         except FileNotFoundError:
             pass
 
+    from . import grafo_tool
+
     curso = ctx.get("curso")
     curriculo_id = ctx.get("curriculo_id")
     vigencia = ctx.get("vigencia")
-    aprovadas = ctx.get("aprovadas")
-    if carregar_repositorio_grafos().consultar_estruturado(
-        pergunta,
+    # Origem da lista de aprovadas (#110): a interface manda estruturada (perfil local / seletor);
+    # senão o LLM extrai pelo schema de `grafo_fluxo`; senão o grafo usa o regex mask-first.
+    aprovadas = grafo_tool.sanitizar_aprovadas(ctx.get("aprovadas"))
+    extracao = "contexto" if aprovadas is not None else "texto"
+    consulta = pergunta
+    args_llm = None
+    if aprovadas is None:
+        args_llm = grafo_tool.extrair_argumentos_llm(pergunta, ctx.get("backend", ""))
+        if args_llm is not None:
+            if args_llm.get("aprovadas"):
+                aprovadas = args_llm["aprovadas"]
+                extracao = "llm"
+            curso = curso or args_llm.get("curso")
+            curriculo_id = curriculo_id or args_llm.get("curriculo_id")
+            vigencia = vigencia or args_llm.get("vigencia")
+    repo = carregar_repositorio_grafos()
+    res_grafo = repo.consultar_estruturado(
+        consulta,
         curso=curso,
         curriculo_id=curriculo_id,
         vigencia=vigencia,
         aprovadas=aprovadas,
-    ) is not None:
-        args_grafo: dict[str, Any] = {"consulta": pergunta}
+    )
+    if res_grafo is None and args_llm is not None:
+        # A pergunta escapou das regras textuais, mas o LLM reconheceu a operação: tenta a forma canônica.
+        canonica = grafo_tool.consulta_canonica(args_llm)
+        res_canonica = repo.consultar_estruturado(
+            canonica, curso=curso, curriculo_id=curriculo_id, vigencia=vigencia, aprovadas=aprovadas,
+        ) if canonica else None
+        if res_canonica is not None:
+            consulta, res_grafo, extracao = canonica, res_canonica, "llm"
+    if res_grafo is not None:
+        args_grafo: dict[str, Any] = {"consulta": consulta}
         if curso:
             args_grafo["curso"] = curso
         if curriculo_id:
@@ -1422,6 +1448,7 @@ def extrair_chamada_fluxo(pergunta: str, contexto: dict[str, Any] | None = None)
             args_grafo["vigencia"] = vigencia
         if aprovadas is not None:
             args_grafo["aprovadas"] = list(aprovadas)
+        ctx["extracao_aprovadas"] = extracao
         return ("grafo_fluxo", args_grafo)
 
     return None
