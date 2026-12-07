@@ -571,3 +571,30 @@ def test_pii_no_texto_da_pergunta_bloqueia_llm_externo(client, monkeypatch):
     )
     assert r.status_code == 200
     assert r.json()["backend"] == "extrativo"
+
+
+def test_token_global_protege_todas_as_rotas_exceto_raiz_e_saude(client, monkeypatch):
+    from rumo_rag import api
+
+    monkeypatch.setattr(api, "TOKEN", "segredo-global-rumo")
+    auth = {"Authorization": "Bearer segredo-global-rumo"}
+
+    # Rotas públicas permanecem acessíveis sem token
+    assert client.get("/").status_code == 200
+    assert client.get("/saude").status_code == 200
+
+    # Demais rotas exigem Bearer token quando RUMO_API_TOKEN está definido
+    for metodo, caminho, payload in (
+        ("GET", "/grafo", None),
+        ("GET", "/turmas?limite=2", None),
+        ("GET", "/precos", None),
+        ("GET", "/calendario", None),
+        ("GET", "/privacidade/documento", None),
+        ("POST", "/proativo", {"hora": "11:45", "no_campus": True}),
+        ("POST", "/minha-semana", {"perfil": {}}),
+        ("POST", "/perguntar", {"pergunta": "Quais os pré-requisitos de FGA0314?"}),
+    ):
+        r_sem = client.request(metodo, caminho, json=payload)
+        assert r_sem.status_code == 401, f"{metodo} {caminho} deveria exigir token"
+        r_com = client.request(metodo, caminho, json=payload, headers=auth)
+        assert r_com.status_code == 200, f"{metodo} {caminho} deveria aceitar token válido"

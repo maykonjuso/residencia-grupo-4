@@ -187,7 +187,13 @@ class TestApiCardapioEndpoints(unittest.TestCase):
                     self.assertIn("cardapio", body_saude)
                     self.assertTrue(body_saude["cardapio"]["atualizado"])
 
-                    r_card = client.get(f"/cardapio?data={dia_util.isoformat()}&refeicao=almoco")
+                    r_card_unauth = client.get(f"/cardapio?data={dia_util.isoformat()}&refeicao=almoco")
+                    self.assertEqual(r_card_unauth.status_code, 401)
+
+                    r_card = client.get(
+                        f"/cardapio?data={dia_util.isoformat()}&refeicao=almoco",
+                        headers={"Authorization": "Bearer segredo-teste"},
+                    )
                     self.assertEqual(r_card.status_code, 200)
                     body_card = r_card.json()
                     self.assertTrue(body_card["sucesso"])
