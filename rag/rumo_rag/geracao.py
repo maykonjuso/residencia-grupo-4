@@ -110,6 +110,31 @@ def _gerar_openai(msgs):
     return r["choices"][0]["message"]["content"].strip()
 
 
+def gerar_openai_com_ferramentas(
+    msgs: list[dict],
+    tools: list[dict] | None = None,
+    tool_choice: str | dict = "auto",
+) -> dict:
+    """Chama /chat/completions no protocolo Groq/OpenAI Local Tool Calling.
+
+    Retorna o objeto ``choices[0]["message"]`` (que pode conter ``tool_calls``
+    na etapa de seleção ou ``content`` na síntese pós-execução ``role: "tool"``).
+    """
+    import os
+    chave = os.environ.get("RUMO_OPENAI_KEY") or os.environ["OPENROUTER_API_KEY"]
+    url = f"{config.OPENAI_URL.rstrip('/')}/chat/completions"
+    corpo: dict = {
+        "model": config.OPENAI_MODEL,
+        "messages": msgs,
+        "temperature": 0,
+    }
+    if tools:
+        corpo["tools"] = tools
+        corpo["tool_choice"] = tool_choice
+    r = _post(url, corpo, {"Authorization": f"Bearer {chave}"}, timeout=config.OPENAI_TIMEOUT)
+    return r["choices"][0]["message"]
+
+
 def _gerar_extrativo(pergunta, trechos):
     """Sem LLM: devolve as frases dos trechos que mais compartilham termos com a pergunta."""
     from .indice import tokenizar
