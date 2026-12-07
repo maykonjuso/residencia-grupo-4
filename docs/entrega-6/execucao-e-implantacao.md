@@ -137,7 +137,8 @@ az containerapp create \
     RUMO_OPENAI_MODEL=nvidia/nemotron-3.5-lightning:free \
     RUMO_OPENAI_TIMEOUT=25 \
     RUMO_OPENAI_KEY=secretref:rumo-openai-key \
-    RUMO_CORS_ORIGINS=https://<seu-front>.vercel.app
+    RUMO_CORS_ORIGINS=https://<seu-front>.vercel.app \
+    RUMO_DOCS_ATIVO=0
 
 # 4. Consultar a URL HTTPS pública gerada e acompanhar os logs JSON em stdout
 az containerapp show --name rumo-api --resource-group rg-rumo --query properties.configuration.ingress.fqdn -o tsv
@@ -213,8 +214,25 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
 | **Smoke test `GET /saude`** | `[A preencher: HTTP 200, status ok, chunks = ...]` |
 | **Smoke test `POST /perguntar`** | `[A preencher: resposta com [n] e valores_sem_fonte = []]` |
 | **Smoke test `POST /minha-semana` + upload LGPD** | `[A preencher: 4 campos extraídos em memória, dia sem aula explícito]` |
+| **Smoke test CORS e `/docs` (`rag/smoke_cors.sh`)** | `[A preencher: "Tudo certo." com a URL da API e a origem final do front]` |
 
 <p class="legenda">Tabela 2. Template de verificação do ambiente implantado na Entrega 6.</p>
+
+### 6.1. Smoke test de CORS e `/docs` (OWASP API8 · `#143`)
+
+Depois de trocar `RUMO_CORS_ORIGINS=*` pela origem final do front-end e definir `RUMO_DOCS_ATIVO=0`
+no container, rode:
+
+```bash
+cd rag
+./smoke_cors.sh https://<url-da-api> https://<origem-do-front> docs-desligado
+```
+
+O script confere que a API está no ar, que só a origem do front recebe
+`Access-Control-Allow-Origin`, que uma origem estranha é barrada, que os cabeçalhos de
+segurança estão presentes e que `/docs`, `/redoc` e `/openapi.json` respondem 404. Termina com
+`Tudo certo.` (código 0) ou com a lista do que falhou (código 1). O mesmo comportamento é
+coberto em `rag/testes/test_cors_docs.py`, que roda no CI.
 
 ---
 
@@ -227,3 +245,4 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
     | 04/12/2026 | 1.2 | Migração do deploy gratuito do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB, GHCR, sem cartão) após restrição PRO no HF Spaces Docker (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.3 | Documentação da rotina de atualização contínua da Azure Container App (CD automático via `AZURE_CREDENTIALS` e `az containerapp update` manual) | Grupo 04 |
     | 04/12/2026 | 1.4 | Atualização do CD automático para OIDC sem senha (`id-rumo-github-deploy`) e região `chilecentral` compatível com política Azure for Students | Grupo 04 |
+    | 07/12/2026 | 1.5 | `RUMO_DOCS_ATIVO=0` no deploy e smoke test de CORS e `/docs` (`rag/smoke_cors.sh`, `#143`) | Kyara Esteves |

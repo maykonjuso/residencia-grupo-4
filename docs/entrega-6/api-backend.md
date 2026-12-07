@@ -24,7 +24,8 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `RUMO_API_TOKEN` | `""` (desligado) | Token Bearer exigido em `POST /perguntar` e `POST /cardapio/atualizar` |
-| `RUMO_CORS_ORIGINS` | `"*"` | Origens CORS permitidas, separadas por vírgula |
+| `RUMO_CORS_ORIGINS` | `"*"` | Origens CORS permitidas, separadas por vírgula. Em produção, só a origem do front-end (sem `*`) |
+| `RUMO_DOCS_ATIVO` | `"1"` | `0` desliga `/docs`, `/redoc` e `/openapi.json` (recomendado em produção) |
 | `RUMO_BUSCA` | `hibrido` (se Chroma existir) ou `bm25` | Modo de busca dos agentes (`hibrido`, `denso` ou `bm25`) |
 | `RUMO_LLM_BACKEND` | `hf` | Backend de geração (`hf`, `ollama`, `openai` ou `extrativo`) |
 | `RUMO_HF_MODEL` | `Qwen/Qwen2.5-7B-Instruct` | Modelo local Hugging Face quando `RUMO_LLM_BACKEND=hf` |
@@ -638,3 +639,4 @@ As extensões planejadas na especificação da Entrega 6 foram implementadas no 
     | 02/12/2026 | 1.0 | Referência completa da API HTTP atual (`rag/rumo_rag/api.py`), variáveis de ambiente, contratos de requisição/resposta e mapeamento das extensões planejadas da Entrega 6 | Grupo 04 |
     | 04/12/2026 | 1.1 | Documentação dos novos endpoints `GET /grafo`, `POST /grafo/progresso`, `GET /turmas`, `POST /proativo`, middleware JSON sem PII (`X-Request-Id`) e `classificador` em `GET /saude` (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.2 | Atualização da referência de pré-aquecimento (`Dockerfile` Azure Container Apps) e emissão dos logs JSON em `stdout` | Grupo 04 |
+    | 07/12/2026 | 1.3 | `RUMO_DOCS_ATIVO` e orientação de CORS restrito em produção (`#143`) | Kyara Esteves |

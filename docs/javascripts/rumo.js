@@ -26,6 +26,13 @@
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
+  /* Só http(s) ou caminho do próprio site vira href; javascript:, data: etc. viram null (OWASP LLM05, #143). */
+  function urlSegura(v) {
+    var s = String(v == null ? "" : v).replace(/[\u0000-\u001F\u007F\s]+/g, "");
+    if (!s || s.indexOf("//") === 0) return null;
+    if (/^[\/#?]/.test(s) || /^https?:/i.test(s)) return s;
+    return null;
+  }
   function porId(id) { for (var i = 0; i < DEMO.length; i++) if (DEMO[i].id === id) return DEMO[i]; return null; }
   function realcarCitacoes(t) { return esc(t).replace(/\[(\d+)\]/g, '<b class="rm-cit">[$1]</b>'); }
 
@@ -191,7 +198,8 @@
       if (!d.fontes_citadas.length) html += " nenhuma (o sistema não encontrou base para responder).";
       d.fontes_citadas.forEach(function (f) {
         var coleta = f.coleta ? " · coletado em " + esc(f.coleta) : "";
-        html += '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">[' + f.n + "] " + esc(f.doc_id) + " · " + esc(f.titulo) + " · p." + f.pagina + coleta + "</a>";
+        var hrefSeguro = urlSegura(f.url);
+        html += (hrefSeguro ? '<a href="' + esc(hrefSeguro) + '"' : "<a") + ' target="_blank" rel="noopener">[' + f.n + "] " + esc(f.doc_id) + " · " + esc(f.titulo) + " · p." + f.pagina + coleta + "</a>";
       });
       html += "</div><p class=\"legenda\">Busca " + d.tempo_busca_s + " s · geração " + d.tempo_geracao_s + " s (RTX 4060).</p></div>";
       painel.innerHTML = html;
