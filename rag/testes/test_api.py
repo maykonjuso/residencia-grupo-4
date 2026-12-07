@@ -459,3 +459,27 @@ def test_proativo_endpoint_responde_cartao_com_fonte_e_dispensa(client):
     )
     assert r_disp.status_code == 200
     assert r_disp.json()["cartao"] is None
+
+
+def test_pdf_corrompido_retorna_recusa_sem_erro_500(client):
+    r = client.post(
+        "/privacidade/extrair",
+        content=b"%PDF-1.4 lixo corrompido",
+        headers={"Content-Type": "application/pdf"},
+    )
+    assert r.status_code == 200
+    dados = r.json()
+    assert dados["sucesso"] is False
+    assert dados["recusado"] is True
+    assert dados["motivo"] == "pdf_invalido"
+    assert dados["persistido_em_servidor"] is False
+
+
+def test_perguntar_rejeita_apenas_espacos_com_422(client):
+    r = client.post("/perguntar", json={"pergunta": "    "})
+    assert r.status_code == 422
+
+
+def test_grafo_curso_inexistente_retorna_404(client):
+    r = client.get("/grafo", params={"curso": "medicina"})
+    assert r.status_code == 404

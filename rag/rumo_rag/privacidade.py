@@ -352,6 +352,10 @@ def extrair_texto_pdf_em_memoria(conteudo: bytes) -> str:
         leitor = PdfReader(buf)
         for pagina in leitor.pages:
             partes.append(pagina.extract_text() or "")
+    except ImportError:
+        raise
+    except Exception as exc:
+        raise ValueError(f"Arquivo PDF corrompido ou ilegível ({type(exc).__name__}).") from exc
     finally:
         buf.close()
 
@@ -367,6 +371,8 @@ def extrair_texto_pdf_em_memoria(conteudo: bytes) -> str:
             texto = "\n".join((p.extract_text() or "") for p in pdf.pages).strip()
     except ImportError:
         texto = ""
+    except Exception as exc:
+        raise ValueError(f"Arquivo PDF corrompido ou ilegível ({type(exc).__name__}).") from exc
     finally:
         buf_fallback.close()
     return texto

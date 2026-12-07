@@ -36,13 +36,13 @@ from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import config, indice, minha_semana, privacidade, proativo, reescrita
 from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas, grafo_tool
 from .coleta import cardapio
 from .coleta import precos as tabela_precos
-from .grafo_curricular import carregar_repositorio_grafos
+from .grafo_curricular import _resolver_slug_curso, carregar_repositorio_grafos
 from .texto import DIAS_SEMANA as DIAS, normalizar_texto as _norm_txt
 from .turmas import carregar_oferta_turmas, normalizar_dia_turma
 
@@ -169,6 +169,14 @@ class Pergunta(BaseModel):
     max_trechos: int = Field(default=config.TOP_K, ge=1, le=config.MAX_TRECHOS)
     trace: bool = False
     incluir_trace: bool = False
+
+    @field_validator("pergunta")
+    @classmethod
+    def validar_pergunta_nao_vazia(cls, v: str) -> str:
+        texto = v.strip()
+        if not texto:
+            raise ValueError("A pergunta não pode conter apenas espaços em branco.")
+        return texto
 
 
 class EntradaMinhaSemana(BaseModel):
@@ -528,7 +536,10 @@ def _selecionar_grafo_api(
         except KeyError as exc:
             raise HTTPException(404, f"Currículo não encontrado: {curriculo_id!r}.") from exc
     if curso:
-        candidatos = repo.selecionar("", curso=curso, vigencia=vigencia)
+        slug = _resolver_slug_curso(curso)
+        if not slug:
+            raise HTTPException(404, f"Nenhum currículo encontrado para o curso {curso!r}.")
+        candidatos = repo.selecionar("", curso=slug, vigencia=vigencia)
         if not candidatos:
             raise HTTPException(404, f"Nenhum currículo encontrado para o curso {curso!r}.")
         return repo, candidatos[0]
