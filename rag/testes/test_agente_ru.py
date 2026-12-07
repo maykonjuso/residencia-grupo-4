@@ -289,3 +289,7 @@ def test_bm25_recupera_grupo_ii_e_agente_ru_recupera_grupo_i():
         "Qual é o preço do almoço no RU para estudante do grupo I?"
     )
     assert "F04-0000" in [t["chunk_id"] for t in res_g1["trechos"]]
+
+    res_geral = AgenteRU(modo="bm25").pesquisar("Quanto custa comer no RU?")
+    ids_geral = {t["chunk_id"] for t in res_geral["trechos"]}
+    assert {"F04-0000", "F04-0002", "F04-0003", "F04-0004"}.issubset(ids_geral)
