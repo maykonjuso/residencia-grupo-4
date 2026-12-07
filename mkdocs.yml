@@ -169,6 +169,7 @@ nav:
       - API do back-end: entrega-6/api-backend.md
       - Monitoramento e erros: entrega-6/monitoramento-e-erros.md
       - Execução e implantação: entrega-6/execucao-e-implantacao.md
+      - Interface (FcteMapping): entrega-6/interface-fctemapping.md
       - Demonstração end-to-end: entrega-6/demonstracao.md
   - Sobre:
       - sobre/index.md
