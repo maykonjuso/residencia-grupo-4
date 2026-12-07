@@ -38,8 +38,24 @@ class TestClassificarComposta(unittest.TestCase):
             # O atalho determinístico não deve carregar o modelo neural
             mock_decisor.assert_not_called()
 
-    def test_sem_conectivos_classifica_como_simples_sem_llm(self):
-        with mock.patch.object(reescrita, "_carregar_decisor") as mock_decisor:
+    def test_sem_conectivos_consulta_d1_omni_e_respeita_flag_usar_d1(self):
+        mock_modelo = mock.MagicMock()
+        mock_modelo.system_one.return_value = {
+            "answers": {
+                "query_structure": {
+                    "probabilities": {"single": 0.91, "multiple": 0.09}
+                }
+            }
+        }
+        with mock.patch.object(reescrita.config, "USAR_D1", True), \
+                mock.patch.object(reescrita, "_carregar_decisor", return_value=mock_modelo):
+            eh_composta, prob = reescrita.classificar_composta("Qual é o horário do almoço no RU")
+            self.assertFalse(eh_composta)
+            self.assertEqual(prob, 0.09)
+            mock_modelo.system_one.assert_called_once()
+
+        with mock.patch.object(reescrita.config, "USAR_D1", False), \
+                mock.patch.object(reescrita, "_carregar_decisor") as mock_decisor:
             eh_composta, prob = reescrita.classificar_composta("Qual é o horário do almoço no RU")
             self.assertFalse(eh_composta)
             self.assertEqual(prob, 0.0)

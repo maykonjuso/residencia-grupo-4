@@ -120,14 +120,12 @@ def probabilidade_multipla(pergunta: str) -> float:
 
 
 def classificar_composta(pergunta: str) -> tuple[bool, float]:
-    """Estágio 1 (System-1 em GPU): retorna (eh_composta, probabilidade_multipla)."""
+    """Estágio 1 (System-1 / d1-omni-600M): retorna (eh_composta, probabilidade_multipla)."""
     q = pergunta.strip()
     if not q:
         return False, 0.0
     if q.count("?") >= 2:
         return True, 0.95
-    if not _CONECTIVOS.search(q):
-        return False, 0.0
     if not config.USAR_D1:
         return False, 0.0
 
