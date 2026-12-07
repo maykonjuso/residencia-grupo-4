@@ -3,16 +3,6 @@ name: Publicar imagem Docker da API (GHCR + Azure CD)
 on:
   workflow_dispatch:
     inputs:
-      prebaixar_modelos:
-        description: "Pré-baixar BAAI/bge-m3 e LiquidAI/d1-omni-600M na imagem (elimina download no cold start)"
-        required: false
-        type: boolean
-        default: true
-      preindexar_chroma:
-        description: "Pré-indexar dados/chroma_bge-m3 na imagem (busca híbrida pronta no startup)"
-        required: false
-        type: boolean
-        default: true
       deploy_azure:
         description: "Atualizar Azure Container App automaticamente (exige OIDC ou AZURE_CREDENTIALS)"
         required: false
@@ -23,12 +13,13 @@ on:
     paths:
       - Dockerfile
       - .dockerignore
-      - requirements-docker.txt
       - rag/rumo_rag/**
-      - rag/dados/chunks.jsonl
+      - rag/web/**
+      - rag/catalogo.yaml
       - rag/dados/grafo_curricular.json
       - rag/dados/turmas/**
       - rag/dados/calendario_academico.json
+      - rag/dados/cardapio_semanal.json
       - .github/workflows/docker-api.yml
 
 concurrency:
@@ -48,11 +39,6 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Liberar espaço em disco no runner para modelos PyTorch/HF
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
-          df -h
-
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -63,6 +49,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Garantir imagem-base no GHCR (bootstrap instantâneo se ainda não existir)
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          REPO_LC=$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')
+          BASE_IMG="ghcr.io/${REPO_LC}-base:latest"
+          API_IMG="ghcr.io/${REPO_LC}-api:latest"
+          if ! docker buildx imagetools inspect "$BASE_IMG" >/dev/null 2>&1; then
+            echo "Imagem-base $BASE_IMG ainda não existe; criando a partir de $API_IMG..."
+            docker buildx imagetools create -t "$BASE_IMG" "$API_IMG"
+          fi
+          echo "base_image=${BASE_IMG}" >> "$GITHUB_OUTPUT"
+        id: base
+
       - name: Gerar tags e metadados da imagem
         id: meta
         uses: docker/metadata-action@v5
@@ -72,7 +72,7 @@ jobs:
             type=raw,value=latest
             type=sha,prefix=sha-
 
-      - name: Build (linux/amd64) e push para GHCR
+      - name: Build leve (linux/amd64) e push para GHCR
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -82,10 +82,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            PREBAIXAR_MODELOS=${{ (github.event_name == 'workflow_dispatch' && inputs.prebaixar_modelos == false) && '0' || '1' }}
-            PREINDEXAR_CHROMA=${{ (github.event_name == 'workflow_dispatch' && inputs.preindexar_chroma == false) && '0' || '1' }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+            BASE_IMAGE=${{ steps.base.outputs.base_image }}
 
       - name: Registrar tag imutável da imagem
         id: ref

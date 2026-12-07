@@ -384,7 +384,7 @@ class AgenteRU(Agente):
                 )
                 if eh_grupo_i:
                     extras = indice.buscar(
-                        "Programa Auxílio Alimentação gratuidade isenção Grupo I",
+                        "Valores das refeições e grupos Grupo I subsídio pago integralmente todas as refeições gratuitas",
                         k=2,
                         modo=self.modo,
                         eixo=self.eixo,

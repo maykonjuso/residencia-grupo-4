@@ -1,0 +1,151 @@
+# Coleção de requisições da API do RUmo · Grupo 04 (VS Code REST Client)
+# Troque @baseUrl abaixo para testar localmente ou em produção (Azure VM).
+
+@baseUrl = https://rumo-api-fcte.chilecentral.cloudapp.azure.com
+# @baseUrl = http://127.0.0.1:8002
+@token =
+
+### 1. Raiz da API (lista de rotas)
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. Saúde e diagnóstico operacional (busca híbrida, d1-omni, cardápio)
+GET {{baseUrl}}/saude
+Accept: application/json
+
+### 3. Cardápio do dia (RU Gama — semana atual)
+GET {{baseUrl}}/cardapio
+Accept: application/json
+
+### 4. Cardápio filtrado por data e refeição
+GET {{baseUrl}}/cardapio?data=2026-12-07&refeicao=almoco
+Accept: application/json
+
+### 5. Forçar sincronização do cardápio (exige Bearer se RUMO_API_TOKEN estiver ativo)
+POST {{baseUrl}}/cardapio/atualizar
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 6. Tabela de preços do RU por grupo (com fonte oficial)
+GET {{baseUrl}}/precos
+Accept: application/json
+
+### 7. Calendário acadêmico (resumo dos semestres)
+GET {{baseUrl}}/calendario
+Accept: application/json
+
+### 8. Calendário acadêmico para uma data específica
+GET {{baseUrl}}/calendario?data=2026-12-07
+Accept: application/json
+
+### 9. Listar os 8 currículos da FCTE (SIGAA)
+GET {{baseUrl}}/grafo
+Accept: application/json
+
+### 10. Grafo curricular completo (Engenharia de Software pós-2024/2)
+GET {{baseUrl}}/grafo?curriculo_id=software-2024-2
+Accept: application/json
+
+### 11. Progresso stateless no grafo curricular (disciplinas liberadas)
+POST {{baseUrl}}/grafo/progresso
+Content-Type: application/json
+Accept: application/json
+
+{
+  "curriculo_id": "software-2024-2",
+  "aprovadas": ["MAT0025", "FGA0158", "FGA0312"],
+  "cursando": ["FGA0313"]
+}
+
+### 12. Oferta de turmas da FCTE (amostra)
+GET {{baseUrl}}/turmas?limite=5
+Accept: application/json
+
+### 13. Oferta de turmas filtrada por busca e dia da semana
+GET {{baseUrl}}/turmas?busca=software&dia=segunda&limite=10
+Accept: application/json
+
+### 14. Milton Proativo — cartão contextual do almoço no campus (Issue #65)
+POST {{baseUrl}}/proativo
+Content-Type: application/json
+Accept: application/json
+
+{
+  "data": "2026-12-07",
+  "hora": "10:00",
+  "trilha": "padrao",
+  "alergenicos_evitar": ["lactose"],
+  "no_campus": true,
+  "tempo_caminhada_ru_min": 6
+}
+
+### 15. Política de privacidade e aviso pré-upload LGPD (#59 / #60)
+GET {{baseUrl}}/privacidade/documento
+Accept: application/json
+
+### 16. Minha Semana — grade semanal e alertas (stateless, sem LLM externo)
+POST {{baseUrl}}/minha-semana
+Content-Type: application/json
+Accept: application/json
+
+{
+  "data": "2026-12-07",
+  "origem": "UAC",
+  "margem_seguranca_min": 10,
+  "perfil": {
+    "curso": "software",
+    "grupo_ru": "I",
+    "trilha": "padrao",
+    "disciplinas": [
+      {
+        "codigo": "FGA0314",
+        "turma": "01",
+        "horario": "24M34",
+        "sala": "S1"
+      }
+    ]
+  }
+}
+
+### 17. Perguntar ao Milton — pergunta composta de RU (aciona d1-omni + trace)
+POST {{baseUrl}}/perguntar?trace=true
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "pergunta": "Qual o preço do almoço no RU para estudante do grupo I e o que tem no almoço de hoje?",
+  "contexto": {
+    "campus": "gama",
+    "data": "2026-12-07"
+  },
+  "max_trechos": 5
+}
+
+### 18. Perguntar ao Milton — pré-requisitos de disciplina (Agente Fluxo)
+POST {{baseUrl}}/perguntar?trace=true
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "pergunta": "Quais os pré-requisitos de Testes de Software (FGA0314)?",
+  "contexto": {
+    "campus": "gama",
+    "data": "2026-12-07"
+  }
+}
+
+### 19. Perguntar ao Milton — teste de recusa segura fora da base (RN-03)
+POST {{baseUrl}}/perguntar?trace=true
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "pergunta": "Quem ganhou a Copa do Mundo de 2022?",
+  "contexto": {
+    "campus": "gama",
+    "data": "2026-12-07"
+  }
+} 
