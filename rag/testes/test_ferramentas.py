@@ -599,6 +599,33 @@ class TestOrquestradorComFerramentas(unittest.TestCase):
         self.assertTrue(redigido)
         self.assertIn("Confirme no SIGAA", texto)
 
+    def test_extrair_chamada_fluxo_prioriza_minha_agenda_sobre_grafo_quando_pergunta_grade_do_dia(self):
+        ctx = {
+            "data": "2026-12-07",
+            "curso": "Engenharia de Software",
+            "aprovadas": ["CIC0004", "FGA0312", "FGA0313"],
+            "perfil": {
+                "aulas": [
+                    {"dia": "segunda", "horario": "10:00-11:50", "codigo": "FGA0208", "nome": "Arquitetura", "sala": "UAC · I1"}
+                ]
+            },
+        }
+        for pergunta, dia_esperado in [
+            ("quais matérias tenho para hoje?", "hoje"),
+            ("quais disciplinas eu tenho amanhã?", "amanha"),
+            ("tenho aula hoje?", "hoje"),
+            ("minha grade de terça", "terca"),
+            ("minhas matérias de quarta", "quarta"),
+        ]:
+            chamada = ferramentas.extrair_chamada_fluxo(pergunta, ctx)
+            self.assertIsNotNone(chamada, pergunta)
+            self.assertEqual(chamada[0], "minha_agenda", pergunta)
+            self.assertEqual(chamada[1]["dia"], dia_esperado, pergunta)
+
+        chamada_grafo = ferramentas.extrair_chamada_fluxo("quais matérias posso cursar?", ctx)
+        self.assertIsNotNone(chamada_grafo)
+        self.assertEqual(chamada_grafo[0], "grafo_fluxo")
+
 
 if __name__ == "__main__":
     unittest.main()

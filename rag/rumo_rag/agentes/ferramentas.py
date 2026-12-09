@@ -1352,7 +1352,9 @@ def extrair_chamada_fluxo(pergunta: str, contexto: dict[str, Any] | None = None)
     )
 
     if ctx.get("ferramenta") == "minha_agenda" or re.search(
-        r"\b(?:minha\s+(?:agenda|semana)|minhas?\s+aulas?|agenda\s+de\s+aulas?)\b",
+        r"\b(?:minha\s+(?:agenda|semana|grade)|minhas?\s+(?:aulas?|materias?|disciplinas?)|agenda\s+de\s+aulas?)\b"
+        r"|\b(?:quais|que)\s+(?:aulas?|materias?|disciplinas?)\s+(?:eu\s+)?tenho\b"
+        r"|\btenho\s+(?:aula|aulas|materia|materias|disciplina|disciplinas)\b",
         q,
     ) or (tem_perfil and re.search(r"\bqual\s+(?:e\s+)?a\s+sala\s+d[ae]\b", q)):
         dia_arg = "hoje"

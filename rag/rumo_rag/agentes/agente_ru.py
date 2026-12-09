@@ -43,7 +43,23 @@ def executar_ferramenta_estruturada(
 
     contexto = mensagem.contexto if isinstance(mensagem.contexto, dict) else {}
     mensagem.contexto = contexto
-    chamada = extrator(mensagem.conteudo, contexto)
+    backend = contexto.get("backend", config.BACKEND)
+    backend_efetivo = config.BACKEND if backend == "auto" else backend
+
+    chamada = None
+    sessao_tc = None
+    if backend_efetivo == "openai" and not contexto.get("ferramenta"):
+        from . import tool_calling
+        sel = tool_calling.selecionar_ferramenta_groq(mensagem.conteudo, agente.eixo, contexto)
+        if sel is not None:
+            nome_sel, args_sel, sessao_tc = sel
+            if nome_sel != "nenhuma":
+                chamada = (nome_sel, args_sel)
+
+    if chamada is None:
+        # Rede de segurança determinística: também cobre o caso em que o LLM devolve
+        # "nenhuma" por engano em perguntas que exigem ferramenta (ex.: cardápio/agenda).
+        chamada = extrator(mensagem.conteudo, contexto)
     if chamada is None:
         return None
 
@@ -58,16 +74,24 @@ def executar_ferramenta_estruturada(
     ):
         return None
 
-    backend = contexto.get("backend", config.BACKEND)
-    texto_final, tempo_ger, alertas_final, redigido_llm = ferramentas.redigir_com_ferramenta(
-        mensagem.conteudo,
-        res,
-        agente.instrucoes,
-        backend,
-    )
+    if sessao_tc is not None:
+        from . import tool_calling
+        texto_final, tempo_ger, alertas_final, redigido_llm = tool_calling.redigir_resposta_tool_calling(
+            sessao_tc,
+            res,
+            agente.instrucoes,
+        )
+    else:
+        texto_final, tempo_ger, alertas_final, redigido_llm = ferramentas.redigir_com_ferramenta(
+            mensagem.conteudo,
+            res,
+            agente.instrucoes,
+            backend,
+        )
 
     trace_ferr = res.para_trace()
     trace_ferr["redigido_por_llm"] = redigido_llm
+    trace_ferr["selecao"] = "tool_calling_llm" if sessao_tc is not None else "regras"
     trace_ferr["llm_falhou"] = any("Redação via LLM falhou" in a for a in alertas_final)
     if contexto.get("extracao_aprovadas"):
         # De onde veio a lista de aprovadas (#110): contexto da interface, LLM pelo schema, ou texto (regex).

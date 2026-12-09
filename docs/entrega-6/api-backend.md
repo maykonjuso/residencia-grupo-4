@@ -34,6 +34,8 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | `RUMO_OPENAI_URL` | `https://api.openai.com/v1` | Endpoint compatível com API OpenAI (em produção: Groq `https://api.groq.com/openai/v1`) |
 | `RUMO_OPENAI_MODEL` | `gpt-4o-mini` | Modelo usado no backend `openai` |
 | `RUMO_OPENAI_TIMEOUT` | `180` | Timeout em segundos para chamadas ao backend `openai` |
+| `RUMO_TOOL_CALLING_LLM` | `1` | Habilita (`1`) ou desliga (`0`) o Local Tool Calling via LLM (Groq/OpenAI) na seleção de ferramentas de `Agente RU` e `Agente Fluxo` |
+| `RUMO_TOOL_CALLING_TIMEOUT` | `8` | Timeout curto (em segundos, limitado a `RUMO_OPENAI_TIMEOUT`) para a etapa de seleção de ferramenta via LLM antes do fallback determinístico |
 | `RUMO_EMBEDDING` | `BAAI/bge-m3` | Modelo de embeddings (define o diretório do ChromaDB) |
 | `RUMO_USAR_D1` | `1` | Habilita o classificador `LiquidAI/d1-omni-600M` (`0` desliga) |
 | `RUMO_PREAQUECER_D1` | `0` | Quando `1` (e `RUMO_USAR_D1=1`), pré-carrega o `d1-omni-600M` em segundo plano no startup (`Dockerfile` em produção) |
@@ -639,3 +641,4 @@ As extensões planejadas na especificação da Entrega 6 foram implementadas no 
     | 04/12/2026 | 1.1 | Documentação dos novos endpoints `GET /grafo`, `POST /grafo/progresso`, `GET /turmas`, `POST /proativo`, middleware JSON sem PII (`X-Request-Id`) e `classificador` em `GET /saude` (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.2 | Atualização da referência de pré-aquecimento (`Dockerfile` Azure Container Apps) e emissão dos logs JSON em `stdout` | Grupo 04 |
     | 07/12/2026 | 1.3 | Atualização da política de autenticação Bearer global (`RUMO_API_TOKEN`, PR #148) e referência de produção Groq/VM Azure (#135) | Grupo 04 |
+    | 09/12/2026 | 1.4 | Documentação de `RUMO_TOOL_CALLING_LLM` e `RUMO_TOOL_CALLING_TIMEOUT` para o Local Tool Calling (PR #150) | Grupo 04 |

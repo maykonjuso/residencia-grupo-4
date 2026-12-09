@@ -803,7 +803,7 @@ class TestContratoAgentesEValidacao(unittest.TestCase):
         def fake_buscar(pergunta, k=config.TOP_K, modo="hibrido", eixo=None, decompor_pergunta=False):
             return [TRECHO_RU_NORMA] if eixo == "ru" else [TRECHO_FLUXO]
 
-        with mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "sk-or-teste"}, clear=False), \
+        with mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "sk-or-teste", "RUMO_TOOL_CALLING_LLM": "0"}, clear=False), \
              mock.patch.object(agentes.config, "OPENAI_URL", "https://openrouter.ai/api/v1/"), \
              mock.patch.object(agentes.config, "OPENAI_MODEL", "qwen/qwen-2.5-72b-instruct"), \
              mock.patch("urllib.request.urlopen", side_effect=fake_urlopen), \
