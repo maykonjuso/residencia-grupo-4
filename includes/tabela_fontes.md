@@ -41,10 +41,11 @@
 | F32 | [Tutorial de matrícula no SIGAA (DEG)](https://deg.unb.br/wp-content/uploads/tutorial_matricula_texto.pdf) | UnB · Decanato de Ensino de Graduação | manual | s.d. | 64 |
 | F33 | [FAQ — Matrícula no SIGAA](https://noticias.unb.br/images/Noticias/2021/01-Jan/FAQ__MATRICULA_NO_SIGAA__11-1-2021_4.pdf) | UnB | manual | 2021-01-06 | 7 |
 | F34 | [Manual do discente — aba Ensino do SIGAA](https://portalsig.unb.br/wp-content/uploads/2025/02/manual_discente_abaensino.pdf) | UnB · Portal SIG | manual | 2025-02 | 29 |
-| F36 | [Regimento Interno da Faculdade UnB Gama (FCTE)](http://fcte.unb.br/wp-content/uploads/2024/05/Regimento_Interno_FGA_-_aprovado.pdf) | UnB · FCTE | norma | 2024-05 | 84 |
+| F36 | [Regimento Interno da Faculdade UnB Gama (FCTE)](https://fcte.unb.br/wp-content/uploads/2024/05/Regimento_Interno_FGA_-_aprovado.pdf) | UnB · FCTE | norma | 2024-05 | 84 |
 | F57 | [Feriados, pontos facultativos e período de aulas do 2026.2 — transcrição do calendário](https://saa.unb.br/wp-content/uploads/2026/10/2026_2_Calend_Ativ_Grad_02_10_2026.pdf) | UnB · Secretaria de Administração Acadêmica (transcrição do Grupo 04) | calendario | 2026-10-02 | 5 |
 | F58 | [Calendário especial de verão 2027 (2026.4) — turmas de férias](https://saa.unb.br/wp-content/uploads/2026/11/2026_4_Calend_Ativ_Grad_04_11_2026.pdf) | UnB · Secretaria de Administração Acadêmica | calendario | 2026-11-04 | 3 |
-| F59 | [Horários e salas das turmas do campus Gama — 2026.2 (SIGAA, consulta pública)](https://sigaa.unb.br/sigaa/public/turmas/listar.jsf) | UnB · SIGAA (consulta pública) | pagina | 2026-11-26 | 37 |
+| F59 | [Horários e salas das turmas do campus Gama — 2026.2 (SIGAA, consulta pública)](https://sigaa.unb.br/sigaa/public/turmas/listar.jsf) | UnB · SIGAA (consulta pública) | pagina | 2026-12-02 | 37 |
+| F60 | [Estruturas curriculares e fichas de componentes da FCTE — SIGAA (consulta pública)](https://sigaa.unb.br/sigaa/public/curso/curriculo.jsf) | UnB · SIGAA (consulta pública) | matriz | 2026-12-02 | 0 |
 
 ### Apoio {#eixo-apoio}
 

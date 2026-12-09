@@ -27,7 +27,7 @@ A Entrega 4 evolui o fluxo único da Entrega 3 para o primeiro **sistema multiag
 ### Além do pedido
 
 - [x] **Cardápio semanal estruturado com alergênicos (`#54`, `#55`):** `cardapio_semanal.json` organizado por compartimento, trilha alimentar e alergênicos por prato como fonte direta do Agente do RU.
-- [x] **API v1.0 multiagente e nuvem (`#44`, `#53`):** `POST /perguntar` integrado ao `Orquestrador` mantendo o contrato v1.0 estrito (`trace` opcional), base com 57 documentos cadastrados em `rag/catalogo.yaml` (56 indexados em 2.001 chunks em `rag/dados/chunks.jsonl` + `F56` em JSON semanal) e preparo leve para deploy na Vercel e no Render.
+- [x] **API v1.0 multiagente e nuvem (`#44`, `#53`):** `POST /perguntar` integrado ao `Orquestrador` mantendo o contrato v1.0 estrito (`trace` opcional), base com 58 documentos cadastrados em `rag/catalogo.yaml` (56 indexados em 2.001 chunks em `rag/dados/chunks.jsonl`; `F56` em JSON semanal e `F60` no grafo curricular) e preparo leve para deploy na Vercel e no Render.
 
 ---
 
@@ -38,7 +38,7 @@ A **Tabela 1** sintetiza as principais decisões, volumes e métricas alcançado
 | Dimensão | Resultado no protótipo |
 |---|---|
 | Agentes e papéis | `4` agentes (`Orquestrador`, `Agente do RU`, `Agente de Fluxo`, `Agente Validador`) + `Sintetizador` |
-| Base de conhecimento | `57` documentos oficiais cadastrados em `rag/catalogo.yaml` (`56` indexados em `2.001` chunks em `rag/dados/chunks.jsonl` + `F56` em `cardapio_semanal.json` com alergênicos) |
+| Base de conhecimento | `58` documentos oficiais cadastrados em `rag/catalogo.yaml` (`56` indexados em `2.001` chunks em `rag/dados/chunks.jsonl`; `F56` em `cardapio_semanal.json` com alergênicos e `F60` no grafo curricular) |
 | Decomposição e roteamento (12 múltiplas) | `12/12` (`100%`) das consultas quebradas e roteadas nas `31` subperguntas esperadas |
 | Acurácia em linguagem natural (`17` subperguntas) | `76,5%` (Regex) → `94,1%` (`d1-omni-600M`) → `100,0%` (`qwen2.5:7b` conjunto) |
 | Ganho de execução em paralelo | Economia de `48,6%` no tempo dos agentes (`264,50 s` paralelos vs `514,13 s` individuais) |
@@ -68,3 +68,4 @@ A **Tabela 1** sintetiza as principais decisões, volumes e métricas alcançado
     | 20/11/2026 | 2.0 | Alinhamento editorial ao estilo das Entregas 1–3 e consolidação de alergênicos (`#55`), API multiagente (`#44`), pilha técnica e apêndice `M01`–`M12` | @GabrielMacielBR |
     | 27/11/2026 | 2.1 | Alinhamento da contagem da base para 56 fontes (55 indexadas / 1.964 chunks + F56) (Issue #96) | Keila Alves |
     | 02/12/2026 | 2.2 | Atualização da contagem atual da base para 57 fontes cadastradas (56 indexadas / 2.001 chunks + F56) | Grupo 04 |
+    | 09/12/2026 | 2.3 | Alinhamento da contagem da base para 58 fontes cadastradas (56 indexadas em 2.001 chunks; F56 em JSON e F60 no grafo curricular) | Grupo 04 |
