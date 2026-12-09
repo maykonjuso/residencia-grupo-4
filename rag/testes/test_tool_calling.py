@@ -31,7 +31,7 @@ class TestGroqLocalToolCalling(unittest.TestCase):
     def test_fluxo_seleciona_minha_agenda_sem_regex_e_respeita_lgpd(self):
         chamadas_llm: list[dict] = []
 
-        def fake_groq(msgs, tools=None, tool_choice="auto"):
+        def fake_groq(msgs, tools=None, tool_choice="auto", timeout=None):
             chamadas_llm.append({"msgs": msgs, "tools": tools, "tool_choice": tool_choice})
             return {
                 "role": "assistant",
@@ -91,7 +91,7 @@ class TestGroqLocalToolCalling(unittest.TestCase):
     def test_ru_executa_ciclo_completo_local_tool_calling_com_role_tool(self):
         chamadas_llm: list[dict] = []
 
-        def fake_groq(msgs, tools=None, tool_choice="auto"):
+        def fake_groq(msgs, tools=None, tool_choice="auto", timeout=None):
             chamadas_llm.append({"msgs": msgs, "tools": tools, "tool_choice": tool_choice})
             if len(chamadas_llm) == 1:
                 return {
@@ -161,6 +161,46 @@ class TestGroqLocalToolCalling(unittest.TestCase):
                 sel = tool_calling.selecionar_ferramenta_groq("quais matérias tenho hoje?", "fluxo", {})
         m_groq.assert_not_called()
         self.assertIsNone(sel)
+
+    def test_nenhuma_aciona_rede_de_seguranca_do_extrator_para_cardapio(self):
+        ag = agentes.AgenteRU(modo="bm25")
+        msg = agentes.Mensagem(
+            remetente="Orquestrador",
+            destinatario=ag.nome,
+            conteudo="qual o cardápio de hoje?",
+            contexto={"backend": "openai", "data": "2026-11-09"},
+        )
+        with mock.patch.object(
+            geracao,
+            "gerar_openai_com_ferramentas",
+            return_value={"role": "assistant", "content": "RAG"},
+        ), mock.patch.object(
+            geracao,
+            "gerar_com_instrucoes",
+            return_value="No almoço há Soja refogada. [1]",
+        ):
+            resp = ag.executar(msg)
+
+        self.assertIn("Soja refogada", resp.conteudo)
+        self.assertEqual(msg.contexto["ferramenta_chamada"]["nome"], "cardapio_do_dia")
+        self.assertEqual(msg.contexto["ferramenta_chamada"]["selecao"], "regras")
+
+    def test_selecao_usa_timeout_curto_configuravel(self):
+        with mock.patch.object(
+            geracao,
+            "gerar_openai_com_ferramentas",
+            return_value={"role": "assistant", "content": "RAG"},
+        ) as m_groq:
+            tool_calling.selecionar_ferramenta_groq("Quanto custa o RU?", "ru", {"data": "2026-12-07"})
+            self.assertEqual(m_groq.call_args.kwargs["timeout"], 8.0)
+
+        with mock.patch.dict(os.environ, {"RUMO_TOOL_CALLING_TIMEOUT": "3.5"}), mock.patch.object(
+            geracao,
+            "gerar_openai_com_ferramentas",
+            return_value={"role": "assistant", "content": "RAG"},
+        ) as m_groq:
+            tool_calling.selecionar_ferramenta_groq("Quanto custa o RU?", "ru", {"data": "2026-12-07"})
+            self.assertEqual(m_groq.call_args.kwargs["timeout"], 3.5)
 
 
 if __name__ == "__main__":

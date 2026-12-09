@@ -179,6 +179,16 @@ def tool_calling_ativo() -> bool:
     return os.environ.get("RUMO_TOOL_CALLING_LLM", "1").strip().lower() not in {"0", "false", "nao", "off"}
 
 
+def timeout_selecao() -> float:
+    """Timeout curto (padrão 8 s) dedicado à etapa de seleção de ferramenta."""
+    bruto = os.environ.get("RUMO_TOOL_CALLING_TIMEOUT", "8").strip()
+    try:
+        valor = float(bruto)
+        return valor if valor > 0 else 8.0
+    except ValueError:
+        return 8.0
+
+
 def _prompt_selecao(eixo: str, contexto: dict[str, Any]) -> str:
     data_ref = str(contexto.get("data") or date.today().isoformat())
     curso = str(contexto.get("curso") or "").strip()
@@ -328,6 +338,7 @@ def selecionar_ferramenta_groq(
             messages,
             tools=tools,
             tool_choice="auto",
+            timeout=timeout_selecao(),
         )
     except Exception:
         return None

@@ -114,6 +114,7 @@ def gerar_openai_com_ferramentas(
     msgs: list[dict],
     tools: list[dict] | None = None,
     tool_choice: str | dict = "auto",
+    timeout: float | None = None,
 ) -> dict:
     """Chama /chat/completions no protocolo Groq/OpenAI Local Tool Calling.
 
@@ -131,7 +132,8 @@ def gerar_openai_com_ferramentas(
     if tools:
         corpo["tools"] = tools
         corpo["tool_choice"] = tool_choice
-    r = _post(url, corpo, {"Authorization": f"Bearer {chave}"}, timeout=config.OPENAI_TIMEOUT)
+    prazo = config.OPENAI_TIMEOUT if timeout is None else min(float(timeout), float(config.OPENAI_TIMEOUT))
+    r = _post(url, corpo, {"Authorization": f"Bearer {chave}"}, timeout=prazo)
     return r["choices"][0]["message"]
 
 

@@ -53,11 +53,12 @@ def executar_ferramenta_estruturada(
         sel = tool_calling.selecionar_ferramenta_groq(mensagem.conteudo, agente.eixo, contexto)
         if sel is not None:
             nome_sel, args_sel, sessao_tc = sel
-            if nome_sel == "nenhuma":
-                return None
-            chamada = (nome_sel, args_sel)
+            if nome_sel != "nenhuma":
+                chamada = (nome_sel, args_sel)
 
     if chamada is None:
+        # Rede de segurança determinística: também cobre o caso em que o LLM devolve
+        # "nenhuma" por engano em perguntas que exigem ferramenta (ex.: cardápio/agenda).
         chamada = extrator(mensagem.conteudo, contexto)
     if chamada is None:
         return None
