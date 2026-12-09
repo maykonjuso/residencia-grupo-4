@@ -193,7 +193,7 @@ O conjunto completo de **12 perguntas múltiplas** (`rag/avaliacao/perguntas/per
 
 ## Caso 7 — Consulta composta com cardápio semanal estruturado (alergênicos) e Fluxo
 
-Com a integração do cardápio estruturado da semana corrente (`cardapio_semanal.json`, fonte `F56`) ao **Agente do RU** e do catálogo de 57 documentos cadastrados em `rag/catalogo.yaml` (56 indexados em 2.001 chunks em `rag/dados/chunks.jsonl`), consultas sobre alergênicos passaram a ser respondidas diretamente a partir da semana vigente sem conflito com PDFs antigos no RAG:
+Com a integração do cardápio estruturado da semana corrente (`cardapio_semanal.json`, fonte `F56`) ao **Agente do RU** e do catálogo de 58 documentos cadastrados em `rag/catalogo.yaml` (56 indexados em 2.001 chunks em `rag/dados/chunks.jsonl`; `F56` em JSON e `F60` no grafo curricular), consultas sobre alergênicos passaram a ser respondidas diretamente a partir da semana vigente sem conflito com PDFs antigos no RAG:
 
 ```bash
 cd rag
@@ -287,3 +287,4 @@ Registro completo e consolidado das **12 consultas múltiplas** (**31 subpergunt
     | 1.10 | 27/11/2026 | @keilogger | Alinhamento da regra OU de `FGA0314` (PR #88) e contagem atual da base (56 fontes / 1.964 chunks) (Issue #96) | — |
     | 1.11 | 02/12/2026 | @GabrielMacielBR | Atualização do trace do Caso 7 para a regra OU de `FGA0314` (`grafo_fluxo`) e contagem atual (57 cadastradas / 56 indexadas / 2.001 chunks) | — |
     | 1.12 | 02/12/2026 | @maykonjuso | Atualização da cobertura do grafo curricular para 8 currículos com dados públicos oficiais do SIGAA nos 5 cursos da FCTE (Issue #82) | — |
+    | 1.13 | 09/12/2026 | Grupo 04 | Alinhamento da contagem da base para 58 fontes cadastradas (56 indexadas em 2.001 chunks; F56 em JSON e F60 no grafo curricular) | — |

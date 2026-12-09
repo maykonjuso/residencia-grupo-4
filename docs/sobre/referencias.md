@@ -26,4 +26,4 @@
 
 ## Fontes da base de conhecimento
 
-Os 57 documentos cadastrados, com URL e data, estão em [Base de conhecimento](../entrega-2/base-de-conhecimento.md) e em `rag/catalogo.yaml`. Destes, 56 estão indexados nos 2.001 chunks de `rag/dados/chunks.jsonl`. O catálogo tem ainda uma entrada em `fontes_de_coleta`, usada para descobrir novos cardápios; ela não é contada como documento da base.
+Os 58 documentos cadastrados, com URL e data, estão em [Base de conhecimento](../entrega-2/base-de-conhecimento.md) e em `rag/catalogo.yaml`. Destes, 56 estão indexados nos 2.001 chunks de `rag/dados/chunks.jsonl` (ficam fora do índice `F56`, em `cardapio_semanal.json`, e `F60`, usada pelo grafo curricular). O catálogo tem ainda entradas em `fontes_de_coleta` para descoberta de novos cardápios e coleta SIGAA, não contadas como documento da base.
