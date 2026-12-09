@@ -2,8 +2,8 @@
 
 **Decisão (07/12/2026):** o Épico E8 ([#130](https://github.com/maykonjuso/residencia-grupo-4/issues/130)) não ganha um `frontend/` próprio neste repositório. A interface do RUmo passa a ser o **FcteMapping** (portal do mapa 3D da FCTE, Grupo 09), que já é React + Vite + TypeScript, *mobile-first*, sem login e com dados guardados só no aparelho (`localStorage`). A integração está em [Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6).
 
-!!! warning "Dependência"
-    As issues fechadas por esta página só valem depois do merge de [Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6). O deploy em produção, os logs da Azure e o PDF final ficam na [#135](https://github.com/maykonjuso/residencia-grupo-4/issues/135).
+!!! success "Integração concluída"
+    O PR [Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6) foi mergeado e validado ponta a ponta contra a API do RUmo em produção (`https://rumo-api-fcte.chilecentral.cloudapp.azure.com`) com `RUMO_API_TOKEN` ativo ([#135](https://github.com/maykonjuso/residencia-grupo-4/issues/135)).
 
 ## Por que assim
 
@@ -28,7 +28,7 @@
 | `npm run dev` e `npm run build` sem erros | ✅ `frontend/` do FcteMapping |
 | Navegação entre abas em 390 px e 1280 px | ✅ abas Mapa, Milton, RU, Grade e Perfil; o Fluxograma abre por Perfil (`?tela=fluxo`). Verificado em 375 px |
 | Cliente HTTP com erro de rede, `401`, `422` e timeout | ✅ `shared/rumo.ts` (`ErroRumo`) e estados de erro nas telas |
-| Deploy na Vercel apontando para a API | ⏳ #135 |
+| Integração em produção apontando para a API (`https://rumo-api-fcte.chilecentral.cloudapp.azure.com`) | ✅ #135 (`RUMO_API_URL` + `RUMO_API_TOKEN`) |
 
 ### #132 · Startup, Perfil, Personas e Saúde
 
@@ -89,3 +89,4 @@ O tool calling estruturado do `grafo_fluxo` ([#110](https://github.com/maykonjus
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 07/12/2026 | 1.0 | Decisão do E8 (FcteMapping como front-end) e mapa dos critérios de aceite das issues #58, #59, #63, #64, #65 e #131 a #134 | Grupo 04 |
+    | 07/12/2026 | 1.1 | Atualização do status após merge de `Muniz2811/FcteMapping#6` e validação ponta a ponta contra a API em produção na VM Azure (#135) | Grupo 04 |
