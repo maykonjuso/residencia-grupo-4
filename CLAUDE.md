@@ -75,12 +75,13 @@ mkdocs build --strict                           # o que o CI cobra
 ## Números e suas fontes de verdade
 
 Não repita número de cabeça: confira na fonte. Divergência entre página e código é o erro
-mais caro que esta documentação pode ter.
+mais caro que esta documentação pode ter. `rag/testes/test_catalogo_indice.py` confere esta
+tabela contra os arquivos no CI.
 
 | Número | Fonte de verdade |
 |---|---|
-| 57 fontes (F01–F07, F10–F59) | `rag/catalogo.yaml` |
-| 2.001 chunks (56 fontes; F56 em `cardapio_semanal.json`) | `rag/dados/chunks.jsonl` |
+| 58 fontes (F01–F07, F10–F60) | `rag/catalogo.yaml` |
+| 2.001 chunks (56 fontes; F56 em `cardapio_semanal.json`; F60 só no grafo curricular, reindexação pendente) | `rag/dados/chunks.jsonl` |
 | 32 perguntas de teste | `rag/avaliacao/perguntas/perguntas_ouro.jsonl` |
 | Hit@1, Hit@5, MRR | `rag/avaliacao/resultados/resultado_recuperacao_*.json` |
 | Modelos, limiares, pesos, tamanho de chunk | `rag/rumo_rag/config.py` |
