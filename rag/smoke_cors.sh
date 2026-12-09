@@ -54,10 +54,14 @@ for h in "x-content-type-options: nosniff" "x-frame-options: deny" "referrer-pol
 done
 
 if [ "$ESPERA_DOCS" = "docs-desligado" ]; then
-  echo "5. /docs, /redoc e /openapi.json desligados"
+  echo "5. /docs, /redoc e /openapi.json fora do ar para o público"
+  # 404 = RUMO_DOCS_ATIVO=0; 401 = rota barrada pelo RUMO_API_TOKEN (#148) antes de chegar ao 404
   for rota in /docs /redoc /openapi.json; do
     s=$(curl -s -o /dev/null -w '%{http_code}' "$API$rota")
-    [ "$s" = "404" ] && ok "$rota → 404" || falha "$rota → $s (esperava 404; falta RUMO_DOCS_ATIVO=0?)"
+    case "$s" in
+      404|401) ok "$rota → $s" ;;
+      *) falha "$rota → $s (esperava 404 ou 401; falta RUMO_DOCS_ATIVO=0?)" ;;
+    esac
   done
 fi
 

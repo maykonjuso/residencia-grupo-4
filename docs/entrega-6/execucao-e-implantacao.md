@@ -230,7 +230,7 @@ cd rag
 
 O script confere que a API está no ar, que só a origem do front recebe
 `Access-Control-Allow-Origin`, que uma origem estranha é barrada, que os cabeçalhos de
-segurança estão presentes e que `/docs`, `/redoc` e `/openapi.json` respondem 404. Termina com
+segurança estão presentes e que `/docs`, `/redoc` e `/openapi.json` não ficam abertos ao público (404 com `RUMO_DOCS_ATIVO=0`, ou 401 quando o `RUMO_API_TOKEN` barra a rota antes). Termina com
 `Tudo certo.` (código 0) ou com a lista do que falhou (código 1). O mesmo comportamento é
 coberto em `rag/testes/test_cors_docs.py`, que roda no CI.
 
