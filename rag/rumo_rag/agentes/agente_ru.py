@@ -120,6 +120,31 @@ _ANOTACAO_DATA_API = re.compile(
 )
 
 
+_CHUNKS_TABELA_PRECOS_RU = ("F04-0000", "F04-0002", "F04-0003", "F04-0004")
+_PERGUNTA_PRECO_RU_RE = re.compile(
+    r"\b(?:pre[cç]os?|valores?|custo|tarifas?|quanto\s+(?:custa|paga|sai|eh|e)|"
+    r"paga\s+quanto|subsidiad[oa]|gratuit\w*|isento|isen[cç][aã]o)\b",
+    re.I,
+)
+
+
+def _completar_chunks_precos_ru(trechos: list[dict], k: int) -> list[dict]:
+    """Garante os 4 grupos oficiais de preços (F04: I, II, III e IV) no contexto do LLM."""
+    if len(trechos) < 2:
+        return trechos
+    try:
+        todos_chunks, _ = indice._bm25()
+    except Exception:
+        return trechos
+    por_id = {c.get("chunk_id"): c for c in todos_chunks if c.get("chunk_id") in _CHUNKS_TABELA_PRECOS_RU}
+    oficiais = [dict(por_id[cid], similaridade=1.0) for cid in _CHUNKS_TABELA_PRECOS_RU if cid in por_id]
+    if not oficiais:
+        return trechos
+    vistos = {t.get("chunk_id") for t in oficiais}
+    restantes = [t for t in trechos if t.get("chunk_id") not in vistos]
+    return (oficiais + restantes)[:max(k, len(oficiais))]
+
+
 def _sem_anotacao_data(texto: str) -> str:
     """Remove o sufixo parentético de `api.com_data()` para evitar falsos cruzamentos de domínio."""
     return _ANOTACAO_DATA_API.sub("", texto).strip()
@@ -361,18 +386,7 @@ class AgenteRU(Agente):
                 }
             trechos = cardapio.trechos_da_semana(dados_semana, pergunta)
         else:
-            eh_grupo_i = bool(
-                re.search(
-                    r"\b(?:(?:aux[ií]lio|bolsa)\s+alimenta[cç][aã]o|grupo\s+i(?![iv]))\b",
-                    pergunta,
-                    re.I,
-                )
-                and re.search(
-                    r"\b(?:pre[cç]o|valor|subsidiad[oa]|quanto\s+custa|paga|isento|isen[cç][aã]o)\b",
-                    pergunta,
-                    re.I,
-                )
-            )
+            eh_preco_ru = bool(_PERGUNTA_PRECO_RU_RE.search(pergunta))
             # Busca restrita aos documentos normativos/informativos do eixo RU.
             with _LOCK_INDICE:
                 trechos = indice.buscar(
@@ -382,16 +396,8 @@ class AgenteRU(Agente):
                     eixo=self.eixo,
                     decompor_pergunta=False,
                 )
-                if eh_grupo_i:
-                    extras = indice.buscar(
-                        "Valores das refeições e grupos Grupo I subsídio pago integralmente todas as refeições gratuitas",
-                        k=2,
-                        modo=self.modo,
-                        eixo=self.eixo,
-                        decompor_pergunta=False,
-                    )
-                    vistos = {t.get("chunk_id") for t in extras}
-                    trechos = (extras + [t for t in trechos if t.get("chunk_id") not in vistos])[:self.k]
+                if eh_preco_ru:
+                    trechos = _completar_chunks_precos_ru(trechos, self.k)
 
         # Retorna os resultados para o Orquestrador.
         return {

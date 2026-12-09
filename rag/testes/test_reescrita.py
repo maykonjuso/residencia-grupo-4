@@ -38,8 +38,24 @@ class TestClassificarComposta(unittest.TestCase):
             # O atalho determinístico não deve carregar o modelo neural
             mock_decisor.assert_not_called()
 
-    def test_sem_conectivos_classifica_como_simples_sem_llm(self):
-        with mock.patch.object(reescrita, "_carregar_decisor") as mock_decisor:
+    def test_sem_conectivos_consulta_d1_omni_e_respeita_flag_usar_d1(self):
+        mock_modelo = mock.MagicMock()
+        mock_modelo.system_one.return_value = {
+            "answers": {
+                "query_structure": {
+                    "probabilities": {"single": 0.91, "multiple": 0.09}
+                }
+            }
+        }
+        with mock.patch.object(reescrita.config, "USAR_D1", True), \
+                mock.patch.object(reescrita, "_carregar_decisor", return_value=mock_modelo):
+            eh_composta, prob = reescrita.classificar_composta("Qual é o horário do almoço no RU")
+            self.assertFalse(eh_composta)
+            self.assertEqual(prob, 0.09)
+            mock_modelo.system_one.assert_called_once()
+
+        with mock.patch.object(reescrita.config, "USAR_D1", False), \
+                mock.patch.object(reescrita, "_carregar_decisor") as mock_decisor:
             eh_composta, prob = reescrita.classificar_composta("Qual é o horário do almoço no RU")
             self.assertFalse(eh_composta)
             self.assertEqual(prob, 0.0)
@@ -304,6 +320,65 @@ class TestBuscarComSubperguntas(unittest.TestCase):
             mock_decomp.assert_not_called()
             mock_simples.assert_called_once_with("pergunta qualquer", k=5, modo="hibrido", eixo=None)
             self.assertEqual(res, [{"chunk_id": "c1"}])
+
+
+class TestCalibracaoLimiar(unittest.TestCase):
+    @staticmethod
+    def _calibrar_mod():
+        raiz = Path(__file__).resolve().parents[2]
+        if str(raiz) not in sys.path:
+            sys.path.insert(0, str(raiz))
+        from rag import calibrar_limiar
+
+        return calibrar_limiar
+
+    def test_separavel_escolhe_ponto_medio(self):
+        calibrar_limiar = self._calibrar_mod()
+        r = calibrar_limiar.escolher_limiar([0.39, 0.42, 0.55], [0.05, 0.10, 0.20])
+        self.assertTrue(r["separavel"])
+        self.assertGreater(r["limiar"], 0.20)
+        self.assertLessEqual(r["limiar"], 0.39)
+        self.assertEqual(r["recall_compostas"], 1.0)
+        self.assertEqual(r["especificidade_simples"], 1.0)
+
+    def test_sobreposicao_maximiza_acuracia_balanceada(self):
+        calibrar_limiar = self._calibrar_mod()
+        r = calibrar_limiar.escolher_limiar([0.30, 0.40, 0.50], [0.10, 0.35, 0.20])
+        self.assertFalse(r["separavel"])
+        self.assertGreater(r["acuracia_balanceada"], 0.5)
+
+    def test_limiar_padrao_inadequado_e_corrigido(self):
+        calibrar_limiar = self._calibrar_mod()
+        r = calibrar_limiar.escolher_limiar([0.35, 0.39, 0.45], [0.02, 0.05])
+        self.assertLess(r["limiar"], config.LIMIAR_COMPOSTA)
+
+    def test_exige_as_duas_classes(self):
+        calibrar_limiar = self._calibrar_mod()
+        with self.assertRaises(ValueError):
+            calibrar_limiar.escolher_limiar([], [0.1])
+        with self.assertRaises(ValueError):
+            calibrar_limiar.escolher_limiar([0.9], [])
+
+    def test_conjunto_calibracao_disjunto_do_benchmark_e_balanceado(self):
+        calibrar_limiar = self._calibrar_mod()
+        calib = calibrar_limiar.carregar_calibracao()
+        with open(config.PERGUNTAS_AVALIACAO / "perguntas_benchmark.jsonl", encoding="utf-8") as f:
+            bench = [json.loads(l) for l in f if l.strip()]
+        perguntas_bench = {b["pergunta"].strip().lower() for b in bench}
+        for item in calib:
+            self.assertNotIn(item["pergunta"].strip().lower(), perguntas_bench)
+        self.assertEqual(sum(i["composta"] for i in calib), sum(not i["composta"] for i in calib))
+        self.assertEqual(len({i["id"] for i in calib}), len(calib))
+
+    def test_calibrar_usa_probabilidade_bruta_sem_salvar(self):
+        calibrar_limiar = self._calibrar_mod()
+        with mock.patch(
+            "rag.calibrar_limiar.reescrita.probabilidade_multipla",
+            side_effect=lambda q: 0.6 if "?" in q and " e " in q and len(q) > 60 else 0.1,
+        ):
+            r = calibrar_limiar.calibrar(salvar=False)
+        self.assertEqual(r["n_compostas"] + r["n_simples"], len(r["itens"]))
+        self.assertIn("limiar", r)
 
 
 if __name__ == "__main__":
