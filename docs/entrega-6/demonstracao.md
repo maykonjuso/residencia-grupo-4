@@ -2,65 +2,89 @@
 
 Esta página reúne o roteiro da **jornada completa do usuário** — desde a entrada de uma solicitação na interface até a resposta final verificada e ações derivadas — e a matriz de **evidências da integração** entre todos os componentes desenvolvidos nas Entregas 1 a 5.
 
-!!! warning "Seção em desenvolvimento — Template a preencher"
-    O roteiro abaixo já está estruturado sobre os fluxos reais suportados pelo back-end. Após finalizarmos o projeto de UX/navegação e a interface integrada da Entrega 6, substitua os blocos `[A preencher]` pelas capturas de tela, saídas reais e link do vídeo demonstrativo.
+!!! success "Ambiente validado em produção (07/12/2026)"
+    Todas as etapas abaixo foram executadas sobre a aplicação ponta a ponta (**FcteMapping** integrado à API do RUmo em `https://rumo-api-fcte.chilecentral.cloudapp.azure.com`, com `RUMO_API_TOKEN` ativo, busca híbrida `BAAI/bge-m3` + `BM25`, classificador `LiquidAI/d1-omni-600M` e geração via Groq `openai/gpt-oss-20b`), com `22/22` verificações aprovadas em `scripts/smoke_test_producao.py` e `415` testes automatizados offline aprovados.
 
 ---
 
-## 1. Gravação da demonstração ponta a ponta (Template)
+## 1. Resumo da demonstração ponta a ponta
 
-- **Vídeo da jornada completa:** `[A preencher: link ou player do vídeo gravado mostrando a aplicação em funcionamento]`
-- **Ambiente da gravação:** `[A preencher: URL local ou implantada, backend LLM ativo e data da gravação]`
-- **Duração estimada:** `[A preencher]`
+- **API em produção:** `https://rumo-api-fcte.chilecentral.cloudapp.azure.com` (`GET /saude` → `HTTP 200`, `2.001` chunks, `busca: "hibrido"`, `d1-omni` carregado).
+- **Front-end integrado:** portal **FcteMapping** ([Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6) mergeado), operando via ponte server-to-server (`backend/rumo.py` + `backend/consultas_rag.py`) com `Authorization: Bearer <RUMO_API_TOKEN>` mantido no servidor.
+- **Data da validação:** `07/12/2026`.
 
 ---
 
-## 2. Jornada completa do usuário (Template)
+## 2. Jornada completa do usuário (evidências reais)
 
-### Etapa 1 — Startup pulável, Home (*Now Bar* + *Now Brief*) e perfil local
+### Etapa 1 — Abertura pulável, Perfil local, Personas e Cartão Proativo
 
-- **Objetivo:** mostrar o acesso inicial sem login (`RN-05`), a possibilidade de configurar ou pular o startup (curso, currículo vigente, semestre, grupo do RU, trilha, alergênicos e upload opcional), a *Now Bar* contextual e os cards do dia (*Now Brief*: aulas de hoje, próxima refeição com preço do grupo e próximo feriado).
-- **Ação do usuário:** `[A preencher: percorrer ou pular o startup e abrir a tela inicial com perfil salvo no localStorage]`
-- **Evidência visual:** `[A preencher: captura de tela do startup pulável e da Home estilo Now Bar]`
+- **Objetivo:** demonstrar o acesso imediato sem login (`RN-05`), o salvamento local do perfil (`localStorage`), a troca rápida entre as 3 personas de demonstração (`#125`) e o cartão proativo determinístico (`POST /proativo`).
+- **Execução verificada:**
+  - Abertura (`telas/Abertura.tsx`) oferece *"Pular e ir pro mapa"* sem bloquear nenhuma aba; em `Perfil → Demonstração`, o status real de `GET /saude` é exibido e *Apagar tudo* limpa integralmente o `localStorage`.
+  - `POST /proativo` em produção respondeu `HTTP 200` em `309 ms`, entregando o cartão contextual com procedência oficial e dispensa por dia (`"Agora não"`).
 
-### Etapa 2 — Consulta ao Restaurante Universitário (cardápio, alergênicos e preço personalizado)
+### Etapa 2 — Consulta ao Restaurante Universitário (preços oficiais + cardápio com alergênicos)
 
-- **Objetivo:** demonstrar a integração de **PDF oficial + leitura visual de alergênicos (`#55`)** com personalização local de preço e destaque de trilha alimentar (`#66`).
-- **Entrada do usuário:** `[A preencher: selecionar data/refeição e/ou perguntar "quanto custa o almoço?" e "quais pratos têm leite?"]`
-- **Resposta e evidência de rede:**
+- **Objetivo:** demonstrar a recuperação completa dos 4 grupos de preço oficiais (`F04`), a integração do cardápio semanal oficial do RU Gama (`F99` / `GET /cardapio`) com leitura visual de alergênicos (`#55`) e o Monta-Prato na aba **RU**.
+- **Entrada enviada via `POST /api/chat` (FcteMapping → RUmo):** `"Quanto custa o RU?"`
+- **Resposta real obtida em produção (`1.436 ms`, `backend: "openai"`, `aprovado: true`, `degradado: false`):**
   ```text
-  [A preencher: resposta exibida na interface + fontes citadas F04/F56 + confirmação de que o grupo não saiu do navegador]
+  O custo das refeições no RU varia conforme o grupo de acesso:
+
+  - Grupo I: todas as refeições são gratuitas. [1]
+  - Grupo II: café-da-manhã R$ 2,00; almoço e jantar R$ 4,50. [2]
+  - Grupo III: café-da-manhã R$ 7,05; almoço e jantar R$ 15,20. [3]
+  - Grupo IV: café-da-manhã R$ 1,50; almoço e jantar R$ 2,50. [4]
+
+  Fonte [1–4]: F04 — Valores das refeições e grupos de acesso (UnB · Diretoria do RU, p. 1)
   ```
-- **Evidência visual:** `[A preencher: captura de tela do cardápio com destaque de trilha e selos de alergênicos]`
+- **Cardápio e preços determinísticos:** `GET /cardapio` (`200`, `248 ms`) e `GET /precos` (`200`, `265 ms`) alimentam a bandeja *Monta-Prato* no FcteMapping com selos de alergênicos e cálculo local do valor do grupo sem enviar dados pessoais à API.
 
-### Etapa 3 — Upload efêmero SIGAA, Minha Semana (`#59` + `#60`) e Fluxograma progressivo
+### Etapa 3 — Privacidade LGPD (`#60`), Minha Semana (`#59`) e Fluxograma + Oferta 2026.2 (`#56` / `#134`)
 
-- **Objetivo:** evidenciar o aviso LGPD **antes** do seletor de arquivo (`GET /privacidade/documento`), a extração em memória de Comprovante de Matrícula (`4` campos) e/ou Histórico Escolar (apenas códigos `aprovadas`/`cursando`, descartando notas/IRA/PII), a visualização semanal com **dia sem aula explícito** e alertas *AI-first* (feriado `#57`, janela livre × RU Gama `F03`, intervalo curto, gancho de mapa Grupo 09), além da degradação progressiva da aba **Fluxograma (`/fluxo`)** com ou sem Histórico.
-- **Entrada do usuário:** `[A preencher: testar a aba Minha Semana (Seg–Sáb) e tocar em uma disciplina na aba Fluxograma para inspecionar pré-requisitos OU e turmas 2026.2]`
-- **Saída verificada:**
+- **Objetivo:** comprovar transparência LGPD pré-upload (`GET /privacidade/documento`), leitura efêmera de Comprovante de Matrícula, alertas semanais (janelas do RU e feriados `#57`) e navegação pelo Fluxograma com oferta real `2026.2`.
+- **Saídas verificadas em produção:**
+  - `GET /privacidade/documento` → `HTTP 200` (`337 ms`) com cabeçalho `Cache-Control: no-store`.
+  - `GET /grafo` → `HTTP 200` (`540 ms`) expondo os 5 cursos / 8 currículos da FCTE (`POST /grafo/progresso` recalcula cursadas, liberadas `OU` e *O que destrava*).
+  - `GET /turmas?limite=3` → `HTTP 200` (`277 ms`) retornando turmas reais de `fcte_2026-2.json` com horários e salas ligadas ao mapa 3D do FcteMapping.
+  - `GET /calendario` → `HTTP 200` (`362 ms`) alimentando os alertas de feriado na aba **Grade** (`POST /minha-semana`), incluindo estado explícito de dia sem aula.
+
+### Etapa 4 — Consulta composta multiagente (Decomposição `d1-omni` + RAG + Ferramenta + Validador)
+
+- **Objetivo:** demonstrar uma pergunta composta passando pelo `FcteMapping` (`backend/assistente.py` → `backend/consultas_rag.py`) até o `Orquestrador` em produção: classificação/decomposição real pelo `LiquidAI/d1-omni-600M`, execução paralela de subconsultas, validação factual ativa (`Agente Validador`) e resposta unificada com citações `[1]` e `[2]`.
+- **Entrada enviada via `POST /api/chat` (FcteMapping → RUmo):** `"Qual o preço do almoço no RU para estudante do grupo I e o que tem no almoço de hoje?"`
+- **Resposta e trace reais obtidos em produção (`1.862 ms`, `backend: "openai"`, `degradado: false`):**
   ```text
-  [A preencher: lista de turmas extraídas, alerta de janela RU / feriado, estado de dia sem aula e filtros progressivos do Fluxograma]
+  [Agente RU] Qual é o preço do almoço no RU para estudante do grupo I?
+  Almoço gratuito. [1]
+
+  [Agente RU] O que tem no almoço de hoje no RU?
+  Almoço de hoje (segunda-feira, 07/12/2026) no RU Gama:
+  - Salada: Alface roxa; Caponata de berinjela [Alergênicos: cogumelo] [2]
+  - Prato principal: Carne ao molho de vinho (padrão) [soja]; Risoto com espinafre,
+    ricota e castanha (ovolacto) [oleaginosa, leite]; Soja refogada com legumes (vegano) [soja] [2]
+  - Guarnição: Abóbora assada | Arroz branco/integral | Feijão carioca | Laranja | Guaraná [2]
+
+  Fontes:
+  [1] F04 — Valores das refeições e grupos de acesso (UnB · Diretoria do RU)
+  [2] F99 — Cardápio semanal do RU Gama — Almoço · segunda-feira 07/12/2026 (PDF oficial)
+
+  Trace:
+  - subperguntas: 2 (decompostas pelo LiquidAI/d1-omni-600M)
+  - execucoes: [Agente RU (RAG, 0.70s), Agente RU (cardapio_do_dia, 0.77s)]
+  - validacao: [{agente: "ru", aprovado: true}, {agente: "ru", aprovado: true}]
   ```
-- **Evidência visual:** `[A preencher: capturas de tela do aviso pré-upload, grade Minha Semana e Fluxograma mobile]`
+- **Consulta curricular (`Agente Fluxo`):** `POST /perguntar` sobre `FGA0314` respondeu `HTTP 200` (`701 ms` na VM) usando `grafo_fluxo` com validação aprovada.
 
-### Etapa 4 — Consulta composta multiagente (RU + Fluxo curricular) com validação factual
+### Etapa 5 — Tratamento de erro, segurança OWASP e recusa segura (`RN-03` e `#60`)
 
-- **Objetivo:** demonstrar a pergunta composta em linguagem natural percorrendo `Orquestrador` → decomposição → execução paralela (`Agente RU` + `Agente Fluxo` + `grafo_fluxo`) → `Agente Validador` (`valores_sem_fonte == []`) → `Sintetizador` (numeração única `[n]`).
-- **Entrada do usuário:** `"Quais pratos do almoço de quarta-feira têm leite ou lactose e quais são os pré-requisitos de Testes de Software?"` (ou pergunta equivalente na interface final).
-- **Resposta e trace observados:**
-  ```text
-  [A preencher: resposta exibida na interface com citações [1]/[2] clicáveis e resumo do trace de execução]
-  ```
-- **Evidência visual:** `[A preencher: captura de tela da resposta composta + fontes + trace/latência]`
-
-### Etapa 5 — Tratamento de erro e recusa segura (`RN-03` e `#60`)
-
-- **Objetivo:** comprovar estabilidade e honestidade diante de entradas inválidas ou fora da base.
-- **Cenários demonstrados:**
-  1. Pergunta fora da base (ex.: *"Qual é a senha do Wi-Fi da biblioteca?"*) → recusa segura `RN-03` sem alucinação.
-  2. Envio de PDF de Histórico Escolar ou arquivo não-PDF → recusa amigável explicando o motivo, sem gravar arquivo em disco.
-  3. `[A preencher: simulação de indisponibilidade/fallback ou erro de rede tratado na interface]`
-- **Evidência visual:** `[A preencher: captura de tela dos estados de recusa e erro na interface]`
+- **Objetivo:** comprovar estabilidade, controle de acesso e honestidade diante de entradas inválidas ou fora da base.
+- **Cenários verificados em produção (`scripts/smoke_test_producao.py` + `pytest`):**
+  1. **Acesso sem token:** `GET /grafo` e `POST /cardapio/atualizar` sem `Authorization: Bearer` → **`HTTP 401`** (`Token ausente ou inválido.`).
+  2. **Entrada inválida:** `POST /perguntar` apenas com espaços → **`HTTP 422`**; `GET /grafo?curso=medicina` → **`HTTP 404`**.
+  3. **PDF corrompido (`#60`):** `POST /privacidade/extrair` com payload inválido → **`HTTP 200`** com `recusado: true, motivo: "pdf_invalido"` (sem `500`, sem gravação em disco).
+  4. **Pergunta fora da base (`RN-03`) e PII em texto livre:** recusa segura sem alucinação e bloqueio de envio a LLM externo cobertos pelos `415` testes automatizados (`test_regras_negocio.py` e `test_api.py`).
 
 ---
 
@@ -68,14 +92,14 @@ Esta página reúne o roteiro da **jornada completa do usuário** — desde a en
 
 A **Tabela 1** amarra cada entrega anterior do Challenge 2 ao componente correspondente em execução na aplicação ponta a ponta da Entrega 6.
 
-| Entrega anterior | Capacidade construída | Como aparece integrada na aplicação End-to-End | Evidência na Entrega 6 |
+| Entrega anterior | Capacidade construída | Como aparece integrada na aplicação End-to-End | Evidência verificada na Entrega 6 |
 |---|---|---|---|
-| **[Entrega 1](../entrega-1/index.md)** | Requisitos (`RF01`–`RF08`), regras de negócio (`RN-01`–`RN-05`) e governança | Recusa fora da base (`RN-03`), citações obrigatórias (`RN-02`), zero coleta de PII (`RN-05`) e divisão com Grupo 09 | `[A preencher: captura Etapa 5 + testes test_rn.py]` |
-| **[Entrega 2](../entrega-2/index.md)** | Base curada (`57` fontes), chunking (`2.001` chunks), `ChromaDB` (`bge-m3`), `BM25`, coleta SIGAA (`#56`) | Alimenta a busca híbrida/BM25, `oferta_turmas` e hidratação de horários/salas na Minha Semana | `[A preencher: captura GET /saude + consulta RAG/SIGAA]` |
-| **[Entrega 3](../entrega-3/index.md)** | Verificador factual (`valores_sem_fonte`), redução de alucinação e reescrita multi-hop | `Agente Validador` audita todas as respostas antes de exibir na interface; decomposição separa perguntas compostas | `[A preencher: captura Etapa 4 com valores_sem_fonte = []]` |
-| **[Entrega 4](../entrega-4/index.md)** | `Orquestrador`, `Agente RU`, `Agente Fluxo`, `Sintetizador`, grafo curricular e cardápio estruturado (`F56`) | Roteia perguntas em paralelo, gera respostas determinísticas para cardápio/grafo e expõe a API v1.0 | `[A preencher: captura Etapa 2 e Etapa 4 com trace paralelo]` |
-| **[Entrega 5](../entrega-5/index.md)** | Multimodalidade (alergênicos visuais `#55`), privacidade LGPD (`#60`), perfil local (`#66`) e Minha Semana (`#59`) | Aviso pré-upload, extração efêmera de comprovante, personalização no navegador e alertas proativos (RU + calendário `#57`) | `[A preencher: captura Etapas 1, 2 e 3]` |
-| **Entrega 6 (esta etapa)** | Interface unificada (fluxo de navegação), logs de monitoramento, tratamento de erros e deploy | Amarração de ponta a ponta em uma aplicação navegável, estável e verificável | `[A preencher: link do deploy + vídeo + logs reais]` |
+| **[Entrega 1](../entrega-1/index.md)** | Requisitos (`RF01`–`RF08`), regras de negócio (`RN-01`–`RN-05`) e governança | Recusa fora da base (`RN-03`), citações obrigatórias (`RN-02`), zero coleta de PII (`RN-05`) e fronteira com Grupo 09 | Etapa 5 + logs JSON sem PII + `test_regras_negocio.py` (`415` testes passando) |
+| **[Entrega 2](../entrega-2/index.md)** | Base curada (`57` fontes), chunking (`2.001` chunks), `ChromaDB` (`bge-m3`), `BM25`, coleta SIGAA (`#56`) | Alimenta a busca híbrida (`RRF`), `oferta_turmas` (`/turmas`) e hidratação de horários/salas na Minha Semana | `GET /saude` (`chunks: 2001`, `busca: "hibrido"`) + `GET /turmas?limite=3` (`200`) |
+| **[Entrega 3](../entrega-3/index.md)** | Verificador factual (`valores_sem_fonte`), redução de alucinação e decomposição `d1-omni` | `Agente Validador` audita todas as respostas antes de exibir no FcteMapping; `d1-omni-600M` decompõe perguntas compostas | Etapa 4 (`subperguntas: 2`, `aprovado: true`, `degradado: false`) |
+| **[Entrega 4](../entrega-4/index.md)** | `Orquestrador`, `Agente RU`, `Agente Fluxo`, `Sintetizador`, grafo curricular e cardápio estruturado (`F56`) | Roteia perguntas em paralelo, aciona `cardapio_do_dia`/`grafo_fluxo` e expõe a API v1.0 | Etapas 2 e 4 (`F04` + `F99`, `1,4–1,9 s`, `GET /grafo` `200`) |
+| **[Entrega 5](../entrega-5/index.md)** | Multimodalidade (alergênicos visuais `#55`), privacidade LGPD (`#60`), perfil local (`#66`) e Minha Semana (`#59`) | Aviso pré-upload (`Cache-Control: no-store`), extração efêmera de comprovante, Monta-Prato local e alertas proativos (`/proativo` + `/calendario`) | Etapas 1, 2 e 3 (`GET /privacidade/documento`, `POST /proativo`, `GET /cardapio` com alergênicos) |
+| **Entrega 6 (esta etapa)** | Integração no portal **FcteMapping**, logs JSON sem PII, hardening OWASP + Bearer global e deploy contínuo em VM Azure | Aplicação navegável de ponta a ponta com HTTPS (Caddy), Watchtower, Groq e `22/22` smoke tests em produção | [Execução e implantação](execucao-e-implantacao.md) + [Monitoramento e erros](monitoramento-e-erros.md) + [Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6) |
 
 <p class="legenda">Tabela 1. Rastreabilidade da integração entre as Entregas 1 a 6 na aplicação funcional end-to-end.</p>
 
@@ -86,3 +110,4 @@ A **Tabela 1** amarra cada entrega anterior do Challenge 2 ao componente corresp
     | Data | Versão | Descrição | Autor |
     | :---: | :---: | --- | --- |
     | 02/12/2026 | 1.0 | Criação do template de demonstração end-to-end, roteiro de jornada do usuário e matriz de evidências entre entregas | Grupo 04 |
+    | 07/12/2026 | 1.1 | Preenchimento das evidências reais ponta a ponta (FcteMapping + VM Azure `vm-rumo-api` + Groq + `d1-omni`) e matriz E1–E6 (#135) | Grupo 04 |

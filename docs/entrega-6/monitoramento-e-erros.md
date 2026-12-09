@@ -33,29 +33,37 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
 
 ---
 
-## 2. Evidências de monitoramento em produção (Template — a preencher pós-deploy)
+## 2. Evidências de monitoramento em produção
 
-!!! warning "Seção em desenvolvimento — Template a preencher"
-    O middleware de logs JSON sem PII já está implementado (`PR #127`, emitindo 1 linha JSON por requisição em `stdout`). Anexar abaixo uma amostra real coletada no ambiente publicado (`az containerapp logs show` na Azure Container Apps) e preencher os indicadores medidos na jornada end-to-end.
+As amostras abaixo foram coletadas diretamente da VM em produção (`vm-rumo-api`, `https://rumo-api-fcte.chilecentral.cloudapp.azure.com`) em **07/12/2026** via `sudo docker logs rumo-api`, durante a execução de `scripts/smoke_test_producao.py` e das chamadas ponta a ponta originadas pelo **FcteMapping**.
 
-### 2.1. Amostra real de logs em execução
+### 2.1. Amostra real de logs em execução (`stdout` / `rumo-api`)
 
 ```json
-{"timestamp": "2026-12-04T12:15:00+00:00", "request_id": "req-teste-001", "method": "POST", "path": "/perguntar", "status_code": 200, "latencia_ms": 48, "backend_efetivo": "extrativo", "degradado": false, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:48:03+00:00", "request_id": "6c772beb4afd", "method": "POST", "path": "/perguntar", "status_code": 200, "latencia_ms": 701, "backend_efetivo": "openai", "degradado": false, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:48:03+00:00", "request_id": "2026aa9268c4", "method": "POST", "path": "/perguntar", "status_code": 422, "latencia_ms": 0, "backend_efetivo": null, "degradado": null, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:48:03+00:00", "request_id": "4720994e9322", "method": "GET", "path": "/grafo", "status_code": 404, "latencia_ms": 0, "backend_efetivo": null, "degradado": null, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:48:04+00:00", "request_id": "9ec0f48cfa29", "method": "POST", "path": "/privacidade/extrair", "status_code": 200, "latencia_ms": 1, "backend_efetivo": null, "degradado": null, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:48:04+00:00", "request_id": "c94b99a55e10", "method": "POST", "path": "/cardapio/atualizar", "status_code": 401, "latencia_ms": 0, "backend_efetivo": null, "degradado": null, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:49:16+00:00", "request_id": "81b91fca1970", "method": "GET", "path": "/cardapio", "status_code": 200, "latencia_ms": 3, "backend_efetivo": null, "degradado": null, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:49:18+00:00", "request_id": "7de12c4234ab", "method": "POST", "path": "/perguntar", "status_code": 200, "latencia_ms": 1871, "backend_efetivo": "openai", "degradado": false, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:49:36+00:00", "request_id": "a44234a4a67b", "method": "POST", "path": "/perguntar", "status_code": 200, "latencia_ms": 1439, "backend_efetivo": "openai", "degradado": false, "erro_tipo": null}
+{"timestamp": "2026-12-07T18:49:40+00:00", "request_id": "45b2c4142b08", "method": "GET", "path": "/saude", "status_code": 200, "latencia_ms": 2, "backend_efetivo": null, "degradado": null, "erro_tipo": null}
 ```
 
-*(Substituir acima pela amostra capturada via `az containerapp logs show` após a publicação final na Azure.)*
+*(Observa-se que nenhum texto de `pergunta`, token `Authorization`, dado pessoal ou conteúdo de PDF aparece nos logs, em conformidade com `RN-05` e `#60`.)*
 
 ### 2.2. Métricas operacionais acompanhadas
 
-| Indicador | Fonte do dado | Valor de referência / meta | Evidência na entrega |
+| Indicador | Fonte do dado | Valor de referência / meta | Evidência medida em produção (07/12/2026) |
 |---|---|---|---|
-| Disponibilidade da API | `GET /saude` | `HTTP 200`, `status: "ok"` | `[A preencher]` |
-| Latência p50 / p95 em `/perguntar` | Campo `tempo_ms` + log estruturado | `[A preencher]` | `[A preencher]` |
-| Taxa de fallback / degradação | Flag `trace.degradado` e `log.warning` | `< 5%` em condições normais | `[A preencher]` |
-| Fidelidade factual (`valores_sem_fonte`) | `Agente Validador` | `0` valores sem fonte | `[A preencher]` |
+| **Disponibilidade da API** | `GET /saude` + Docker `HEALTHCHECK` | `HTTP 200`, `status: "ok"` | `HTTP 200` (`healthy`), `latencia_ms: 2–3 ms`, `chunks: 2001`, `busca: "hibrido"`, `d1-omni` carregado |
+| **Latência em `/perguntar` (warm)** | Campo `tempo_ms` + log estruturado | `< 5.000 ms` com Groq | `701 ms` (Fluxo determinístico), `1.439 ms` (RU simples), `1.871 ms` (composta RU com decomposição `d1-omni`) |
+| **Latência rotas determinísticas** | Log estruturado (`GET /cardapio`, `/grafo`, `/saude`) | `< 100 ms` interno | `2–3 ms` na VM (`248–540 ms` ponta a ponta via HTTPS `chilecentral`) |
+| **Taxa de fallback / degradação** | Flag `trace.degradado` e `log.warning` | `< 5%` em condições normais | `0%` (`degradado: false`, `backend_efetivo: "openai"` em todas as consultas validadas) |
+| **Fidelidade factual (`valores_sem_fonte`)** | `Agente Validador` | `0` valores sem fonte | `0` valores sem fonte (`aprovado: true` em todas as execuções) |
 
-<p class="legenda">Tabela 1. Template de métricas operacionais de monitoramento da Entrega 6.</p>
+<p class="legenda">Tabela 1. Métricas operacionais de monitoramento medidas em produção na Entrega 6.</p>
 
 ---
 
@@ -65,9 +73,11 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
 
 | Cenário de falha | Camada | Comportamento atual implementado | Resposta entregue ao cliente |
 |---|---|---|---|
-| **Token ausente ou inválido** (quando `RUMO_API_TOKEN` está ativo) | `api.exigir_token()` | Comparação em tempo constante (`secrets.compare_digest`) | `HTTP 401` (`Token ausente ou inválido.`) |
-| **Payload malformado ou fora de limite** | FastAPI / Pydantic v2 | Validação estrita de tipos e comprimentos (`Pergunta`, `EntradaMinhaSemana`) | `HTTP 422` com detalhamento de campo |
-| **Falha ou timeout do LLM (OpenRouter / Ollama / HF)** | `api._executar_com_fallback()` | Captura a exceção, registra `log.warning` e reexecuta com `backend="extrativo"` | `HTTP 200` com resposta ancorada em evidências e `backend: "extrativo"` |
+| **Token ausente ou inválido** (quando `RUMO_API_TOKEN` está ativo) | Middleware global de autenticação (`api.py`) | Exige `Authorization: Bearer <token>` em **todas** as rotas exceto `GET /`, `GET /saude` e `OPTIONS` (`secrets.compare_digest`) | `HTTP 401` (`Token ausente ou inválido.`) |
+| **Excesso de requisições (rate limit)** | Janela deslizante por IP (`api.py`) | Limita `POST /perguntar` (`RUMO_RATE_LIMIT_PERGUNTAR`) e `POST /privacidade/extrair` (`RUMO_RATE_LIMIT_PDF`) | `HTTP 429` com cabeçalho `Retry-After` |
+| **Payload JSON acima de `256 KB`** | Middleware de tamanho de corpo (`api.py`) | Bloqueia requisições JSON grandes inclusive com `Transfer-Encoding: chunked` | `HTTP 413` (`Payload excede o limite permitido.`) |
+| **Payload malformado, só espaços ou curso inexistente** | FastAPI / Pydantic v2 + validação de catálogo | Rejeita pergunta vazia/espaços (`422`) e curso desconhecido em `/grafo` (`404`) | `HTTP 422` ou `HTTP 404` com mensagem clara |
+| **Falha ou timeout do LLM (Groq / OpenRouter / Ollama / HF)** | `api._executar_com_fallback()` | Captura a exceção, registra `log.warning` e reexecuta com `backend="extrativo"` | `HTTP 200` com resposta ancorada em evidências e `backend: "extrativo"` |
 | **Falha de um agente em pergunta composta** | `Orquestrador` (`ThreadPoolExecutor`) | Isola a exceção por *worker* e preserva a parte válida do outro agente | `HTTP 200`, `degradado: true` e aviso explícito na parte afetada |
 | **Resposta reprovada pelo `Agente Validador`** | `Sintetizador.processar_devolucao()` | Executa no máximo `1` retentativa com feedback; se persistir, aplica recusa | Recusa segura `RN-03` (*"Não encontrei essa informação nas fontes da base."*) |
 | **Tentativa de enviar perfil a LLM externo** | `ferramentas.redigir_com_ferramenta()` e `Sintetizador.processar_devolucao()` | Bloqueia `openai`/`openrouter` para `minha_agenda` e trechos `PERFIL` | Resposta determinística (ou recusa segura em devolução), `enviado_llm_externo: false` |
@@ -78,20 +88,20 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
 
 <p class="legenda">Tabela 2. Mecanismos de tratamento de erros implementados no back-end do RUmo.</p>
 
-### 3.2. Tratamento visual de erros na interface (Template — a preencher)
+### 3.2. Tratamento visual de erros na interface (FcteMapping)
 
-!!! warning "Seção em desenvolvimento — Template a preencher"
-    Após implementar o fluxo de navegação da interface web, preencher abaixo como cada falha da **Tabela 2** é comunicada visualmente ao estudante.
+Na integração com o portal **FcteMapping** (`frontend/src/shared/rumo.ts`, `backend/rumo.py` e telas `Milton`, `RU`, `Grade` e `Fluxo`), cada falha da **Tabela 2** é tratada sem expor stack traces nem quebrar a navegação:
 
 | Estado na interface | Gatilho | Comportamento visual e ação de recuperação |
 |---|---|---|
-| **Carregando resposta / upload** | Requisição em andamento | `[A preencher: skeleton/spinner e bloqueio de duplo clique]` |
-| **API indisponível / timeout** | Erro de rede ou `5xx` | `[A preencher: banner amigável com botão "Tentar novamente"]` |
-| **Recusa honesta (`RN-03`)** | `encontrou_base: false` | `[A preencher: destaque neutro diferenciando "sem base oficial" de erro técnico]` |
-| **PDF recusado (`#60`)** | `recusado: true` em `/privacidade/extrair` | `[A preencher: orientação clara para enviar Comprovante de Matrícula do SIGAA]` |
-| **Dia sem aula (`#59`)** | `dia_sem_aula: true` em `/minha-semana` | `[A preencher: estado explícito "Sem aulas cadastradas neste dia" ou motivo de feriado]` |
+| **Carregando resposta / upload** | Requisição em andamento (timeout de `20 s`) | Indicador de carregamento com bloqueio de envio duplicado até o retorno |
+| **API indisponível / timeout / `5xx`** | Erro de rede ou `503` devolvido pela ponte `backend/rumo.py` | Mensagem amigável de serviço temporariamente indisponível (`ErroRumo`), mantendo abas e dados locais intactos |
+| **Limite de requisições (`429`)** | Rate limit atingido na ponte ou na API | Aviso amigável orientando aguardar alguns segundos antes de tentar novamente |
+| **Recusa honesta (`RN-03`)** | `encontrou_base: false` | Diferenciação visual entre *"informação ausente nas fontes oficiais"* e erro técnico no chat do Milton |
+| **PDF recusado (`#60`)** | `recusado: true` ou documento inválido | Orientação direta para enviar o Comprovante de Matrícula do SIGAA, sem gravar arquivo |
+| **Dia sem aula (`#59`)** | `dia_sem_aula: true` em `/minha-semana` | Estado explícito *"Sem aulas cadastradas neste dia"* ou exibição do motivo de feriado oficial |
 
-<p class="legenda">Tabela 3. Template de estados de erro e recuperação na interface do usuário.</p>
+<p class="legenda">Tabela 3. Estados de erro e recuperação implementados na interface FcteMapping.</p>
 
 ---
 
@@ -103,3 +113,4 @@ O back-end utiliza o módulo padrão `logging` (`rumo.api` e `rumo_rag.coleta.ca
     | 02/12/2026 | 1.1 | Alinhamento do retorno de `ImportError` em `/privacidade/extrair` (`HTTP 503` / `leitor_pdf_indisponivel`) com `api.py` e link para `api-backend.md` | Grupo 04 |
     | 04/12/2026 | 1.2 | Documentação do middleware de logs estruturados JSON sem PII (`X-Request-Id`) implementado no PR #127 | Grupo 04 |
     | 04/12/2026 | 1.3 | Atualização da coleta de amostras de logs em produção (`stdout` / `az containerapp logs show` na Azure Container Apps) | Grupo 04 |
+    | 07/12/2026 | 1.4 | Inclusão de amostras reais de logs JSON da VM Azure (`sudo docker logs rumo-api`), métricas medidas, hardening OWASP/Bearer global e estados de erro no FcteMapping (#135) | Grupo 04 |
