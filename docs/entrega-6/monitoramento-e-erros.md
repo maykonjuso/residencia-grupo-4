@@ -103,6 +103,25 @@ Na integração com o portal **FcteMapping** (`frontend/src/shared/rumo.ts`, `ba
 
 <p class="legenda">Tabela 3. Estados de erro e recuperação implementados na interface FcteMapping.</p>
 
+## 4. Observabilidade no MLflow (Databricks) e portão de recuperação
+
+### 4.1. Traces por pergunta (`rag/rumo_rag/telemetria.py`)
+
+Com `MLFLOW_TRACKING_URI` definido no `.env` do container, cada `POST /perguntar` vira um trace no experimento `/Shared/rumo-rag` do Databricks compartilhado com o Grupo 09. O trace registra a busca, cada agente (inclusive os que rodam em paralelo), cada ferramenta e cada chamada ao LLM, com tempo e tokens. Sem a variável, nada é enviado (RNF02). O texto da pergunta só entra no trace com `RUMO_TRACE_CONTEUDO=1`, e o perfil do estudante nunca entra (RNF06).
+
+### 4.2. Resumo semanal e avaliação online
+
+Toda segunda-feira, um job no CI do Grupo 09 (FCTE-Campus, workflow *Avaliação online do RAG*) lê os traces da semana e registra no experimento `/Shared/rumo-ci`:
+
+- latência p50, p95 e p99, tokens e custo estimado (US$ 0,075 e US$ 0,30 por milhão de tokens do `gpt-oss-20b` na Groq);
+- uma avaliação online com as 32 perguntas-ouro na API publicada: disponibilidade, fonte citada, documento esperado entre as fontes e taxa de degradação para o modo extrativo.
+
+As perguntas da avaliação vão marcadas com o cabeçalho `X-RUmo-Origem: avaliacao`, para não se misturarem ao uso real.
+
+### 4.3. Portão de recuperação no CI
+
+O workflow *Testes automatizados* roda `python -m rumo_rag avaliar --modo bm25` e `rag/avaliacao/scripts/portao_recuperacao.py`, que reprova o PR se hit@1, hit@5 ou MRR caírem abaixo dos mínimos de `rag/avaliacao/limiares_ci.json`. A linha de base, medida em 10/12/2026, é hit@1 0,906, hit@5 1,000 e MRR 0,936. Uma mudança intencional de chunking, catálogo ou BM25 atualiza os mínimos e as tabelas de `docs/entrega-2/avaliacao.md` no mesmo PR.
+
 ---
 
 ??? abstract "Histórico de revisão"
@@ -114,3 +133,4 @@ Na integração com o portal **FcteMapping** (`frontend/src/shared/rumo.ts`, `ba
     | 04/12/2026 | 1.2 | Documentação do middleware de logs estruturados JSON sem PII (`X-Request-Id`) implementado no PR #127 | Grupo 04 |
     | 04/12/2026 | 1.3 | Atualização da coleta de amostras de logs em produção (`stdout` / `az containerapp logs show` na Azure Container Apps) | Grupo 04 |
     | 07/12/2026 | 1.4 | Inclusão de amostras reais de logs JSON da VM Azure (`sudo docker logs rumo-api`), métricas medidas, hardening OWASP/Bearer global e estados de erro no FcteMapping (#135) | Grupo 04 |
+    | 10/12/2026 | 1.5 | Observabilidade no MLflow/Databricks (traces por pergunta, resumo semanal e avaliação online em `/Shared/rumo-ci`) e portão de recuperação BM25 no CI | Grupo 04 |

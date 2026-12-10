@@ -35,6 +35,15 @@ jobs:
           RUMO_CARDAPIO_AUTO_FETCH: "0"
         run: pytest -q
 
+      - name: Portão de recuperação (BM25 nas perguntas-ouro, sem modelos nem rede)
+        working-directory: rag
+        env:
+          RUMO_CARDAPIO_AUTO_FETCH: "0"
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -m rumo_rag avaliar --modo bm25
+          python avaliacao/scripts/portao_recuperacao.py
+
       - name: Configurar Node.js para testes da camada web
         uses: actions/setup-node@v4
         with:
