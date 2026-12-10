@@ -1,0 +1,7 @@
+{
+  "descricao": "Portão de recuperação do CI (rag/avaliacao/scripts/portao_recuperacao.py): BM25 nas 32 perguntas-ouro, sem modelos nem rede. Mínimos = linha de base medida em 10/12/2026 menos a tolerância. Mudou chunking, catálogo ou BM25 de propósito? Rode `python -m rumo_rag avaliar --modo bm25`, atualize os mínimos aqui e as tabelas de docs/entrega-2/avaliacao.md no mesmo PR.",
+  "modo": "bm25",
+  "tolerancia": 0.03,
+  "linha_base": {"hit@1": 0.906, "hit@5": 1.0, "mrr": 0.936, "n": 32},
+  "minimos": {"hit@1": 0.876, "hit@5": 0.97, "mrr": 0.906}
+}
