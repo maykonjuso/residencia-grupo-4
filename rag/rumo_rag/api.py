@@ -39,7 +39,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from . import config, indice, minha_semana, privacidade, proativo, reescrita
+from . import config, indice, minha_semana, privacidade, proativo, reescrita, telemetria
 from .agentes import AgenteFluxo, AgenteRU, Orquestrador, ferramentas, grafo_tool
 from .coleta import cardapio
 from .coleta import precos as tabela_precos
@@ -495,8 +495,23 @@ def perguntar(
     trace: bool = False,
     authorization: str | None = Header(default=None),
 ):
+    # Telemetria opcional (rumo_rag/telemetria.py): um trace por pergunta no MLflow/Databricks,
+    # só com MLFLOW_TRACKING_URI. O texto da pergunta só entra com RUMO_TRACE_CONTEUDO=1.
+    # Token e limite antes do trace: requisição recusada não vira trace.
     exigir_token(authorization)
     _verificar_rate_limit(request, "/perguntar", _RATE_LIMIT_PERGUNTAR)
+    with telemetria.span("perguntar", "CHAIN", entradas={"pergunta": telemetria.texto(entrada.pergunta)}) as sp:
+        corpo = _perguntar(entrada, request, trace, authorization)
+        sp.saidas({"encontrou_base": corpo.get("encontrou_base"), "fontes": len(corpo.get("fontes") or []),
+                   "backend": corpo.get("backend"), "tempo_ms": corpo.get("tempo_ms")})
+        telemetria.marcar_trace(
+            tags={"backend": corpo.get("backend"), "encontrou_base": corpo.get("encontrou_base"),
+                  "origem": request.headers.get("x-rumo-origem") or ("integracao" if authorization else "web")},
+            pergunta=entrada.pergunta, resposta=corpo.get("resposta"))
+        return corpo
+
+
+def _perguntar(entrada: Pergunta, request: Request, trace: bool, authorization: str | None):
     inicio = time.monotonic()
     pergunta = com_data(entrada.pergunta.strip(), entrada.contexto)
     if entrada.contexto.curso and entrada.contexto.curso.lower() not in pergunta.lower():

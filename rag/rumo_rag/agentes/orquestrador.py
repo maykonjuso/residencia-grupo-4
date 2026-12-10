@@ -17,7 +17,7 @@ import re
 import time
 from typing import Any
 
-from .. import config, geracao, reescrita
+from .. import config, geracao, reescrita, telemetria
 from .agente_fluxo import AgenteFluxo
 from .agente_ru import AgenteRU, _TERMOS_FLUXO, _TERMOS_RU, _sem_anotacao_data
 from .base import Agente
@@ -450,7 +450,13 @@ class Orquestrador:
             contexto=ctx_msg,
         )
         t_inicio = time.monotonic()
+        with telemetria.span(f"agente.{ag_id}", "AGENT", atributos={"rag.agente": nome_ag, "rag.eixo": ag_id},
+                             entradas={"subpergunta": telemetria.texto(sub)}) as sp_agente:
+            resultado_agente = self._invocar_agente_corpo(idx, sub, ag_id, ag, nome_ag, msg, t_inicio, falha_configurada, k, backend)
+            sp_agente.saidas({"fontes": len(getattr(resultado_agente[2], "fontes", None) or [])})
+            return resultado_agente
 
+    def _invocar_agente_corpo(self, idx, sub, ag_id, ag, nome_ag, msg, t_inicio, falha_configurada, k, backend):
         try:
             if falha_configurada == ag_id:
                 raise RuntimeError(f"Falha simulada no agente '{ag_id}'")
@@ -784,7 +790,7 @@ class Orquestrador:
         with ThreadPoolExecutor(max_workers=max(1, len(tarefas))) as pool:
             futuros = [
                 pool.submit(
-                    self._invocar_agente,
+                    telemetria.no_contexto(self._invocar_agente),
                     idx,
                     sub,
                     ag_id,

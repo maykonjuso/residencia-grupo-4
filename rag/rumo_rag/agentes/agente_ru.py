@@ -65,7 +65,12 @@ def executar_ferramenta_estruturada(
 
     nome_ferr, args = chamada
     t0 = time.monotonic()
-    res = getattr(ferramentas, nome_ferr)(**args)
+    from .. import telemetria
+    # Argumentos podem ter dado do perfil (restrições, agenda): só os nomes vão para o trace.
+    with telemetria.span(f"ferramenta.{nome_ferr}", "TOOL", atributos={"rag.ferramenta": nome_ferr, "rag.eixo": agente.eixo},
+                         entradas={"argumentos": sorted(args)}) as sp_ferr:
+        res = getattr(ferramentas, nome_ferr)(**args)
+        sp_ferr.saidas({"recusado": bool(getattr(res, "recusado", False)), "alertas": len(getattr(res, "alertas", None) or [])})
     tempo_busca = round(time.monotonic() - t0, 3)
     if (
         res.ferramenta in ferramentas_fallback_rag

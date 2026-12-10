@@ -232,7 +232,14 @@ def buscar_com_subperguntas(pergunta: str, subperguntas: list[str], k: int = con
 def buscar(pergunta: str, k: int = config.TOP_K, modo: str = "hibrido", eixo: str | None = None,
            decompor_pergunta: bool = True, backend: str = "auto") -> list[dict]:
     """modo: denso | bm25 | hibrido (RRF). Perguntas compostas usam LiquidAI/d1-omni-600M + LLM (qwen2.5:7b)."""
-    if not decompor_pergunta:
-        return _buscar_simples(pergunta, k=k, modo=modo, eixo=eixo)
-    subperguntas = decompor(pergunta, backend=backend)
-    return buscar_com_subperguntas(pergunta, subperguntas, k=k, modo=modo, eixo=eixo)
+    from . import telemetria
+    with telemetria.span("busca", "RETRIEVER", atributos={"rag.busca.modo": modo, "rag.busca.k": k, "rag.eixo": eixo},
+                         entradas={"pergunta": telemetria.texto(pergunta)}) as sp:
+        if not decompor_pergunta:
+            trechos = _buscar_simples(pergunta, k=k, modo=modo, eixo=eixo)
+        else:
+            subperguntas = decompor(pergunta, backend=backend)
+            sp.atributos({"rag.busca.subperguntas": len(subperguntas)})
+            trechos = buscar_com_subperguntas(pergunta, subperguntas, k=k, modo=modo, eixo=eixo)
+        sp.saidas({"chunk_ids": [t.get("chunk_id") for t in trechos], "doc_ids": [t.get("doc_id") for t in trechos]})
+        return trechos

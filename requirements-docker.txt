@@ -27,3 +27,6 @@ pypdf>=5
 pdfplumber>=0.11
 pillow>=10.0
 certifi>=2024.0.0
+
+# Telemetria opcional (rag/rumo_rag/telemetria.py): traces no MLflow/Databricks só com MLFLOW_TRACKING_URI.
+mlflow-skinny==3.17.2
