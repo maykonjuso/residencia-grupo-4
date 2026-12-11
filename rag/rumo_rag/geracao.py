@@ -13,7 +13,7 @@ import re
 import urllib.request
 from functools import lru_cache
 
-from . import config
+from . import config, telemetria
 
 # RN-03: a frase de recusa é uma só no sistema inteiro. Mudar aqui muda o prompt e o código.
 RECUSA = "Não encontrei essa informação nas fontes da base."
@@ -99,15 +99,59 @@ def _gerar_ollama(msgs):
     return r["message"]["content"].strip()
 
 
+def _span_llm(nome: str):
+    """Span de uma chamada ao LLM compatível com OpenAI (Groq/OpenRouter): modelo, provedor, tokens, custo."""
+    return telemetria.span(nome, "LLM", atributos={
+        "gen_ai.system": telemetria.provedor(config.OPENAI_URL), "gen_ai.operation.name": "chat",
+        "gen_ai.request.model": config.OPENAI_MODEL, "gen_ai.request.temperature": 0})
+
+
 def _gerar_openai(msgs):
     import os
     chave = os.environ.get("RUMO_OPENAI_KEY") or os.environ["OPENROUTER_API_KEY"]
     url = f"{config.OPENAI_URL.rstrip('/')}/chat/completions"
-    r = _post(url,
-              {"model": config.OPENAI_MODEL, "messages": msgs, "temperature": 0},
-              {"Authorization": f"Bearer {chave}"},
-              timeout=config.OPENAI_TIMEOUT)
-    return r["choices"][0]["message"]["content"].strip()
+    with _span_llm("llm.gerar") as sp:
+        sp.entradas({"mensagens": len(msgs)} if not telemetria.conteudo_ativo() else {"messages": msgs})
+        r = _post(url,
+                  {"model": config.OPENAI_MODEL, "messages": msgs, "temperature": 0},
+                  {"Authorization": f"Bearer {chave}"},
+                  timeout=config.OPENAI_TIMEOUT)
+        sp.atributos(telemetria.uso_tokens(r.get("usage")))
+        conteudo = r["choices"][0]["message"]["content"].strip()
+        sp.saidas(telemetria.texto(conteudo))
+    return conteudo
+
+
+def gerar_openai_com_ferramentas(
+    msgs: list[dict],
+    tools: list[dict] | None = None,
+    tool_choice: str | dict = "auto",
+    timeout: float | None = None,
+) -> dict:
+    """Chama /chat/completions no protocolo Groq/OpenAI Local Tool Calling.
+
+    Retorna o objeto ``choices[0]["message"]`` (que pode conter ``tool_calls``
+    na etapa de seleção ou ``content`` na síntese pós-execução ``role: "tool"``).
+    """
+    import os
+    chave = os.environ.get("RUMO_OPENAI_KEY") or os.environ["OPENROUTER_API_KEY"]
+    url = f"{config.OPENAI_URL.rstrip('/')}/chat/completions"
+    corpo: dict = {
+        "model": config.OPENAI_MODEL,
+        "messages": msgs,
+        "temperature": 0,
+    }
+    if tools:
+        corpo["tools"] = tools
+        corpo["tool_choice"] = tool_choice
+    prazo = config.OPENAI_TIMEOUT if timeout is None else min(float(timeout), float(config.OPENAI_TIMEOUT))
+    with _span_llm("llm.ferramentas") as sp:
+        sp.entradas({"mensagens": len(msgs), "ferramentas": [t.get("function", {}).get("name") for t in tools or []]})
+        r = _post(url, corpo, {"Authorization": f"Bearer {chave}"}, timeout=prazo)
+        sp.atributos(telemetria.uso_tokens(r.get("usage")))
+        mensagem = r["choices"][0]["message"]
+        sp.saidas({"tool_calls": [(tc.get("function") or {}).get("name") for tc in mensagem.get("tool_calls") or []]})
+    return mensagem
 
 
 def _gerar_extrativo(pergunta, trechos):

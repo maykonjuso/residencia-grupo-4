@@ -1,6 +1,6 @@
 # Instruções para execução e implantação
 
-Este guia concentra os passos reproduzíveis para rodar a aplicação **RUmo** localmente (nos modos leve e completo), executar a suíte automatizada de testes e implantar o back-end na nuvem (**Render** e **Vercel**).
+Este guia concentra os passos reproduzíveis para rodar a aplicação **RUmo** localmente (nos modos leve e completo), executar a suíte automatizada de testes e implantar o back-end em produção na **VM Azure (`Standard_B2s_v2`, Azure for Students) com Caddy HTTPS e Watchtower**, integrado ao portal **FcteMapping**.
 
 ---
 
@@ -40,13 +40,13 @@ Com o servidor ativo:
 - **Documentação OpenAPI interativa:** `http://127.0.0.1:8002/docs`
 - **Interface web atual (protótipo de perfil + Minha Semana):** `http://127.0.0.1:8002/web/demo-perfil.html` *(atualizar URL caso a interface unificada da Entrega 6 adote outra rota)*
 
-Para ativar redação generativa via **OpenRouter** mantendo o ambiente leve (sem GPU local), defina as variáveis abaixo antes de iniciar o `uvicorn`:
+Para ativar redação generativa via **Groq** (provedor usado em produção, compatível com a API OpenAI) mantendo o ambiente leve sem GPU local, defina as variáveis abaixo antes de iniciar o `uvicorn`:
 
 ```bash
 export RUMO_LLM_BACKEND=openai
-export RUMO_OPENAI_URL=https://openrouter.ai/api/v1
-export RUMO_OPENAI_MODEL="nvidia/nemotron-3.5-lightning:free"
-export RUMO_OPENAI_KEY="<sua-chave-openrouter>"
+export RUMO_OPENAI_URL=https://api.groq.com/openai/v1
+export RUMO_OPENAI_MODEL="openai/gpt-oss-20b"
+export RUMO_OPENAI_KEY="<sua-chave-groq>"
 ```
 
 *(Mesmo com `RUMO_LLM_BACKEND=openai`, consultas com dados pessoais do perfil/comprovante permanecem bloqueadas contra envio a LLM externo conforme `#60`.)*
@@ -78,8 +78,13 @@ cd rag
 RUMO_CARDAPIO_AUTO_FETCH=0 pytest -q
 ```
 
-- Funciona **sem rede e sem GPU** (`376+` testes cobrindo `RN-01`–`RN-05`, agentes, validador, privacidade `#60`, Minha Semana `#59`, calendário `#57`, turmas `#56`, alergênicos `#55` e contrato da API).
-- Quando `node` está disponível no ambiente, `test_perfil_api.py` também executa `node --test web/rumo-perfil.test.mjs`.
+- Funciona **sem rede e sem GPU** (`415` testes Python consolidados — `2.958` subtestes — cobrindo `RN-01`–`RN-05`, agentes, validador, privacidade `#60`, Minha Semana `#59`, calendário `#57`, turmas `#56`, alergênicos `#55`, hardening OWASP e contrato da API).
+- No CI (`.github/workflows/testes.yml`), o job também executa Node 22 com `node --test rag/web/*.test.mjs`.
+- Para validar o ambiente de produção já publicado (separado da suíte offline), execute:
+
+```bash
+RUMO_API_TOKEN="<token-de-producao>" python scripts/smoke_test_producao.py
+```
 
 ### 4.2. Build estrito da GitPage
 
@@ -92,107 +97,65 @@ mkdocs build --strict
 
 ## 5. Implantação em nuvem (Deploy)
 
-A arquitetura recomendada de produção na Entrega 6 separa o **back-end completo em Azure Container Apps (Azure for Students · perfil Consumption `4 vCPU / 8 GiB RAM`, *scale to zero*, sem cartão de crédito)** — rodando a **busca híbrida completa (`ChromaDB` + `BAAI/bge-m3` + `BM25`)** e o classificador real **`LiquidAI/d1-omni-600M`** — do **front-end React + Vite hospedado na Vercel**. *(Nota: o Hugging Face Spaces passou a exigir assinatura paga PRO para novos Spaces Docker/Gradio a partir de julho de 2026; o Azure for Students mantém custo zero via e-mail acadêmico da UnB.)*
+A arquitetura de produção da Entrega 6 executa o **back-end completo em uma VM Azure (`vm-rumo-api`, `Standard_B2s_v2` · `2 vCPU / 8 GiB RAM`, Ubuntu 24.04 LTS, região `chilecentral`, Azure for Students sem cartão de crédito)** — rodando continuamente (sem *cold start*) a **busca híbrida completa (`ChromaDB` + `BAAI/bge-m3` + `BM25`)** e o classificador **`LiquidAI/d1-omni-600M`** — atrás de um proxy reverso **Caddy** com TLS automático (Let's Encrypt) em **`https://rumo-api-fcte.chilecentral.cloudapp.azure.com`**, integrado server-to-server ao portal **FcteMapping** ([Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6)).
 
-### 5.1. Azure Container Apps via Azure for Students (Back-end completo recomendado)
+*(Nota de decisões de infraestrutura: o Hugging Face Spaces passou a exigir plano PRO pago para Docker Spaces em julho de 2026; o Azure Container Apps apresentou erro `403 Forbidden` em pulls anônimos do GHCR na região disponível. A VM Azure resolveu ambos os bloqueios, eliminou cold starts e permitiu atualização automática via Watchtower.)*
 
-O repositório inclui [`Dockerfile`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/Dockerfile), [`.dockerignore`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.dockerignore), [`requirements-docker.txt`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/requirements-docker.txt) e o workflow [`.github/workflows/docker-api.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-api.yml), calibrados para o perfil **Consumption (`4 vCPU / 8 GiB RAM`)** da Azure Container Apps (limite de imagem de `8 GB`, *scale to zero*, cota gratuita mensal de `180k` vCPU-s / `360k` GiB-s / `2M` requisições + US$ 100 de crédito estudantil sem cartão):
+### 5.1. Imagem Docker em 2 camadas (GHCR) e atualização contínua (Watchtower)
 
-- **Porta, usuário e healthcheck:** respeita `$PORT` (padrão `8000`), executa como UID `1000` (não-root) com escrita liberada em `rag/dados/` (para sincronização do `cardapio_semanal.json`) e inclui `HEALTHCHECK` em `/saude`.
-- **Dependências CPU-only:** instala `torch` e `torchvision` do índice CPU da PyTorch + `libsndfile1` (necessário para `soundfile` do `LiquidAI/d1-omni-600M`), `chromadb`, `sentence-transformers`, `pdfplumber` e `pillow`.
-- **Cache de modelos e índice no build:** `ARG PREBAIXAR_MODELOS=1` pré-baixa `BAAI/bge-m3` e `LiquidAI/d1-omni-600M` antes de copiar `rag/` (aproveitando o cache de camadas do Docker e eliminando downloads de rede nos *cold starts* do *scale to zero*), e `ARG PREINDEXAR_CHROMA=1` gera `rag/dados/chroma_bge-m3` caso não esteja presente. `RUMO_PREAQUECER_D1=1` pré-carrega o classificador em segundo plano no `lifespan` sem atrasar a sonda de saúde.
-- **Publicação gratuita da imagem (`ghcr.io`):** ao fazer merge na `main` (ou disparar manualmente em *Actions → Publicar imagem Docker da API (GHCR)*), o GitHub Actions gera a imagem `linux/amd64` e publica em `ghcr.io/maykonjuso/residencia-grupo-4-api:latest` sem custo de *Azure Container Registry*.
-- **Provisionamento pela Azure CLI (ou Azure Cloud Shell no navegador):**
+Para reduzir o tempo de publicação no GitHub Actions de ~`60 min` para **`~2–3 min`** por PR, o empacotamento foi dividido em duas imagens no GHCR:
 
-```bash
-# 1. Login na conta Azure for Students (sem cartão de crédito)
-az login
-az extension add --name containerapp --upgrade
+1. **Imagem base pesada ([`Dockerfile.base`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/Dockerfile.base) + [`.github/workflows/docker-base.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-base.yml)):** publica `ghcr.io/maykonjuso/residencia-grupo-4-base:latest` contendo Python 3.12, `torch` CPU-only, `libsndfile1`, `chromadb`, `sentence-transformers` e os pesos pré-baixados de **`BAAI/bge-m3`** e **`LiquidAI/d1-omni-600M`**. Só precisa ser reconstruída quando `requirements-docker.txt` muda.
+2. **Imagem da aplicação ([`Dockerfile`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/Dockerfile) + [`.github/workflows/docker-api.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-api.yml)):** herda da imagem base, copia `rag/`, gera/valida o índice `ChromaDB`, define `TZ=BRT3`, roda como UID `1000` (não-root) com `--limit-concurrency 32 --timeout-keep-alive 15` e `HEALTHCHECK` em `/saude`, publicando `ghcr.io/maykonjuso/residencia-grupo-4-api:latest` automaticamente a cada merge na `main`.
 
-# 2. Grupo de recursos e ambiente Container Apps (perfil Consumption suporta até 4 vCPU / 8 GiB)
-# Obs.: assinaturas Azure for Students restringem regiões via política "Allowed resource deployment regions"
-# (consulte com `az policy assignment list`). Ex.: chilecentral ou northcentralus.
-REGIAO="chilecentral"
-az group create --name rg-rumo --location "$REGIAO"
-az containerapp env create --name env-rumo --resource-group rg-rumo --location "$REGIAO"
+Na VM `vm-rumo-api`, três containers operam em conjunto:
 
-# 3. Criar o container da API puxando a imagem pública do GHCR (scale to zero: min-replicas 0)
-az containerapp create \
-  --name rumo-api \
-  --resource-group rg-rumo \
-  --environment env-rumo \
-  --image ghcr.io/maykonjuso/residencia-grupo-4-api:latest \
-  --workload-profile-name Consumption \
-  --cpu 4 --memory 8Gi \
-  --min-replicas 0 --max-replicas 1 \
-  --ingress external --target-port 8000 \
-  --secrets rumo-openai-key="<SUA_CHAVE_OPENROUTER>" \
-  --env-vars \
-    RUMO_BUSCA=hibrido \
-    RUMO_USAR_D1=1 \
-    RUMO_PREAQUECER_D1=1 \
-    RUMO_CARDAPIO_AUTO_FETCH=1 \
-    RUMO_LLM_BACKEND=openai \
-    RUMO_OPENAI_URL=https://openrouter.ai/api/v1 \
-    RUMO_OPENAI_MODEL=nvidia/nemotron-3.5-lightning:free \
-    RUMO_OPENAI_TIMEOUT=25 \
-    RUMO_OPENAI_KEY=secretref:rumo-openai-key \
-    RUMO_CORS_ORIGINS=https://<seu-front>.vercel.app \
-    RUMO_DOCS_ATIVO=0
+| Container | Imagem | Papel em produção |
+|---|---|---|
+| **`rumo-api`** | `ghcr.io/maykonjuso/residencia-grupo-4-api:latest` | API FastAPI na porta interna `8000`, busca híbrida + `d1-omni`, LLM Groq (`openai/gpt-oss-20b`), `RUMO_API_TOKEN` global e `RUMO_RATE_LIMIT_PERGUNTAR=120` |
+| **`caddy`** | `caddy:2-alpine` | Proxy reverso nas portas `80`/`443` com certificado TLS automático (Let's Encrypt) para `rumo-api-fcte.chilecentral.cloudapp.azure.com` |
+| **`watchtower`** | `containrrr/watchtower` | Verifica o GHCR a cada `120 s` (`--cleanup --interval 120 rumo-api`) e recria `rumo-api` automaticamente preservando variáveis de ambiente quando há nova imagem na `main` |
 
-# 4. Consultar a URL HTTPS pública gerada e acompanhar os logs JSON em stdout
-az containerapp show --name rumo-api --resource-group rg-rumo --query properties.configuration.ingress.fqdn -o tsv
-az containerapp logs show --name rumo-api --resource-group rg-rumo --follow
-```
+<p class="legenda">Tabela 2. Stack de containers em produção na VM Azure (<code>vm-rumo-api</code>).</p>
 
-*(Opcional: adicione `--secrets rumo-api-token="<TOKEN>"` e `RUMO_API_TOKEN=secretref:rumo-api-token` para exigir autenticação Bearer em `POST /perguntar`. Caso prefira não usar GHCR, também é possível compilar com `az acr build` em um Azure Container Registry Basic usando o mesmo `Dockerfile`.)*
-
-- **Atualização contínua do contêiner após mudanças na `main`:**
-  - **CD automático via OIDC sem senha (recomendado):** o workflow [`.github/workflows/docker-api.yml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/.github/workflows/docker-api.yml) possui um job condicional `deploy-azure` que atualiza automaticamente a Azure Container App com a tag imutável `sha-<7chars>` quando os 3 secrets **`AZURE_CLIENT_ID`**, **`AZURE_TENANT_ID`** e **`AZURE_SUBSCRIPTION_ID`** estiverem cadastrados em *Settings → Secrets and variables → Actions* (com suporte opcional às *Variables* `AZURE_RESOURCE_GROUP`, padrão `rg-rumo`, e `AZURE_CONTAINER_APP`, padrão `rumo-api`, e fallback para `AZURE_CREDENTIALS`). Para criar a Managed Identity + credencial federada uma única vez no Azure Cloud Shell:
+Exemplo de inicialização dos containers na VM:
 
 ```bash
-REGIAO="chilecentral"
-SUB_ID=$(az account show --query id -o tsv)
-TENANT_ID=$(az account show --query tenantId -o tsv)
+# 1. Subir a API conectada à rede do Caddy
+docker run -d --name rumo-api --network rumo-net --restart unless-stopped \
+  -e RUMO_BUSCA=hibrido \
+  -e RUMO_USAR_D1=1 \
+  -e RUMO_PREAQUECER_D1=1 \
+  -e RUMO_CARDAPIO_AUTO_FETCH=1 \
+  -e RUMO_LLM_BACKEND=openai \
+  -e RUMO_OPENAI_URL=https://api.groq.com/openai/v1 \
+  -e RUMO_OPENAI_MODEL=openai/gpt-oss-20b \
+  -e RUMO_OPENAI_TIMEOUT=25 \
+  -e RUMO_OPENAI_KEY="<SUA_CHAVE_GROQ>" \
+  -e RUMO_API_TOKEN="<TOKEN_BEARER_PRODUCAO>" \
+  -e RUMO_RATE_LIMIT_PERGUNTAR=120 \
+  -e RUMO_CORS_ORIGINS="*" \
+  ghcr.io/maykonjuso/residencia-grupo-4-api:latest
 
-az identity create --name id-rumo-github-deploy --resource-group rg-rumo --location "$REGIAO"
-CLIENT_ID=$(az identity show --name id-rumo-github-deploy --resource-group rg-rumo --query clientId -o tsv)
-PRINCIPAL_ID=$(az identity show --name id-rumo-github-deploy --resource-group rg-rumo --query principalId -o tsv)
-
-az role assignment create \
-  --assignee-object-id "$PRINCIPAL_ID" \
-  --assignee-principal-type ServicePrincipal \
-  --role Contributor \
-  --scope "/subscriptions/$SUB_ID/resourceGroups/rg-rumo"
-
-az identity federated-credential create \
-  --name github-main \
-  --identity-name id-rumo-github-deploy \
-  --resource-group rg-rumo \
-  --issuer "https://token.actions.githubusercontent.com" \
-  --subject "repo:maykonjuso/residencia-grupo-4:ref:refs/heads/main" \
-  --audiences "api://AzureADTokenExchange"
-
-printf "AZURE_CLIENT_ID=%s\nAZURE_TENANT_ID=%s\nAZURE_SUBSCRIPTION_ID=%s\n" "$CLIENT_ID" "$TENANT_ID" "$SUB_ID"
+# 2. Acompanhar logs JSON estruturados (sem PII) em tempo real
+sudo docker logs -f rumo-api
 ```
 
-  - **Atualização manual (sem secret no GitHub):** após o workflow publicar a nova imagem no GHCR, basta criar uma nova revisão apontando para a tag do commit (ou forçar `:latest` com `--revision-suffix`):
+### 5.2. Integração com o front-end (FcteMapping)
 
-```bash
-az containerapp update \
-  --name rumo-api \
-  --resource-group rg-rumo \
-  --image ghcr.io/maykonjuso/residencia-grupo-4-api:sha-<7chars>
+O portal **FcteMapping** ([`Muniz2811/FcteMapping`](https://github.com/Muniz2811/FcteMapping)) conecta-se server-to-server à API do RUmo via `backend/rumo.py` e `backend/consultas_rag.py` usando duas variáveis de ambiente no servidor:
+
+```env
+RUMO_API_URL=https://rumo-api-fcte.chilecentral.cloudapp.azure.com
+RUMO_API_TOKEN=<token-compartilhado-entre-servidores>
 ```
 
-### 5.2. Vercel (Front-end React + Vite e fallback leve da API)
+Dessa forma, o token nunca chega ao navegador e todas as rotas protegidas do RUmo respondem `HTTP 401` a chamadas externas sem autenticação.
 
-- **Uso principal na Entrega 6:** hospedar a interface web *mobile-first* apontando `VITE_API_URL` para o domínio HTTPS da Azure Container App (`https://rumo-api.<regiao>.azurecontainerapps.io`).
-- **Fallback serverless leve da API (sem `d1-omni` nem `ChromaDB`):** o manifesto [`rag/vercel.json`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/rag/vercel.json) + `rag/requirements.txt` continua disponível para deploy leve somente `BM25` (`RUMO_BUSCA=bm25`, `RUMO_USAR_D1=0`, `RUMO_CARDAPIO_AUTO_FETCH=0`), respeitando o limite de 250 MB da Vercel.
+### 5.3. Alternativas leves (Render e Vercel)
 
-### 5.3. Render (alternativa leve contínua — 512 MB RAM)
-
-O manifesto [`render.yaml`](https://github.com/maykonjuso/residencia-grupo-4/blob/main/render.yaml) na raiz do repositório mantém o perfil leve (`512 MB` RAM, `RUMO_BUSCA=bm25`, `RUMO_USAR_D1=0`, `healthCheckPath: /saude`) com sincronização contínua do cardápio.
+- **Render (`render.yaml`):** perfil leve (`512 MB` RAM, `RUMO_BUSCA=bm25`, `RUMO_USAR_D1=0`, `healthCheckPath: /saude`) mantido como fallback contínuo.
+- **Vercel (`rag/vercel.json`):** fallback serverless somente `BM25` (`RUMO_BUSCA=bm25`, `RUMO_USAR_D1=0`, `RUMO_CARDAPIO_AUTO_FETCH=0`), dentro do limite de `250 MB`.
 
 ### 5.4. GitPage (GitHub Pages)
 
@@ -200,23 +163,24 @@ Publicada automaticamente pelo workflow [`.github/workflows/pages.yml`](https://
 
 ---
 
-## 6. Ambiente implantado e checklist pós-deploy (Template)
+## 6. Ambiente implantado e checklist pós-deploy
 
-!!! warning "Seção em desenvolvimento — Template a preencher"
-    Preencher esta tabela com as URLs ativas e os resultados do smoke test assim que a interface unificada e o deploy final da Entrega 6 estiverem publicados.
+Validação executada em **07/12/2026** com `scripts/smoke_test_producao.py` contra a VM em produção e testes ponta a ponta via **FcteMapping** (`http://localhost:8000/api/chat` → VM Azure):
 
-| Item de implantação | Valor / Evidência |
+| Item de implantação | Valor / Evidência verificada |
 |---|---|
-| **URL pública da aplicação (Interface)** | `[A preencher]` |
-| **URL pública da API (`/saude`)** | `[A preencher]` |
-| **Provedor utilizado** | `[A preencher: Azure Container Apps + Vercel + GitHub Pages]` |
-| **Data e commit do deploy validado** | `[A preencher]` |
-| **Smoke test `GET /saude`** | `[A preencher: HTTP 200, status ok, chunks = ...]` |
-| **Smoke test `POST /perguntar`** | `[A preencher: resposta com [n] e valores_sem_fonte = []]` |
-| **Smoke test `POST /minha-semana` + upload LGPD** | `[A preencher: 4 campos extraídos em memória, dia sem aula explícito]` |
+| **URL pública da API (`/saude`)** | `https://rumo-api-fcte.chilecentral.cloudapp.azure.com/saude` |
+| **Interface integrada (Front-end)** | Portal **FcteMapping** ([Muniz2811/FcteMapping#6](https://github.com/Muniz2811/FcteMapping/pull/6) mergeado), conectado via `RUMO_API_URL` + `RUMO_API_TOKEN` |
+| **Infraestrutura de produção** | Azure VM `vm-rumo-api` (`Standard_B2s_v2`, 2 vCPU / 8 GiB, `chilecentral`) + `caddy:2-alpine` (HTTPS) + `containrrr/watchtower` + GHCR (`sha256:0e9c51ef...`) + Groq (`openai/gpt-oss-20b`) + GitHub Pages |
+| **Data e estado do deploy validado** | `07/12/2026` · PRs `#142`, `#144`, `#146` e `#148` em produção |
+| **Smoke test `GET /saude`** | `HTTP 200` · `status: "ok"`, `busca: "hibrido"`, `classificador: LiquidAI/d1-omni-600M (carregado: true)`, `chunks: 2001`, `cardapio_semanal: true` |
+| **Autenticação Bearer global** | `GET /grafo` sem token → `HTTP 401`; `POST /cardapio/atualizar` sem token → `HTTP 401`; rotas autenticadas → `HTTP 200` |
+| **Smoke test `POST /perguntar`** | Composta RU (`backend=openai`, `degradado=false`, `aprovado=true`, `1,86 s` via FcteMapping) e Fluxo `FGA0314` (`HTTP 200`), citações `[1]`/`[2]` válidas |
+| **Smoke test OWASP & Privacidade** | Pergunta só espaços → `422`; `/grafo?curso=medicina` → `404`; PDF corrompido em `/privacidade/extrair` → `200` (`pdf_invalido`, sem `500`); `Cache-Control: no-store` e `X-Content-Type-Options: nosniff` ativos |
 | **Smoke test CORS e `/docs` (`rag/smoke_cors.sh`)** | `[A preencher: "Tudo certo." com a URL da API e a origem final do front]` |
+| **Resultado consolidado** | **`22/22` verificações aprovadas (`0` falhas)** em `scripts/smoke_test_producao.py` |
 
-<p class="legenda">Tabela 2. Template de verificação do ambiente implantado na Entrega 6.</p>
+<p class="legenda">Tabela 3. Verificação pós-deploy do ambiente implantado na Entrega 6.</p>
 
 ### 6.1. Smoke test de CORS e `/docs` (OWASP API8 · `#143`)
 
@@ -245,4 +209,5 @@ coberto em `rag/testes/test_cors_docs.py`, que roda no CI.
     | 04/12/2026 | 1.2 | Migração do deploy gratuito do back-end para Azure Container Apps (Azure for Students · 4 vCPU / 8 GiB, GHCR, sem cartão) após restrição PRO no HF Spaces Docker (PR #127) | Grupo 04 |
     | 04/12/2026 | 1.3 | Documentação da rotina de atualização contínua da Azure Container App (CD automático via `AZURE_CREDENTIALS` e `az containerapp update` manual) | Grupo 04 |
     | 04/12/2026 | 1.4 | Atualização do CD automático para OIDC sem senha (`id-rumo-github-deploy`) e região `chilecentral` compatível com política Azure for Students | Grupo 04 |
-    | 07/12/2026 | 1.5 | `RUMO_DOCS_ATIVO=0` no deploy e smoke test de CORS e `/docs` (`rag/smoke_cors.sh`, `#143`) | Kyara Esteves |
+    | 07/12/2026 | 1.5 | Atualização da arquitetura real de produção (VM Azure `Standard_B2s_v2` + Caddy HTTPS + Watchtower + GHCR em 2 camadas + Groq `openai/gpt-oss-20b` + FcteMapping) e evidências de 22/22 smoke tests (#135) | Grupo 04 |
+    | 07/12/2026 | 1.6 | `RUMO_DOCS_ATIVO=0` no deploy e smoke test de CORS e `/docs` (`rag/smoke_cors.sh`, `#143`) | Kyara Esteves |
