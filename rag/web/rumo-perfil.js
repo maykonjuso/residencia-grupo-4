@@ -340,7 +340,8 @@ export function urlSegura(valor) {
   // navegadores ignoram espaços e caracteres de controle no esquema ("java\tscript:")
   const limpo = String(valor).replace(/[\u0000-\u001F\u007F\s]+/g, "");
   if (!limpo) return null;
-  if (limpo.startsWith("//")) return null; // protocolo relativo leva para outro domínio
+  // protocolo relativo leva para outro domínio; o navegador lê "\" como "/" ("/\evil.com" = "//evil.com")
+  if (/^[/\\]{2}/.test(limpo)) return null;
   if (/^[/#?]/.test(limpo)) return limpo;
   const esquema = /^([a-z][a-z0-9+.-]*):/i.exec(limpo);
   if (esquema && /^https?$/i.test(esquema[1])) return limpo;

@@ -32,6 +32,10 @@ test("urlSegura recusa javascript:, data:, vbscript: e disfarces", () => {
     "vbscript:msgbox(1)",
     "file:///etc/passwd",
     "//evil.example/x",
+    "/\\evil.example/x",
+    "/\\/evil.example/x",
+    "\\\\evil.example/x",
+    "/\t/evil.example/x",
     "",
     null,
     undefined,
@@ -83,6 +87,21 @@ test("páginas da GitPage passam os links de fontes por urlSegura", () => {
     const js = readFileSync(new URL(`../../docs/javascripts/${arq}`, import.meta.url), "utf8");
     assert.match(js, /function urlSegura\(/, arq);
     assert.doesNotMatch(js, /\.href\s*=\s*f\.url|href="'\s*\+\s*esc\(f\.url\)/, arq);
+  }
+});
+
+test("urlSegura da GitPage barra o mesmo que a do perfil", () => {
+  const casos = ["https://ok.example/a", "/pagina", "#ancora", "javascript:alert(1)",
+    "java\tscript:alert(1)", "data:text/html,x", "//evil.example", "/\\evil.example",
+    "\\\\evil.example", "/\t/evil.example", ""];
+  for (const arq of ["esteira.js", "rumo.js"]) {
+    const js = readFileSync(new URL(`../../docs/javascripts/${arq}`, import.meta.url), "utf8");
+    const fonte = /function urlSegura\(v\) \{[\s\S]*?\n  \}/.exec(js);
+    assert.ok(fonte, arq);
+    const urlSeguraPagina = new Function(`${fonte[0]}; return urlSegura;`)();
+    for (const c of casos) {
+      assert.equal(urlSeguraPagina(c), perfil.urlSegura(c), `${arq}: ${JSON.stringify(c)}`);
+    }
   }
 });
 

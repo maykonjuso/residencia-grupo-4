@@ -29,7 +29,7 @@
   /* Só http(s) ou caminho do próprio site vira href; javascript:, data: etc. viram null (OWASP LLM05, #143). */
   function urlSegura(v) {
     var s = String(v == null ? "" : v).replace(/[\u0000-\u001F\u007F\s]+/g, "");
-    if (!s || s.indexOf("//") === 0) return null;
+    if (!s || /^[\/\\]{2}/.test(s)) return null; /* "/\x" o navegador lê como "//x" */
     if (/^[\/#?]/.test(s) || /^https?:/i.test(s)) return s;
     return null;
   }
