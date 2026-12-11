@@ -61,7 +61,8 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | `GET` | `/saude` | Não | Diagnóstico operacional (busca, backend, chunks, agentes e cardápio) |
 | `POST` | `/perguntar` | Opcional (`TOKEN`) | Consulta principal multiagente (contrato v1.0 com o Grupo 09) |
 | `GET` | `/grafo` | Não | Lista os 5 cursos (8 currículos SIGAA) ou retorna o grafo completo de um currículo |
-| `POST` | `/grafo/progresso` | Não | Cálculo stateless de progresso, matérias liberadas (`OU`) e `destrava_com_cursando` |
+| `POST` | `/grafo/progresso` | Não | Cálculo stateless de progresso, matérias liberadas (`OU`), `destrava_com_cursando` e `o_que_te_trava` |
+| `POST` | `/grafo/plano` | Não | Sugestão determinística do próximo semestre: liberadas de maior impacto, sem choque de horário |
 | `GET` | `/turmas` | Não | Consulta filtrável à oferta pública de turmas da FCTE (`fcte_2026-2.json`, `#56`) |
 | `POST` | `/proativo` | Não | Cartão único contextual determinístico do Milton (Issue `#65`, sem LLM) |
 | `GET` | `/cardapio` | Não | Consulta determinística ao cardápio estruturado (`F56` + histórico) |
@@ -70,7 +71,8 @@ Contrato técnico completo da API HTTP atual do **RUmo** ([`rag/rumo_rag/api.py`
 | `GET` | `/calendario` | Não | Consulta determinística ao calendário acadêmico e vigência (`#57`) |
 | `GET` | `/privacidade/documento` | Não | Contrato de privacidade e aviso pré-upload para documentos (`#60`) |
 | `POST` | `/privacidade/extrair` | Não | Extração efêmera em RAM de Comprovante de Matrícula SIGAA (`#60`) |
-| `POST` | `/minha-semana` | Não | Grade semanal (`seg`–`sáb`), dia sem aula e alertas AI-first (`#59`) |
+| `POST` | `/privacidade/plano-ensino` | Não | Datas de prova e entrega do plano de ensino em PDF, em RAM e por regras |
+| `POST` | `/minha-semana` | Não | Grade semanal (`seg`–`sáb`), dia sem aula, alertas AI-first (`#59`) e `regras_ru` (janelas x cardápio `F56` x alergênicos) |
 | `GET` | `/web/*` | Não | Arquivos estáticos do SDK e protótipo web (`rag/web/`, HTML habilitado) |
 
 <p class="legenda">Tabela 2. Rotas HTTP atualmente implementadas em <code>rag/rumo_rag/api.py</code>.</p>
@@ -95,6 +97,7 @@ Identificação básica do serviço e descoberta de rotas.
         "/perguntar",
         "/grafo",
         "/grafo/progresso",
+        "/grafo/plano",
         "/turmas",
         "/proativo",
         "/calendario",
@@ -103,6 +106,7 @@ Identificação básica do serviço e descoberta de rotas.
         "/cardapio/atualizar",
         "/privacidade/documento",
         "/privacidade/extrair",
+        "/privacidade/plano-ensino",
         "/minha-semana",
         "/web"
       ]
@@ -492,6 +496,12 @@ Fallback efêmero em memória RAM para extrair exclusivamente os 4 campos operac
 
 ---
 
+### `POST /privacidade/plano-ensino`
+
+Corpo: o PDF do plano de ensino (`application/pdf`, mesmo limite de tamanho de `/privacidade/extrair`). O texto é lido em memória e só saem `codigo_disciplina` e a lista `datas` (`{data, rotulo}`: Prova 1..4, Prova final, Prova substitutiva, Entrega de trabalho/projeto/relatório/lista, Seminário, Apresentação de projeto). Linhas com e-mail, CPF, matrícula ou rótulos sensíveis são descartadas antes da leitura. Extração por regras (`rumo_rag/plano_ensino.py`), sem LLM e sem gravação; o aluno confere antes de usar.
+
+---
+
 ### `POST /minha-semana`
 
 Monta a grade semanal de **segunda-feira a sábado** a partir do perfil sanitizado do estudante, hidratando turmas faltantes com a oferta pública do SIGAA (`F59`), cruzando com o calendário acadêmico (`#57`) e os horários do RU Campus Gama (`F03`), e gerando alertas proativos (`intervalos_apertados`, `janelas_ru`, `saida_recomendada`, `dia_sem_aula`) sem persistência nem envio a LLM externo (`#59`).
@@ -582,6 +592,14 @@ Cálculo determinístico e *stateless* (`persistido_em_servidor: false`, `enviad
     }
     ```
 
+A resposta também traz `o_que_te_trava`: as disciplinas que faltam ordenadas pelo **impacto em cadeia** (quantas disciplinas ainda não feitas dependem delas por pré-requisito confirmado), com `segura`, `liberada`, `falta_antes` e `prerequisito_incerto`. Regra pura sobre o grafo, sem LLM (`rumo_rag/plano_semestre.py`).
+
+---
+
+### `POST /grafo/plano`
+
+Mesma entrada de `/grafo/progresso`, mais `max_creditos` (`4..40`, padrão `24`) e `usar_oferta` (padrão `true`). Supõe aprovação no que está em `cursando`, escolhe entre as liberadas as de maior impacto até o limite de créditos e, com a oferta pública de turmas (`F59`), só aceita turma sem choque de horário. Disciplina sem turma na oferta coletada da FCTE (ex.: `MAT`) entra com `aviso` para conferir no SIGAA. Cada escolha traz `motivo`; `ficaram_de_fora` diz por que as outras não entraram. Stateless (`persistido_em_servidor: false`, `enviado_llm_externo: false`) e sem LLM: é sugestão, não matrícula.
+
 ---
 
 ### `GET /turmas`
@@ -642,3 +660,4 @@ As extensões planejadas na especificação da Entrega 6 foram implementadas no 
     | 04/12/2026 | 1.2 | Atualização da referência de pré-aquecimento (`Dockerfile` Azure Container Apps) e emissão dos logs JSON em `stdout` | Grupo 04 |
     | 07/12/2026 | 1.3 | Atualização da política de autenticação Bearer global (`RUMO_API_TOKEN`, PR #148) e referência de produção Groq/VM Azure (#135) | Grupo 04 |
     | 09/12/2026 | 1.4 | Documentação de `RUMO_TOOL_CALLING_LLM` e `RUMO_TOOL_CALLING_TIMEOUT` para o Local Tool Calling (PR #150) | Grupo 04 |
+    | 10/12/2026 | 1.5 | `o_que_te_trava` em `POST /grafo/progresso`, novos `POST /grafo/plano` e `POST /privacidade/plano-ensino`, e `regras_ru` em `POST /minha-semana` | Grupo 04 |

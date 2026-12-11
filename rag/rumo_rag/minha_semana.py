@@ -744,3 +744,51 @@ def montar_semana(
         "persistido_em_servidor": False,
         "enviado_llm_externo": False,
     }
+
+
+# ---------------------------------------------------------------- regras do RU na semana
+# Cruza as janelas de refeição da semana (acima) com o cardápio oficial publicado pela DRU (F56) e
+# com os alergênicos que o perfil pede para evitar. Só regra e fonte: nada vai a LLM (RNF02), nada
+# é guardado (RNF06), e sem cardápio da semana a regra se cala em vez de supor (RF04).
+
+def regras_ru_semana(
+    dias: list[dict[str, Any]],
+    cardapio_semana: dict[str, Any] | None,
+    alergenicos_evitar: list[str] | tuple[str, ...] = (),
+) -> list[dict[str, Any]]:
+    if not cardapio_semana:
+        return []
+    evitar = {_norm(a) for a in alergenicos_evitar if str(a).strip()}
+    por_dia = {(r.get("data"), r.get("refeicao")): r for r in cardapio_semana.get("refeicoes") or []}
+    fonte = cardapio_semana.get("fonte") or {}
+    regras: list[dict[str, Any]] = []
+    for dia in dias:
+        data = dia.get("data")
+        if not data:
+            continue
+        janelas = [i for i in dia.get("insights") or [] if i.get("tipo") == "janela_ru" and i.get("refeicao") in ("almoco", "jantar")]
+        for janela in janelas:
+            refeicao = por_dia.get((data, janela["refeicao"]))
+            if not refeicao:
+                continue
+            principais = [o for c in refeicao.get("compartimentos") or [] if c.get("slot") == "principal" for o in c.get("opcoes") or []]
+            seguros = [o["nome"] for o in principais if not ({_norm(a) for a in o.get("alergenicos") or []} & evitar)]
+            if not principais:
+                continue
+            if evitar and not seguros:
+                msg = (f"{dia['dia'].capitalize()}: na janela do {janela['refeicao_rotulo'].lower()} todos os pratos principais do RU "
+                       f"têm algo que você evita. Vale levar comida ou conferir no balcão.")
+                nivel = "alerta"
+            else:
+                msg = (f"{dia['dia'].capitalize()}: dá para {janela['refeicao_rotulo'].lower()} no RU "
+                       f"({janela['janela_inicio_br']} às {janela['janela_fim_br']}). Prato principal: {', '.join(seguros[:2])}.")
+                nivel = "info"
+            regras.append({"tipo": "ru_semana", "nivel": nivel, "dia": dia["dia"], "data": data,
+                           "refeicao": janela["refeicao"], "opcoes_seguras": seguros, "mensagem": msg,
+                           "fonte": {"doc_id": fonte.get("doc_id"), "url": fonte.get("url")}})
+        # Dia de aula sem janela de almoço: avisa uma vez (o RU não abre fora do horário oficial).
+        if dia.get("tem_aula") and not any(j["refeicao"] == "almoco" for j in janelas) and (data, "almoco") in por_dia:
+            regras.append({"tipo": "ru_semana", "nivel": "atencao", "dia": dia["dia"], "data": data, "refeicao": "almoco",
+                           "opcoes_seguras": [], "fonte": {"doc_id": "F03"},
+                           "mensagem": f"{dia['dia'].capitalize()}: suas aulas não deixam janela no horário do almoço do RU."})
+    return regras
