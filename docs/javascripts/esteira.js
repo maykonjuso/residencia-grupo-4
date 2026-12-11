@@ -24,6 +24,13 @@
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
+  /* Só http(s) ou caminho do próprio site vira href; javascript:, data: etc. viram null (OWASP LLM05, #143). */
+  function urlSegura(v) {
+    var s = String(v == null ? "" : v).replace(/[\u0000-\u001F\u007F\s]+/g, "");
+    if (!s || /^[\/\\]{2}/.test(s)) return null; /* "/\x" o navegador lê como "//x" */
+    if (/^[\/#?]/.test(s) || /^https?:/i.test(s)) return s;
+    return null;
+  }
   function num(v, casas) { return Number(v).toFixed(casas).replace(".", ","); }
   function milhar(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
   function hash(s) {
@@ -531,7 +538,8 @@
             var coleta = f.coleta ? " · coletado em " + esc(f.coleta) : "";
             var a = el("a", "rm-est__fonte rm-eixo--" + eixoDe(f.doc_id),
               "<b>[" + f.n + "] " + esc(f.doc_id) + " · p. " + f.pagina + coleta + "</b><span>" + esc(f.titulo) + "</span><small>" + esc(f.orgao) + " ↗</small>");
-            a.href = f.url; a.target = "_blank"; a.rel = "noopener";
+            if (urlSegura(f.url)) a.href = urlSegura(f.url);
+            a.target = "_blank"; a.rel = "noopener";
             fs.appendChild(a);
             ctx.depois(1200 + i * 300, function () { a.classList.add("rm-on"); });
           });

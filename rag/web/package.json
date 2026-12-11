@@ -1,5 +1,5 @@
 {
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test rumo-perfil.test.mjs rumo-personas.test.mjs" }
+  "scripts": { "test": "node --test rumo-perfil.test.mjs rumo-personas.test.mjs rumo-seguranca.test.mjs" }
 }

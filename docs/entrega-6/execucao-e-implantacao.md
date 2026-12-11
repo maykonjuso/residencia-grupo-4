@@ -177,9 +177,26 @@ Validação executada em **07/12/2026** com `scripts/smoke_test_producao.py` con
 | **Autenticação Bearer global** | `GET /grafo` sem token → `HTTP 401`; `POST /cardapio/atualizar` sem token → `HTTP 401`; rotas autenticadas → `HTTP 200` |
 | **Smoke test `POST /perguntar`** | Composta RU (`backend=openai`, `degradado=false`, `aprovado=true`, `1,86 s` via FcteMapping) e Fluxo `FGA0314` (`HTTP 200`), citações `[1]`/`[2]` válidas |
 | **Smoke test OWASP & Privacidade** | Pergunta só espaços → `422`; `/grafo?curso=medicina` → `404`; PDF corrompido em `/privacidade/extrair` → `200` (`pdf_invalido`, sem `500`); `Cache-Control: no-store` e `X-Content-Type-Options: nosniff` ativos |
+| **Smoke test CORS e `/docs` (`rag/smoke_cors.sh`)** | `[A preencher: "Tudo certo." com a URL da API e a origem final do front]` |
 | **Resultado consolidado** | **`22/22` verificações aprovadas (`0` falhas)** em `scripts/smoke_test_producao.py` |
 
 <p class="legenda">Tabela 3. Verificação pós-deploy do ambiente implantado na Entrega 6.</p>
+
+### 6.1. Smoke test de CORS e `/docs` (OWASP API8 · `#143`)
+
+Depois de trocar `RUMO_CORS_ORIGINS=*` pela origem final do front-end e definir `RUMO_DOCS_ATIVO=0`
+no container, rode:
+
+```bash
+cd rag
+./smoke_cors.sh https://<url-da-api> https://<origem-do-front> docs-desligado
+```
+
+O script confere que a API está no ar, que só a origem do front recebe
+`Access-Control-Allow-Origin`, que uma origem estranha é barrada, que os cabeçalhos de
+segurança estão presentes e que `/docs`, `/redoc` e `/openapi.json` não ficam abertos ao público (404 com `RUMO_DOCS_ATIVO=0`, ou 401 quando o `RUMO_API_TOKEN` barra a rota antes). Termina com
+`Tudo certo.` (código 0) ou com a lista do que falhou (código 1). O mesmo comportamento é
+coberto em `rag/testes/test_cors_docs.py`, que roda no CI.
 
 ---
 
@@ -193,3 +210,4 @@ Validação executada em **07/12/2026** com `scripts/smoke_test_producao.py` con
     | 04/12/2026 | 1.3 | Documentação da rotina de atualização contínua da Azure Container App (CD automático via `AZURE_CREDENTIALS` e `az containerapp update` manual) | Grupo 04 |
     | 04/12/2026 | 1.4 | Atualização do CD automático para OIDC sem senha (`id-rumo-github-deploy`) e região `chilecentral` compatível com política Azure for Students | Grupo 04 |
     | 07/12/2026 | 1.5 | Atualização da arquitetura real de produção (VM Azure `Standard_B2s_v2` + Caddy HTTPS + Watchtower + GHCR em 2 camadas + Groq `openai/gpt-oss-20b` + FcteMapping) e evidências de 22/22 smoke tests (#135) | Grupo 04 |
+    | 07/12/2026 | 1.6 | `RUMO_DOCS_ATIVO=0` no deploy e smoke test de CORS e `/docs` (`rag/smoke_cors.sh`, `#143`) | Kyara Esteves |

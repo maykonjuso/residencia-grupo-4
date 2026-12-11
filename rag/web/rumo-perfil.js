@@ -328,12 +328,35 @@ export function criarCliente({ base = "", token = "", fetch: f = globalThis.fetc
   };
 }
 
+/* ------------------------------------------------------------------ links seguros */
+
+/**
+ * Só deixa passar link http(s) ou caminho do próprio site (/x, #x, ?x). Qualquer outro
+ * esquema (javascript:, data:, vbscript:, file:...) vira null. URLs vindas da API, do LLM
+ * ou do provedor de mapas do Grupo 09 passam por aqui antes de virar href (OWASP LLM05, #143).
+ */
+export function urlSegura(valor) {
+  if (valor === null || valor === undefined) return null;
+  // navegadores ignoram espaços e caracteres de controle no esquema ("java\tscript:")
+  const limpo = String(valor).replace(/[\u0000-\u001F\u007F\s]+/g, "");
+  if (!limpo) return null;
+  // protocolo relativo leva para outro domínio; o navegador lê "\" como "/" ("/\evil.com" = "//evil.com")
+  if (/^[/\\]{2}/.test(limpo)) return null;
+  if (/^[/#?]/.test(limpo)) return limpo;
+  const esquema = /^([a-z][a-z0-9+.-]*):/i.exec(limpo);
+  if (esquema && /^https?$/i.test(esquema[1])) return limpo;
+  return null;
+}
+
 /* ------------------------------------------------------------------ interface */
 
 function el(tag, attrs = {}, filhos = []) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === "texto") e.textContent = v;
+    if (k === "href" || k === "src") {
+      const seguro = urlSegura(v);
+      if (seguro) e.setAttribute(k, seguro);
+    } else if (k === "texto") e.textContent = v;
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
@@ -578,6 +601,7 @@ function enriquecerSalaMapa(sala, resolverSala) {
   if (!urlMapa && hashMapa) {
     urlMapa = /^(\/|https?:|#)/.test(hashMapa) ? hashMapa : `/#${hashMapa}`;
   }
+  urlMapa = urlSegura(urlMapa);
   const mapeada = Boolean(retorno.mapeada ?? (predio || coordenada || urlMapa || hashMapa));
   return {
     salaSigaa: salaLimpa,
@@ -673,7 +697,7 @@ export function analisarDia(diaNome, aulasDia = [], {
     if (calc) {
       calc.codigo = primeira.codigo || "";
       calc.sala = primeira.sala || "não informada";
-      calc.urlRota = (rota && typeof rota === "object" && (rota.urlRota || rota.url_rota)) || primeira.mapa?.urlMapa || null;
+      calc.urlRota = urlSegura((rota && typeof rota === "object" && (rota.urlRota || rota.url_rota)) || primeira.mapa?.urlMapa || null);
       saidaRecomendada = calc;
       insights.push({
         tipo: "saida_antecipada",
