@@ -7,12 +7,14 @@
   POST /perguntar   {"pergunta": "...", "contexto": {"campus": "gama", "data": "2026-11-20"}, "max_trechos": 5}
   GET  /grafo       lista os currículos da FCTE ou retorna o grafo completo de um currículo
   POST /grafo/progresso  cálculo stateless de progresso e disciplinas liberadas no grafo
+  POST /grafo/plano      sugestão determinística do próximo semestre (o que destrava mais, sem choque)
   GET  /turmas      consulta filtrável à oferta pública de turmas da FCTE (SIGAA #56)
   POST /proativo    cartão contextual determinístico do Milton (Issue #65)
   GET  /precos      tabela de preços por grupo, com fonte (o perfil escolhe o valor no navegador, #66)
   GET  /cardapio    cardápio estruturado da semana atual (#54)
   GET  /privacidade/documento   política e aviso pré-upload para documentos pessoais (#59)
   POST /privacidade/extrair     extração efêmera em RAM de Comprovante de Matrícula SIGAA (#59)
+  POST /privacidade/plano-ensino  datas de prova e entrega do plano de ensino, em RAM, por regras
   GET  /web/...     módulo do perfil (rumo-perfil.js) e página de demonstração
 
 O orquestrador do portal (FcteMapping) e o OpenClaw chamam esta rota. A base, o índice e os
@@ -46,6 +48,8 @@ from .coleta import precos as tabela_precos
 from .grafo_curricular import _resolver_slug_curso, carregar_repositorio_grafos
 from .texto import DIAS_SEMANA as DIAS, normalizar_texto as _norm_txt
 from .turmas import carregar_oferta_turmas, normalizar_dia_turma
+from .plano_semestre import o_que_te_trava, plano_semestre
+from . import plano_ensino
 
 log = logging.getLogger("rumo.api")
 log.setLevel(logging.INFO)
@@ -68,7 +72,7 @@ _RATE_LIMIT_PDF = int(os.getenv("RUMO_RATE_LIMIT_PDF", "10"))
 _MAX_JSON_BYTES = int(os.getenv("RUMO_MAX_JSON_BYTES", str(256 * 1024)))
 _RATE_JANELA_S = 60.0
 _RATE_BUCKETS: dict[tuple[str, str], deque[float]] = {}
-_ROTAS_NO_STORE = ("/privacidade/", "/minha-semana", "/grafo/progresso", "/proativo")
+_ROTAS_NO_STORE = ("/privacidade/", "/minha-semana", "/grafo/progresso", "/grafo/plano", "/proativo")
 _ROTAS_PUBLICAS = ("/", "/saude")
 
 
@@ -202,7 +206,7 @@ async def middleware_log_estruturado(request: Request, call_next):
             status_code = 401
             _aplicar_headers_seguranca(response, request.url.path, request_id)
             return response
-        if request.method == "POST" and request.url.path != "/privacidade/extrair":
+        if request.method == "POST" and request.url.path not in ("/privacidade/extrair", "/privacidade/plano-ensino"):
             cl = request.headers.get("Content-Length")
             excedeu = bool(cl and cl.isdigit() and int(cl) > _MAX_JSON_BYTES)
             if not excedeu:
@@ -293,6 +297,11 @@ class EntradaProgressoGrafo(BaseModel):
     vigencia: str | None = Field(default=None, max_length=20)
     aprovadas: list[str] = Field(default_factory=list, max_length=150)
     cursando: list[str] = Field(default_factory=list, max_length=40)
+
+
+class EntradaPlanoGrafo(EntradaProgressoGrafo):
+    max_creditos: int = Field(default=24, ge=4, le=40)
+    usar_oferta: bool = True
 
 
 class EntradaProativo(BaseModel):
@@ -396,6 +405,7 @@ def raiz():
             "/perguntar",
             "/grafo",
             "/grafo/progresso",
+            "/grafo/plano",
             "/turmas",
             "/proativo",
             "/calendario",
@@ -404,6 +414,7 @@ def raiz():
             "/cardapio/atualizar",
             "/privacidade/documento",
             "/privacidade/extrair",
+            "/privacidade/plano-ensino",
             "/minha-semana",
             "/web",
         ],
@@ -584,6 +595,26 @@ def precos():
     return tabela_precos.carregar()
 
 
+@app.post("/privacidade/plano-ensino")
+async def extrair_datas_plano_ensino(request: Request):
+    """Datas de prova e entrega do plano de ensino em PDF, lidas em memória (mesmo regime do #59)."""
+    _verificar_rate_limit(request, "/privacidade/plano-ensino", _RATE_LIMIT_PDF)
+    buffer = bytearray()
+    async for pedaco in request.stream():
+        buffer.extend(pedaco)
+        if len(buffer) > privacidade.MAX_BYTES_PDF:
+            break
+    try:
+        return plano_ensino.processar_plano_em_memoria(bytes(buffer))
+    except ImportError:
+        return JSONResponse(status_code=503, content={
+            "sucesso": False, "datas": [], "mensagem": "Leitor de PDF indisponível neste servidor.",
+            "persistido_em_servidor": False, "enviado_llm_externo": False})
+    except ValueError as exc:
+        return {"sucesso": False, "datas": [], "mensagem": str(exc),
+                "persistido_em_servidor": False, "enviado_llm_externo": False}
+
+
 @app.post("/privacidade/extrair")
 async def extrair_comprovante_matricula(request: Request):
     """Extrai em memória (sem disco nem banco) apenas 4 campos de Comprovante de Matrícula SIGAA (#59)."""
@@ -636,7 +667,7 @@ def obter_minha_semana(entrada: EntradaMinhaSemana):
         oferta = carregar_oferta_turmas()
     except FileNotFoundError:
         oferta = None
-    return minha_semana.montar_semana(
+    semana = minha_semana.montar_semana(
         perfil_limpo,
         data_referencia=entrada.data,
         oferta=oferta,
@@ -644,6 +675,11 @@ def obter_minha_semana(entrada: EntradaMinhaSemana):
         origem_deslocamento=entrada.origem,
         margem_seguranca_min=entrada.margem_seguranca_min,
     )
+    # Regras do RU na semana: janelas x cardápio oficial (F56) x alergênicos que o perfil evita.
+    cardapio_semana, _ = cardapio.carregar_semana_atual(hoje=entrada.data) if entrada.data else (None, None)
+    evitar = [str(a)[:30] for a in (entrada.perfil.get("alergenicos_evitar") or [])][:20] if isinstance(entrada.perfil, dict) else []
+    semana["regras_ru"] = minha_semana.regras_ru_semana(semana.get("dias") or [], cardapio_semana, evitar)
+    return semana
 
 
 def _selecionar_grafo_api(
@@ -750,7 +786,31 @@ def calcular_progresso_grafo(entrada: EntradaProgressoGrafo):
         },
         "nao_reconhecidas": nao_rec_out,
         "ambiguas": ambiguas_out,
+        # O que mais segura o curso adiante (plano_semestre.py): impacto em cadeia, sem LLM.
+        "o_que_te_trava": o_que_te_trava(grafo, set_aprov, set_curs),
         "fonte": grafo._fonte_dict(),
+        "persistido_em_servidor": False,
+        "enviado_llm_externo": False,
+    }
+
+
+@app.post("/grafo/plano")
+def planejar_semestre(entrada: EntradaPlanoGrafo):
+    """Sugestão determinística do próximo semestre: liberadas de maior impacto, sem choque de horário."""
+    _, grafo = _selecionar_grafo_api(entrada.curriculo_id, entrada.curso, entrada.vigencia)
+    cods_aprov, nao_rec_aprov, _ = grafo.resolver_itens_aprovadas(entrada.aprovadas)
+    cods_curs, nao_rec_curs, _ = grafo.resolver_itens_aprovadas(entrada.cursando)
+    oferta = None
+    if entrada.usar_oferta:
+        try:
+            oferta = carregar_oferta_turmas()
+        except FileNotFoundError:
+            oferta = None
+    plano = plano_semestre(grafo, set(cods_aprov), set(cods_curs) - set(cods_aprov), oferta, entrada.max_creditos)
+    return plano | {
+        "curriculo_id": grafo.curriculo_id,
+        "curso": grafo.curso,
+        "nao_reconhecidas": list(dict.fromkeys([*nao_rec_aprov, *nao_rec_curs])),
         "persistido_em_servidor": False,
         "enviado_llm_externo": False,
     }
